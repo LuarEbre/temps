@@ -392,7 +392,68 @@ body, html {
     border-radius: 100px;
     overflow: hidden;
     z-index: 0;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    translate: 0% 0;
+    scale: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pill-thumb {
+        transition: translate 0.3s cubic-bezier(0.28, 0.78, 0.28, 1);
+    }
+
+    .unit-button.unit-pill[data-squash="right"] .pill-thumb {
+        animation: unit-pill-squash-right 0.3s ease-in-out;
+    }
+
+    .unit-button.unit-pill[data-squash="left"] .pill-thumb {
+        animation: unit-pill-squash-left 0.3s ease-in-out;
+    }
+}
+
+@keyframes unit-pill-squash-right {
+    0% {
+        scale: 1 1;
+        transform-origin: 0% 50%;
+    }
+    24% {
+        scale: 1.32 0.82;
+        transform-origin: 55% 50%;
+    }
+    66% {
+        scale: 0.87 1.08;
+        transform-origin: 100% 50%;
+    }
+    86% {
+        scale: 1.02 0.99;
+        transform-origin: 100% 50%;
+    }
+    100% {
+        scale: 1 1;
+        transform-origin: 100% 50%;
+    }
+}
+
+@keyframes unit-pill-squash-left {
+    0% {
+        scale: 1 1;
+        transform-origin: 100% 50%;
+    }
+    24% {
+        scale: 1.32 0.82;
+        transform-origin: 45% 50%;
+    }
+    66% {
+        scale: 0.87 1.08;
+        transform-origin: 0% 50%;
+    }
+    86% {
+        scale: 1.02 0.99;
+        transform-origin: 0% 50%;
+    }
+    100% {
+        scale: 1 1;
+        transform-origin: 0% 50%;
+    }
 }
 
 .pill-thumb::after {
@@ -436,7 +497,7 @@ body, html {
 
 #temperature-button[data-unit="F"] .pill-thumb,
 #height-button[data-unit="ft"] .pill-thumb {
-    transform: translateX(100%);
+    translate: 100% 0;
 }
 
 .pill-option {

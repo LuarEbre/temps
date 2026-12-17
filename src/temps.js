@@ -234,14 +234,40 @@ function initializeHoverEffects() {
         let rafPending = false;
         let lastX = 0;
         let lastY = 0;
+        let hasPointer = false;
         const thumb = btn.querySelector(".pill-thumb");
         const isDynamicRect = Boolean(thumb) || btn.id === "seed-button";
 
+        const updateThumbPointerCoords = () => {
+            if (!thumb || !hasPointer) return;
+            const rect = thumb.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const xPercent = Math.round(((lastX - rect.left) / rect.width) * 100);
+            const yPercent = Math.round(((lastY - rect.top) / rect.height) * 100);
+            btn.style.setProperty("--mouse-x", `${xPercent}%`);
+            btn.style.setProperty("--mouse-y", `${yPercent}%`);
+        };
+
+        if (thumb) {
+            thumb.addEventListener("animationend", (e) => {
+                if (e.target !== thumb) return;
+                btn.removeAttribute("data-squash");
+                updateThumbPointerCoords();
+            });
+        }
+
         btn.addEventListener("pointerenter", (e) => {
             if (e.pointerType === "touch") return;
+            hasPointer = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
             if (!isDynamicRect) {
                 rectCache.set(btn, btn.getBoundingClientRect());
             }
+        });
+
+        btn.addEventListener("pointerleave", () => {
+            hasPointer = false;
         });
 
         btn.addEventListener("pointermove", (e) => {
@@ -363,7 +389,11 @@ function initializeKeyboardShortcuts() {
 
         const key = e.key.toLowerCase();
         if (key === "u") {
-            toggleTemperatureUnits();
+            if (e.shiftKey) {
+                toggleHeightUnits();
+            } else {
+                toggleTemperatureUnits();
+            }
             return;
         }
         if (key === "e") {
@@ -650,6 +680,10 @@ function flashFilter(color) {
     }, gameStates.flashDuration);
 }
 
+function triggerUnitPillSquash(buttonEl, toRight) {
+    buttonEl.setAttribute("data-squash", toRight ? "right" : "left");
+}
+
 function toggleTemperatureUnits() {
     if (gameStates.temperatureUnit === "C") gameStates.temperatureUnit = "F";
     else if (gameStates.temperatureUnit === "F") gameStates.temperatureUnit = "C";
@@ -663,7 +697,9 @@ function toggleTemperatureUnits() {
         renderLossMatchup();
     }
 
-    document.getElementById("temperature-button").setAttribute("data-unit", gameStates.temperatureUnit);
+    const tempButton = document.getElementById("temperature-button");
+    tempButton.setAttribute("data-unit", gameStates.temperatureUnit);
+    triggerUnitPillSquash(tempButton, gameStates.temperatureUnit === "F");
     localStorage.setItem("temps_temperature_unit", gameStates.temperatureUnit);
 }
 
@@ -672,7 +708,9 @@ function toggleHeightUnits() {
     else if (gameStates.heightUnit === "ft") gameStates.heightUnit = "m";
 
     applyElevation();
-    document.getElementById("height-button").setAttribute("data-unit", gameStates.heightUnit);
+    const heightButton = document.getElementById("height-button");
+    heightButton.setAttribute("data-unit", gameStates.heightUnit);
+    triggerUnitPillSquash(heightButton, gameStates.heightUnit === "ft");
     localStorage.setItem("temps_height_unit", gameStates.heightUnit);
 }
 
