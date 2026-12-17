@@ -10,8 +10,8 @@
 <br>
 
 <p align="center">
-  <img src="../Images/Logo/temps_light.png#gh-light-mode-only" width="550" alt="Temps Logo Light"/>
-  <img src="../Images/Logo/temps.png#gh-dark-mode-only" width="550" alt="Temps Logo Dark"/>
+  <img src="/src/Images/Logo/temps_light.png#gh-light-mode-only" width="550" alt="Temps Logo Light"/>
+  <img src="/src/Images/Logo/temps.png#gh-dark-mode-only" width="550" alt="Temps Logo Dark"/>
 </p>
 
 > **temps** > */ tɑ̃ /* • *noun, fr.*
