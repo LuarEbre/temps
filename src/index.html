@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> temps </title>
+
+    <meta property="og:title" content="TEMPS_DYNAMIC_TITLE">
+    <meta name="twitter:title" content="TEMPS_DYNAMIC_TITLE">
+
+    <meta name="twitter:card" content="summary">
+    <meta property="og:description" content="temps | a higher ↑ / lower ↓ guessing game about temperatures around the globe">
+    <meta name="twitter:description" content="temps | a higher ↑ / lower ↓ guessing game about temperatures around the globe">
+    
+    <meta property="og:image" content="https://temps-game.netlify.app/Images/Logo/temps_alt_alt.png">
+    <meta name="twitter:image" content="https://temps-game.netlify.app/Images/Logo/temps_alt_alt.png">
+
+    <link rel="preconnect" href="https://images.pexels.com" crossorigin>
+    <link rel="preload" href="/worldcities_filtered.json" as="fetch" crossorigin>
+
+    <link rel="stylesheet" href="/temps.css">
+    <link rel="icon" type="image/x-icon" href="/Images/Logo/temps_alt_alt.png">
+</head>
+
+<body>
+
+<div class="landing">
+    <div class="information">
+        i
+        <div class="info-tooltip">
+        City data provided by <a href="https://simplemaps.com/data/world-cities" target="_blank" rel="noopener noreferrer">SimpleMaps</a><br>
+        Weather data provided by <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer">OpenWeather API</a><br>
+        Elevation data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo API</a>
+        </div>
+    </div>
+    <div class="github-link">
+        <a href="https://github.com/LuarEbre" target="_blank" rel="noopener noreferrer">
+            <img id="github-logo" src="/Images/SVGs/github.svg" alt="GitHub Repository">
+        </a>
+    </div>
+    <div class="landing-logo"></div>
+    
+    <div class="landing-buttons">
+        <div class="button-column">
+            <div id="next-daily-label" class="timer-label">Next Daily available in <span id="next-daily">23:59:59</span></div>
+            <button id="daily-button" class="landing-button">Daily Mode</button>
+            <div id="today-daily-score-label" class="timer-label today-score-label" hidden>Today's Score: <span id="today-daily-score">0</span></div>
+        </div>
+        <div class="button-column">
+            <div class="timer-label hidden-spacer">placeholder</div>
+            <button id="freeplay-button" class="landing-button">Freeplay</button>
+        </div>
+    </div>
+    <div class="copyright-text" id="copyright-text">
+        <span id="copyright-year"></span> · <button type="button" id="landing-legal-btn" class="legal-link-btn legal-trigger">Legal &amp; Privacy</button>
+    </div>
+</div>
+
+<div class="split-container">
+
+    <div id="unit-buttons">
+        <button type="button" class="unit-button unit-pill" id="temperature-button" data-unit="C" aria-label="Toggle temperature unit (U)">
+            <span class="pill-thumb" aria-hidden="true"></span>
+            <span class="pill-option" data-option="C">°C</span>
+            <span class="pill-option" data-option="F">°F</span>
+        </button>
+        <button type="button" class="unit-button unit-pill" id="height-button" data-unit="m" aria-label="Toggle elevation unit (E)">
+            <span class="pill-thumb" aria-hidden="true"></span>
+            <span class="pill-option" data-option="m">m</span>
+            <span class="pill-option" data-option="ft">ft</span>
+        </button>
+    </div>
+
+    <div class="split-side split-right">
+        <div id="color-popup-right" class="color-popup"></div>
+    </div>
+    <div class="split-side split-left">
+        <div id="color-popup-left" class="color-popup"></div>
+    </div>
+
+    <div class="copyright-right">
+        <div class="image-copyright" id="copyright-right">Image: <a href="" target="_blank" rel="noopener noreferrer"></a></div>
+        <div class="image-copyright" id="accreditation-right"><i>provided by Pexels</i></div>
+    </div>
+
+    <div class="copyright-left">
+        <div class="image-copyright" id="copyright-left">Image: <a href="" target="_blank" rel="noopener noreferrer"></a></div>
+        <div class="image-copyright" id="accreditation-left"></div>
+    </div>
+
+    <div class="center-piece">
+        <div class="strip-base"></div>
+        <div class="circle-base"></div>
+        <div class="strip-fill"></div>
+        <div class="circle-fill"></div>
+        <div class="vs-text">vs</div>
+    </div>
+
+    <div class="left-half">
+
+        <div id="score">
+            <h4>Current Score</h4>
+            <h3><span id="current-score">0</span></h3>
+            <br>
+            <h4 id="highscore-header">Highscore</h4>
+            <h3><span id="highscore">0</span></h3>
+        </div>
+
+        <div class="flag-emoji">
+            <h2>
+                <span class="flag-wrapper" tabindex="0" aria-describedby="left-country-tooltip">
+                    <span id="left-emoji">🏳️</span>
+                    <span id="left-country-tooltip" class="flag-tooltip" role="tooltip"></span>
+                </span>
+            </h2>
+        </div>
+
+        <h2 id="left-city"></h2>
+        <h3>current temperature is</h3>
+        <h1 id="left-temp"></h1>
+        <div class="meta-block">
+            <div class="meta-column">
+                <div class="metadata">ELEVATION:</div>
+                <h2 id="elevation-left">999m</h2>
+            </div>
+
+            <div class="meta-column">
+                <div class="metadata">LOCAL TIME:</div>
+                <h2 id="local-time-left"></h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-half">
+
+        <div class="seed">
+            <div class="seed-copy-wrap">
+                <button type="button" id="seed-button" class="seed-button" aria-label="Copy seed link">
+                    <span id="seed">xxxxxxxxxx 🎲</span>
+                </button>
+                <span id="seed-copy-popup" aria-hidden="true">Seed Link copied!</span>
+            </div>
+        </div>
+        <div class="flag-emoji">
+            <h2>
+                <span class="flag-wrapper" tabindex="0" aria-describedby="right-country-tooltip">
+                    <span id="right-emoji">🏳️</span>
+                    <span id="right-country-tooltip" class="flag-tooltip" role="tooltip"></span>
+                </span>
+            </h2>
+        </div>
+
+        <h2 id="right-city"></h2>
+        <h3>current temperature is</h3>
+        <div id="guess-controls" class="guess-controls">
+            <button type="button" id="higher-button">
+                <span>HIGHER</span>
+                <span class="button-end">
+                    <kbd class="key-hint" aria-hidden="true">↑ / W</kbd>
+                    <img src="/Images/SVGs/up.svg" class="button-icon" alt="">
+                </span>
+            </button>
+            <button type="button" id="lower-button">
+                <span>LOWER</span>
+                <span class="button-end">
+                    <kbd class="key-hint" aria-hidden="true">↓ / S</kbd>
+                    <img src="/Images/SVGs/down.svg" class="button-icon" alt="">
+                </span>
+            </button>
+        </div>
+        <h1 id="right-temp-reveal" class="right-temp-reveal" hidden></h1>
+        <h3 id="left-city-2"></h3>
+        <div class="meta-block">
+            <div class="meta-column">
+                <div class="metadata">ELEVATION:</div>
+                <h2 id="elevation-right">1000m</h2>
+            </div>
+
+            <div class="meta-column">
+                <div class="metadata">LOCAL TIME:</div>
+                <h2 id="local-time-right"></h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="game-over">
+    <img src="/Images/Logo/temps.png" class="game-over-logo" alt="temps logo">
+    <h1>GAME OVER!</h1>
+    <h2>Final Score<br><span id="final-score">0</span></h2>
+    <div id="game-over-loss-block" class="game-over-loss-block" hidden>
+        <span class="lost-on-label">Lost On</span>
+        <p id="game-over-matchup" class="game-over-matchup"></p>
+    </div>
+    <div class="game-over-buttons">
+        <button id="play-again-button">Play Again?</button>
+        <button id="share-button">
+            <img id="share-logo" src="/Images/SVGs/share.svg" alt="Share score">
+            <span id="copy-popup">Invite Link copied!</span>
+        </button>
+    </div>
+    <div class="copyright-text" id="game-over-copyright-text">
+        <span id="game-over-copyright-year"></span> · <button type="button" id="gameover-legal-btn" class="legal-link-btn legal-trigger">Legal &amp; Privacy</button>
+    </div>
+</div>
+
+<span id="sr-copy-status" class="sr-only" role="status" aria-live="polite"></span>
+
+<dialog id="legal-dialog" class="legal-dialog" closedby="any" aria-labelledby="legal-dialog-title">
+    <h1 id="legal-dialog-title">Legal Notice &amp; Privacy (EU)</h1>
+
+    <h2>Legal Notice (Art. 5 Directive 2000/31/EC)</h2>
+    <p>
+        Non-commercial web game operated by <strong>LuarEbre</strong> (<em>temps</em>).
+        Contact: <a href="https://github.com/LuarEbre/temps/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
+    </p>
+
+    <h2>Privacy Notice (Art. 13 GDPR)</h2>
+    <p>
+        <strong>Controller:</strong> The maintainer listed above.
+    </p>
+    <p>
+        <strong>Hosting &amp; Technical Logs (Art. 6(1)(f) GDPR):</strong> This site is hosted on <strong>Netlify, Inc.</strong>
+        (USA; EU–US Data Privacy Framework / Standard Contractual Clauses), which processes visitor IP addresses
+        and standard HTTP request metadata in short-lived server logs strictly to deliver and secure the service.
+    </p>
+    <p>
+        <strong>External Images &amp; Proxied APIs (Art. 6(1)(f) GDPR):</strong> City background photos are loaded directly
+        by your browser from <code>images.pexels.com</code> (<strong>Pexels GmbH</strong>), transmitting your IP address to
+        deliver image files. Weather (OpenWeather) and elevation (Open-Meteo) requests are proxied server-side using
+        city coordinates only; your IP address is not shared with OpenWeather or Open-Meteo.
+    </p>
+    <p>
+        <strong>No Cookies or Tracking (Art. 5(3) ePrivacy Directive):</strong> No cookies, analytics, or tracking scripts
+        are used. Unit preferences (<code>°C/°F</code>, <code>m/ft</code>), highscores, and the daily-mode date lock are
+        stored solely on your device in browser <code>localStorage</code> as strictly necessary for user-requested game
+        functionality and never leave your browser.
+    </p>
+    <p>
+        <strong>Your Rights:</strong> Under Arts. 15–21 &amp; 77 GDPR (Regulation (EU) 2016/679), you have the rights of
+        access, rectification, erasure, restriction, data portability, objection to Art. 6(1)(f) processing, and to lodge
+        a complaint with an EU data protection supervisory authority.
+    </p>
+
+    <h2>Data &amp; Photo Attribution</h2>
+    <p>
+        City dataset by <a href="https://simplemaps.com/data/world-cities" target="_blank" rel="noopener noreferrer">SimpleMaps</a>,
+        weather by <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer">OpenWeather</a>,
+        elevation by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>,
+        and photography via <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">Pexels</a>.
+    </p>
+
+    <form method="dialog" class="legal-dialog-actions">
+        <button type="submit" class="legal-close-button" autofocus>Close</button>
+    </form>
+</dialog>
+
+<script defer src="/vendor/seedrandom.min.js"></script>
+<script type="module" src="/temps.js"></script>
+</body>
+
+</html>

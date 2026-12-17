@@ -1,0 +1,1054 @@
+import { sanitizeSeed, safeHttpsUrl, escapeCssUrl } from "./security.js";
+import { fetchCityImage, getWeatherInCity } from "./api.js";
+import { createPrefetchQueue } from "./prefetch.js";
+import { initLegalDialog } from "./legal.js";
+
+/* ================================================================================================
+                                       VARIABLES & CONSTANTS
+=================================================================================================*/
+
+const PLACEHOLDER_IMAGE = "Images/SVGs/placeholder.svg";
+
+const gameStates = {
+    rng: null,
+    seed: 0,
+    isDaily: false,
+    skipLanding: false,
+    score: 0,
+    highscore: 0,
+    cities: [],
+    cumulativeWeights: null,
+    totalWeight: 0,
+    temperatureUnit: "C",
+    heightUnit: "m",
+    flashDuration: 0
+};
+
+let activeSlots = [
+    { city: null, images: null, weather: null },
+    { city: null, images: null, weather: null }
+];
+
+// all DOM elements which get used repeatedly throughout the gameplay
+const DOM = {
+    landingPage: document.querySelector(".landing"),
+    legalDialog: document.getElementById("legal-dialog"),
+
+    guessControls: document.getElementById("guess-controls"),
+    higherButton: document.getElementById("higher-button"),
+    lowerButton: document.getElementById("lower-button"),
+    rightTempReveal: document.getElementById("right-temp-reveal"),
+
+    leftTemperature: document.getElementById("left-temp"),
+
+    leftTime: document.getElementById("local-time-left"),
+    rightTime: document.getElementById("local-time-right"),
+    nextDaily: document.getElementById("next-daily"),
+
+    leftElevation: document.getElementById("elevation-left"),
+    rightElevation: document.getElementById("elevation-right"),
+
+    currentScore: document.getElementById("current-score"),
+    highscore: document.getElementById("highscore"),
+
+    leftCityString: document.getElementById("left-city"),
+    rightCityString: document.getElementById("right-city"),
+    leftCityStringRight: document.getElementById("left-city-2"),
+
+    leftSide: document.querySelector(".split-left"),
+    rightSide: document.querySelector(".split-right"),
+
+    leftCopyright: document.querySelector("#copyright-left a"),
+    rightCopyright: document.querySelector("#copyright-right a"),
+    photoCreditLeft: document.getElementById("accreditation-left"),
+    photoCreditRight: document.getElementById("accreditation-right"),
+
+    leftEmoji: document.getElementById("left-emoji"),
+    rightEmoji: document.getElementById("right-emoji"),
+    leftCountryTooltip: document.getElementById("left-country-tooltip"),
+    rightCountryTooltip: document.getElementById("right-country-tooltip"),
+
+    popUpLeft: document.getElementById("color-popup-left"),
+    popUpRight: document.getElementById("color-popup-right"),
+
+    seedDisplay: document.getElementById("seed"),
+    seedButton: document.getElementById("seed-button"),
+    seedCopyPopup: document.getElementById("seed-copy-popup"),
+    shareCopyPopup: document.getElementById("copy-popup"),
+    srCopyStatus: document.getElementById("sr-copy-status"),
+
+    gameOverScreen: document.querySelector(".game-over"),
+    gameOverLossBlock: document.getElementById("game-over-loss-block"),
+    gameOverMatchup: document.getElementById("game-over-matchup"),
+    playAgainButton: document.getElementById("play-again-button"),
+    shareButton: document.getElementById("share-button")
+};
+
+let clockInterval = null;
+let prefetchQueue = null;
+let stagedQueue = null;
+let stagedSlots = null;
+let stagedReady = false;
+let pendingNextSeed = null;
+let pendingNextRng = null;
+
+let isRevealingLoss = false;
+let lastLossMatchup = null;
+let dailyPrewarmed = false;
+let lastTransitionTime = 0;
+let currentViewTransition = null;
+
+const copyTimers = new WeakMap();
+let lastCopiedLabel = "";
+
+/* ================================================================================================
+                                           INITIALIZATION
+=================================================================================================*/
+
+function createGameQueue(rngInstance) {
+    const q = createPrefetchQueue({
+        drawCity: () => drawCityWithRng(rngInstance),
+        fetchWeather: getWeatherInCity,
+        fetchImage: fetchCityImage,
+        onSlotUpdated: (slot) => handleQueueSlotUpdated(q, slot),
+        lookaheadCount: 10,
+        maxBackgroundConcurrency: 6
+    });
+    return q;
+}
+
+function getDailySeedString() {
+    const now = new Date();
+    const utcYear = now.getUTCFullYear();
+    const utcMonth = String(now.getUTCMonth() + 1).padStart(2, "0");
+    const utcDay = String(now.getUTCDate()).padStart(2, "0");
+    return `${utcYear}-${utcMonth}-${utcDay}`;
+}
+
+function initializeDailyButton() {
+    const dailyButton = document.getElementById("daily-button");
+    dailyButton.disabled = true;
+
+    const timerText = document.getElementById("next-daily-label");
+    const todayScoreLabel = document.getElementById("today-daily-score-label");
+    const todayScoreValue = document.getElementById("today-daily-score");
+
+    if (alreadyPlayedDaily()) {
+        timerText.style.opacity = "1";
+        const savedDailyScore = localStorage.getItem("temps_daily_score");
+        if (savedDailyScore !== null && todayScoreLabel && todayScoreValue) {
+            todayScoreValue.textContent = savedDailyScore;
+            todayScoreLabel.hidden = false;
+        }
+    } else {
+        timerText.style.opacity = "0";
+        if (todayScoreLabel) {
+            todayScoreLabel.hidden = true;
+        }
+        dailyButton.disabled = false;
+    }
+}
+
+function initializeSeedDisplay() {
+    if (gameStates.isDaily) {
+        DOM.seedDisplay.textContent = "daily 🎲";
+    } else {
+        DOM.seedDisplay.textContent = `${gameStates.seed} 🎲`;
+    }
+}
+
+function initializeUnits() {
+    gameStates.temperatureUnit = localStorage.getItem("temps_temperature_unit") || "C";
+    gameStates.heightUnit = localStorage.getItem("temps_height_unit") || "m";
+
+    document.getElementById("temperature-button").setAttribute("data-unit", gameStates.temperatureUnit);
+    document.getElementById("height-button").setAttribute("data-unit", gameStates.heightUnit);
+
+    applyTemperature();
+    applyElevation();
+}
+
+function updateLiveClocks() {
+    const nowMs = Date.now();
+    const leftWeather = activeSlots[0]?.weather;
+    const rightWeather = activeSlots[1]?.weather;
+
+    if (leftWeather && typeof leftWeather.timezone === "number") {
+        const localMs1 = nowMs + (leftWeather.timezone * 1000);
+        DOM.leftTime.textContent = new Date(localMs1).toLocaleTimeString("en-US", {
+            timeZone: "UTC",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    } else {
+        DOM.leftTime.textContent = "--:--:--";
+    }
+
+    if (rightWeather && typeof rightWeather.timezone === "number") {
+        const localMs2 = nowMs + (rightWeather.timezone * 1000);
+        DOM.rightTime.textContent = new Date(localMs2).toLocaleTimeString("en-US", {
+            timeZone: "UTC",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    } else {
+        DOM.rightTime.textContent = "--:--:--";
+    }
+}
+
+function initializeLiveClocks() {
+    if (clockInterval) clearInterval(clockInterval);
+
+    clockInterval = setInterval(() => {
+        updateLiveClocks();
+
+        if (!DOM.landingPage.classList.contains("fade-out")) {
+            const now = new Date();
+            const nextMidnight = new Date(now);
+            nextMidnight.setUTCDate(now.getUTCDate() + 1);
+            nextMidnight.setUTCHours(0, 0, 0, 0);
+
+            const diffMs = nextMidnight - now;
+            const h = String(Math.floor(diffMs / (1000 * 60 * 60))).padStart(2, "0");
+            const m = String(Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
+            const s = String(Math.floor((diffMs % (1000 * 60)) / 1000)).padStart(2, "0");
+
+            DOM.nextDaily.textContent = `${h}:${m}:${s}`;
+        }
+    }, 1000);
+}
+
+function initializeHoverEffects() {
+    const buttons = document.querySelectorAll(
+        "#higher-button, #lower-button, #temperature-button, #height-button, #seed-button, #play-again-button, #share-button, #daily-button, #freeplay-button"
+    );
+    const rectCache = new WeakMap();
+
+    window.addEventListener("resize", () => {
+        buttons.forEach((btn) => rectCache.delete(btn));
+    }, { passive: true });
+
+    buttons.forEach((btn) => {
+        let rafPending = false;
+        let lastX = 0;
+        let lastY = 0;
+        const thumb = btn.querySelector(".pill-thumb");
+        const isDynamicRect = Boolean(thumb) || btn.id === "seed-button";
+
+        btn.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "touch") return;
+            if (!isDynamicRect) {
+                rectCache.set(btn, btn.getBoundingClientRect());
+            }
+        });
+
+        btn.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "touch") return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (rafPending) return;
+            rafPending = true;
+
+            requestAnimationFrame(() => {
+                rafPending = false;
+                let rect;
+                if (thumb) {
+                    rect = thumb.getBoundingClientRect();
+                } else if (isDynamicRect) {
+                    rect = btn.getBoundingClientRect();
+                } else {
+                    rect = rectCache.get(btn) || btn.getBoundingClientRect();
+                    rectCache.set(btn, rect);
+                }
+                if (!rect.width || !rect.height) return;
+
+                const xPercent = Math.round(((lastX - rect.left) / rect.width) * 100);
+                const yPercent = Math.round(((lastY - rect.top) / rect.height) * 100);
+
+                if (btn.id === "seed-button") {
+                    const haloRadius = Math.round(Math.hypot(rect.width / 3, rect.height / 2));
+                    btn.style.setProperty("--halo-r", `${haloRadius}px`);
+                }
+
+                btn.style.setProperty("--mouse-x", `${xPercent}%`);
+                btn.style.setProperty("--mouse-y", `${yPercent}%`);
+            });
+        });
+    });
+}
+
+function prewarmDailyCities() {
+    if (dailyPrewarmed || alreadyPlayedDaily() || gameStates.cities.length === 0) {
+        return;
+    }
+    dailyPrewarmed = true;
+
+    const dailyRng = new Math.seedrandom(getDailySeedString());
+    const city0 = drawCityWithRng(dailyRng);
+    let city1 = drawCityWithRng(dailyRng);
+    while (city0 === city1) {
+        city1 = drawCityWithRng(dailyRng);
+    }
+
+    getWeatherInCity(city0);
+    getWeatherInCity(city1);
+    fetchCityImage(city0, { priority: "low" });
+    fetchCityImage(city1, { priority: "low" });
+}
+
+function startDailyMode() {
+    if (alreadyPlayedDaily()) {
+        initializeDailyButton();
+        return;
+    }
+
+    const dailySeed = getDailySeedString();
+    gameStates.rng = new Math.seedrandom(dailySeed);
+    gameStates.seed = dailySeed;
+    gameStates.isDaily = true;
+
+    localStorage.setItem("temps_daily_date", dailySeed);
+    localStorage.setItem("temps_daily_score", "0");
+    window.history.replaceState({}, "", "/daily");
+
+    initializeSeedDisplay();
+    loadHighscore();
+    drawInitialCities();
+
+    DOM.landingPage.classList.add("fade-out");
+    DOM.landingPage.inert = true;
+}
+
+function initializeFlagTooltipHandlers() {
+    const wrappers = document.querySelectorAll(".flag-wrapper");
+    wrappers.forEach((wrapper) => {
+        wrapper.addEventListener("pointerleave", () => {
+            wrapper.removeAttribute("data-dismissed");
+        });
+        wrapper.addEventListener("blur", () => {
+            wrapper.removeAttribute("data-dismissed");
+        });
+    });
+}
+
+function initializeKeyboardShortcuts() {
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            document.querySelectorAll(".flag-wrapper").forEach((wrapper) => {
+                if (wrapper.matches(":hover") || wrapper === document.activeElement) {
+                    wrapper.setAttribute("data-dismissed", "");
+                }
+            });
+            return;
+        }
+
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (DOM.legalDialog?.open) return;
+
+        const target = e.target;
+        if (
+            target &&
+            (target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.tagName === "SELECT" ||
+                target.isContentEditable)
+        ) {
+            return;
+        }
+
+        const isLandingVisible = !DOM.landingPage.classList.contains("fade-out");
+        if (isLandingVisible) return;
+
+        const key = e.key.toLowerCase();
+        if (key === "u") {
+            toggleTemperatureUnits();
+            return;
+        }
+        if (key === "e") {
+            toggleHeightUnits();
+            return;
+        }
+
+        const isGameOverVisible = DOM.gameOverScreen.classList.contains("visible");
+        if (isGameOverVisible) {
+            if (e.key === "Enter" || e.key === " ") {
+                const active = document.activeElement;
+                if (active && (active === DOM.shareButton || active.classList.contains("legal-trigger"))) {
+                    return;
+                }
+                if (!DOM.playAgainButton.disabled) {
+                    e.preventDefault();
+                    playAgain();
+                }
+            }
+            return;
+        }
+
+        if (isRevealingLoss || DOM.higherButton.disabled) return;
+
+        if (e.key === "ArrowUp" || key === "w") {
+            e.preventDefault();
+            pulseButtonPress(DOM.higherButton);
+            handleClick("higher");
+        } else if (e.key === "ArrowDown" || key === "s") {
+            e.preventDefault();
+            pulseButtonPress(DOM.lowerButton);
+            handleClick("lower");
+        }
+    });
+}
+
+function initializeEventListeners() {
+    DOM.higherButton.addEventListener("click", () => handleClick("higher"));
+    DOM.lowerButton.addEventListener("click", () => handleClick("lower"));
+    document.getElementById("temperature-button").addEventListener("click", () => toggleTemperatureUnits());
+    document.getElementById("height-button").addEventListener("click", () => toggleHeightUnits());
+    DOM.playAgainButton.addEventListener("click", () => playAgain());
+    DOM.shareButton.addEventListener("click", () => {
+        const shareText = `I just got a score of ${gameStates.score} in temps! 🌡️\nTry beating my score here: ${window.location.href}`;
+        copyToClipboardWithToast(shareText, DOM.shareCopyPopup, "Invite Link copied!");
+    });
+    DOM.seedButton.addEventListener("click", () => {
+        copyToClipboardWithToast(window.location.href, DOM.seedCopyPopup, "Seed Link copied!");
+    });
+
+    const dailyButton = document.getElementById("daily-button");
+    dailyButton.addEventListener("pointerenter", () => prewarmDailyCities());
+    dailyButton.addEventListener("focus", () => prewarmDailyCities());
+    dailyButton.addEventListener("click", () => startDailyMode());
+
+    document.getElementById("freeplay-button").addEventListener("click", () => {
+        DOM.landingPage.classList.add("fade-out");
+        DOM.landingPage.inert = true;
+    });
+
+    initializeFlagTooltipHandlers();
+    initializeKeyboardShortcuts();
+}
+
+function initializeCopyright() {
+    const copyrightYear = document.getElementById("copyright-year");
+    const gameOverYear = document.getElementById("game-over-copyright-year");
+    const currentYear = new Date().getFullYear();
+    const label = currentYear > 2026 ? `© 2026 - ${currentYear} temps` : `© ${currentYear} temps`;
+
+    if (copyrightYear) copyrightYear.textContent = label;
+    if (gameOverYear) gameOverYear.textContent = label;
+}
+
+function fadeIn() {
+    const landingLogo = document.querySelector(".landing-logo");
+    const landingButtons = document.querySelector(".landing-buttons");
+    const timerLabel = document.getElementById("next-daily-label");
+
+    setTimeout(() => {
+        landingLogo.classList.add("fade-in");
+        landingButtons.classList.add("fade-in");
+        timerLabel.classList.add("fade-in");
+    }, 100);
+}
+
+async function loadCityData() {
+    try {
+        const response = await fetch("/worldcities_filtered.json");
+        const data = await response.json();
+
+        gameStates.cities = data;
+        gameStates.totalWeight = 0;
+        gameStates.cumulativeWeights = new Float64Array(data.length);
+
+        for (let i = 0; i < data.length; i++) {
+            const weight = Number(data[i].weight || 0);
+            gameStates.totalWeight += weight;
+            gameStates.cumulativeWeights[i] = gameStates.totalWeight;
+        }
+
+        drawInitialCities();
+
+        if (!gameStates.skipLanding && !alreadyPlayedDaily()) {
+            if ("requestIdleCallback" in window) {
+                requestIdleCallback(() => prewarmDailyCities(), { timeout: 900 });
+            } else {
+                setTimeout(() => prewarmDailyCities(), 600);
+            }
+        }
+    } catch (error) {
+        console.error("Error loading worldcities_filtered.json:", error);
+    }
+}
+
+function loadHighscore() {
+    const headerEl = document.getElementById("highscore-header");
+    if (gameStates.isDaily) {
+        gameStates.highscore = Number(localStorage.getItem("temps_daily_highscore")) || 0;
+        headerEl.textContent = "Daily Highscore";
+    } else {
+        gameStates.highscore = Number(localStorage.getItem("temps_highscore")) || 0;
+        headerEl.textContent = "Highscore";
+    }
+
+    DOM.highscore.textContent = String(gameStates.highscore);
+}
+
+function init() {
+    handleRouting();
+    initializeCopyright();
+    initLegalDialog();
+
+    if (gameStates.skipLanding) {
+        DOM.landingPage.classList.add("fade-out");
+        DOM.landingPage.inert = true;
+    } else {
+        initializeDailyButton();
+        fadeIn();
+    }
+
+    gameStates.flashDuration = getTransitionLengthMS(DOM.popUpLeft);
+    initializeUnits();
+    initializeSeedDisplay();
+    loadCityData();
+    initializeEventListeners();
+    initializeHoverEffects();
+    initializeLiveClocks();
+    loadHighscore();
+}
+
+/* ================================================================================================
+                                           BUTTON EVENTS
+=================================================================================================*/
+
+function pulseButtonPress(button) {
+    button.classList.add("is-pressed");
+    setTimeout(() => {
+        button.classList.remove("is-pressed");
+    }, 110);
+}
+
+function triggerTempPopAnimation(element) {
+    element.classList.remove("temp-reveal-pop");
+    requestAnimationFrame(() => {
+        element.classList.add("temp-reveal-pop");
+    });
+}
+
+function renderLossMatchup() {
+    if (!lastLossMatchup) {
+        DOM.gameOverMatchup.textContent = "";
+        DOM.gameOverLossBlock.hidden = true;
+        return;
+    }
+    const leftVal = `${formatTemperature(lastLossMatchup.leftTempC)}°${gameStates.temperatureUnit}`;
+    const rightVal = `${formatTemperature(lastLossMatchup.rightTempC)}°${gameStates.temperatureUnit}`;
+    DOM.gameOverMatchup.textContent =
+        `${lastLossMatchup.leftName}: ${leftVal}  vs  ${lastLossMatchup.rightName}: ${rightVal}`;
+    DOM.gameOverLossBlock.hidden = false;
+}
+
+function updateGuessButtonsState() {
+    const isGameOver = DOM.gameOverScreen.classList.contains("visible");
+    const weatherReady = Boolean(activeSlots[0]?.weather && activeSlots[1]?.weather);
+    DOM.higherButton.disabled = isGameOver || isRevealingLoss || !weatherReady;
+    DOM.lowerButton.disabled = isGameOver || isRevealingLoss || !weatherReady;
+}
+
+function handleClick(choice) {
+    if (isRevealingLoss || !activeSlots[0]?.weather || !activeSlots[1]?.weather) {
+        return;
+    }
+
+    const leftTemp = activeSlots[0].weather.temperature;
+    const rightTemp = activeSlots[1].weather.temperature;
+
+    // If both temperatures are equal, both buttons advance the game.
+    if (leftTemp === rightTemp) {
+        flashFilter(choice === "higher" ? "red" : "blue");
+        gameStates.score++;
+        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
+        if (gameStates.isDaily) {
+            localStorage.setItem("temps_daily_score", String(gameStates.score));
+        }
+        cycleCities();
+        triggerTempPopAnimation(DOM.leftTemperature);
+        return;
+    }
+
+    const isHigher = leftTemp < rightTemp;
+
+    if (isHigher && choice === "higher") {
+        flashFilter("red");
+        gameStates.score++;
+        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
+        if (gameStates.isDaily) {
+            localStorage.setItem("temps_daily_score", String(gameStates.score));
+        }
+        cycleCities();
+        triggerTempPopAnimation(DOM.leftTemperature);
+    } else if (!isHigher && choice === "lower") {
+        flashFilter("blue");
+        gameStates.score++;
+        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
+        if (gameStates.isDaily) {
+            localStorage.setItem("temps_daily_score", String(gameStates.score));
+        }
+        cycleCities();
+        triggerTempPopAnimation(DOM.leftTemperature);
+    } else {
+        isRevealingLoss = true;
+        DOM.higherButton.disabled = true;
+        DOM.lowerButton.disabled = true;
+
+        if (gameStates.isDaily) {
+            localStorage.setItem("temps_daily_score", String(gameStates.score));
+            localStorage.setItem("temps_daily_highscore", String(gameStates.highscore));
+        }
+        localStorage.setItem("temps_highscore", String(gameStates.highscore));
+
+        lastLossMatchup = {
+            leftName: activeSlots[0].city.city_ascii,
+            leftTempC: leftTemp,
+            rightName: activeSlots[1].city.city_ascii,
+            rightTempC: rightTemp
+        };
+
+        const LOSS_REVEAL_MS = 650;
+
+        DOM.guessControls.hidden = true;
+        DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
+        DOM.rightTempReveal.classList.add(isHigher ? "reveal-higher" : "reveal-lower");
+        DOM.rightTempReveal.textContent = `${formatTemperature(rightTemp)}°${gameStates.temperatureUnit}`;
+        DOM.rightTempReveal.hidden = false;
+
+        // Pre-warm the next Freeplay game immediately at t = 0ms while keeping current URL intact for Share.
+        pendingNextSeed = Math.random().toString(36).substring(2, 12);
+        pendingNextRng = new Math.seedrandom(pendingNextSeed);
+        stagedReady = false;
+        stagedQueue?.reset();
+        stagedQueue = createGameQueue(pendingNextRng);
+        stagedSlots = stagedQueue.init();
+        stagedReady = Boolean(stagedSlots[0]?.weather && stagedSlots[1]?.weather);
+
+        setTimeout(() => {
+            isRevealingLoss = false;
+            renderLossMatchup();
+            document.getElementById("final-score").textContent = String(gameStates.score);
+            DOM.playAgainButton.disabled = !stagedReady;
+            DOM.gameOverScreen.classList.add("visible");
+        }, LOSS_REVEAL_MS);
+    }
+}
+
+function flashFilter(color) {
+    if (color !== "red" && color !== "blue") return;
+    DOM.popUpLeft.classList.add(`${color}-filter`);
+    DOM.popUpRight.classList.add(`${color}-filter`);
+
+    setTimeout(() => {
+        DOM.popUpLeft.classList.remove(`${color}-filter`);
+        DOM.popUpRight.classList.remove(`${color}-filter`);
+    }, gameStates.flashDuration);
+}
+
+function toggleTemperatureUnits() {
+    if (gameStates.temperatureUnit === "C") gameStates.temperatureUnit = "F";
+    else if (gameStates.temperatureUnit === "F") gameStates.temperatureUnit = "C";
+
+    applyTemperature();
+    if (lastLossMatchup) {
+        if (!DOM.rightTempReveal.hidden) {
+            DOM.rightTempReveal.textContent =
+                `${formatTemperature(lastLossMatchup.rightTempC)}°${gameStates.temperatureUnit}`;
+        }
+        renderLossMatchup();
+    }
+
+    document.getElementById("temperature-button").setAttribute("data-unit", gameStates.temperatureUnit);
+    localStorage.setItem("temps_temperature_unit", gameStates.temperatureUnit);
+}
+
+function toggleHeightUnits() {
+    if (gameStates.heightUnit === "m") gameStates.heightUnit = "ft";
+    else if (gameStates.heightUnit === "ft") gameStates.heightUnit = "m";
+
+    applyElevation();
+    document.getElementById("height-button").setAttribute("data-unit", gameStates.heightUnit);
+    localStorage.setItem("temps_height_unit", gameStates.heightUnit);
+}
+
+function playAgain() {
+    DOM.playAgainButton.disabled = true;
+
+    gameStates.score = 0;
+    DOM.currentScore.textContent = "0";
+    gameStates.isDaily = false;
+    lastLossMatchup = null;
+    DOM.gameOverLossBlock.hidden = true;
+    DOM.gameOverMatchup.textContent = "";
+    DOM.rightTempReveal.hidden = true;
+    DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
+    DOM.rightTempReveal.textContent = "";
+    DOM.guessControls.hidden = false;
+
+    if (stagedQueue && stagedSlots && pendingNextSeed && pendingNextRng) {
+        prefetchQueue?.reset();
+        prefetchQueue = stagedQueue;
+        activeSlots = stagedSlots;
+        gameStates.seed = pendingNextSeed;
+        gameStates.rng = pendingNextRng;
+        window.history.replaceState({}, "", `/${pendingNextSeed}`);
+
+        stagedQueue = null;
+        stagedSlots = null;
+        stagedReady = false;
+        pendingNextSeed = null;
+        pendingNextRng = null;
+    } else {
+        generateRandomSeed();
+        drawInitialCities();
+    }
+
+    initializeSeedDisplay();
+    loadHighscore();
+    applyStyles();
+
+    DOM.gameOverScreen.classList.remove("visible");
+    updateGuessButtonsState();
+}
+
+function legacyCopy(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.append(field);
+    field.select();
+    try {
+        return document.execCommand("copy");
+    } finally {
+        field.remove();
+        previousFocus?.focus?.({ preventScroll: true });
+    }
+}
+
+async function copyToClipboardWithToast(text, popupEl, baseMessage) {
+    let copied = false;
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        } else {
+            copied = legacyCopy(text);
+        }
+    } catch {
+        try {
+            copied = legacyCopy(text);
+        } catch {
+            copied = false;
+        }
+    }
+
+    if (!copied) return;
+
+    clearTimeout(copyTimers.get(popupEl));
+    popupEl.textContent = baseMessage;
+    popupEl.classList.add("show");
+
+    if (DOM.srCopyStatus) {
+        let announcement = baseMessage;
+        if (announcement === lastCopiedLabel) {
+            announcement += "\u00A0";
+        }
+        lastCopiedLabel = announcement;
+        DOM.srCopyStatus.textContent = announcement;
+    }
+
+    copyTimers.set(
+        popupEl,
+        setTimeout(() => {
+            popupEl.classList.remove("show");
+        }, 1750)
+    );
+}
+
+/* ================================================================================================
+                                          HELPER FUNCTIONS
+=================================================================================================*/
+
+function generateRandomSeed() {
+    const randomSeedString = Math.random().toString(36).substring(2, 12);
+    gameStates.rng = new Math.seedrandom(randomSeedString);
+    gameStates.seed = randomSeedString;
+    window.history.replaceState({}, "", `/${randomSeedString}`);
+}
+
+function alreadyPlayedDaily() {
+    const dailySeed = getDailySeedString();
+    const lastDaily = localStorage.getItem("temps_daily_date");
+    return dailySeed === lastDaily;
+}
+
+function handleRouting() {
+    const rawPath = window.location.pathname.replace(/\//g, "");
+
+    if (rawPath === "") {
+        generateRandomSeed();
+    } else if (rawPath.toLowerCase() === "daily") {
+        const dailySeed = getDailySeedString();
+
+        if (alreadyPlayedDaily()) {
+            generateRandomSeed();
+        } else {
+            gameStates.rng = new Math.seedrandom(dailySeed);
+            gameStates.seed = dailySeed;
+            localStorage.setItem("temps_daily_date", dailySeed);
+            localStorage.setItem("temps_daily_score", "0");
+
+            gameStates.isDaily = true;
+            gameStates.skipLanding = true;
+        }
+    } else {
+        const seed = sanitizeSeed(rawPath) || "play";
+        gameStates.rng = new Math.seedrandom(seed);
+        gameStates.seed = seed;
+        window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
+
+        gameStates.skipLanding = true;
+    }
+}
+
+function getTransitionLengthMS(element) {
+    const rawTime = getComputedStyle(element).getPropertyValue("--transition-length").trim();
+    if (rawTime !== "") return parseFloat(rawTime);
+    return 0;
+}
+
+function formatTemperature(celsiusTemp) {
+    if (gameStates.temperatureUnit === "C") {
+        return celsiusTemp.toFixed(2);
+    }
+    return (celsiusTemp * (9 / 5) + 32).toFixed(2);
+}
+
+function formatElevation(meterHeight) {
+    if (gameStates.heightUnit === "m") {
+        return Math.floor(meterHeight);
+    }
+    return Math.floor(meterHeight * 3.281);
+}
+
+function formatEmoji(city) {
+    const flagOverrides = {
+        QZ: "GB",
+        XD: "GB",
+        XG: "PS",
+        XW: "PS",
+        XR: "SJ",
+        XP: "CN"
+    };
+
+    if (!city || !city.iso2) {
+        return "🏳️";
+    }
+
+    let iso2 = flagOverrides[city.iso2] || city.iso2;
+    iso2 = iso2.toUpperCase();
+
+    const UNICODE_OFFSET = 127397;
+    return String.fromCodePoint(
+        iso2.charCodeAt(0) + UNICODE_OFFSET,
+        iso2.charCodeAt(1) + UNICODE_OFFSET
+    );
+}
+
+/* ================================================================================================
+                                               LOGIC
+=================================================================================================*/
+
+function handleQueueSlotUpdated(queueInstance, slot) {
+    if (queueInstance === prefetchQueue) {
+        if (slot === activeSlots[0] || slot === activeSlots[1]) {
+            applyStyles();
+            updateGuessButtonsState();
+        }
+        return;
+    }
+
+    if (queueInstance === stagedQueue && stagedSlots) {
+        if (slot === stagedSlots[0] || slot === stagedSlots[1]) {
+            if (stagedSlots[0]?.weather && stagedSlots[1]?.weather) {
+                stagedReady = true;
+                if (DOM.gameOverScreen.classList.contains("visible")) {
+                    DOM.playAgainButton.disabled = false;
+                }
+            }
+        }
+    }
+}
+
+function drawInitialCities() {
+    DOM.higherButton.disabled = true;
+    DOM.lowerButton.disabled = true;
+
+    prefetchQueue?.reset();
+    prefetchQueue = createGameQueue(gameStates.rng);
+    activeSlots = prefetchQueue.init();
+    applyStyles();
+    updateGuessButtonsState();
+}
+
+function cycleCities() {
+    activeSlots = prefetchQueue.shift();
+
+    const now = performance.now();
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    if (
+        document.startViewTransition &&
+        (now - lastTransitionTime) > 180 &&
+        !currentViewTransition &&
+        !reducedMotion
+    ) {
+        lastTransitionTime = now;
+        currentViewTransition = document.startViewTransition(() => {
+            applyStyles();
+        });
+        currentViewTransition.finished.finally(() => {
+            currentViewTransition = null;
+        });
+    } else {
+        applyStyles();
+    }
+
+    updateGuessButtonsState();
+}
+
+function drawCityWithRng(rngInstance) {
+    const target = rngInstance.quick() * gameStates.totalWeight;
+    const weights = gameStates.cumulativeWeights;
+    let low = 0;
+    let high = weights.length - 1;
+
+    while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (weights[mid] < target) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return gameStates.cities[low];
+}
+
+/* ================================================================================================
+                                                 UI
+=================================================================================================*/
+
+function setUnknownUnit(element, unit) {
+    element.textContent = "";
+    const italic = document.createElement("i");
+    italic.textContent = "?";
+    element.appendChild(italic);
+    element.appendChild(document.createTextNode(` ${unit}`));
+}
+
+function setPexelsAttribution(element, isActive) {
+    element.textContent = "";
+    if (!isActive) return;
+    const italic = document.createElement("i");
+    italic.textContent = "provided by Pexels";
+    element.appendChild(italic);
+}
+
+function applyTemperature() {
+    const leftWeather = activeSlots[0]?.weather;
+    if (leftWeather && typeof leftWeather.temperature === "number") {
+        DOM.leftTemperature.textContent = `${formatTemperature(leftWeather.temperature)}°${gameStates.temperatureUnit}`;
+    } else {
+        DOM.leftTemperature.textContent = `--.--°${gameStates.temperatureUnit}`;
+    }
+}
+
+function applyElevation() {
+    const leftWeather = activeSlots[0]?.weather;
+    const rightWeather = activeSlots[1]?.weather;
+
+    if (leftWeather && typeof leftWeather.elevation === "number") {
+        DOM.leftElevation.textContent = `${formatElevation(leftWeather.elevation)}${gameStates.heightUnit}`;
+    } else {
+        setUnknownUnit(DOM.leftElevation, gameStates.heightUnit);
+    }
+
+    if (rightWeather && typeof rightWeather.elevation === "number") {
+        DOM.rightElevation.textContent = `${formatElevation(rightWeather.elevation)}${gameStates.heightUnit}`;
+    } else {
+        setUnknownUnit(DOM.rightElevation, gameStates.heightUnit);
+    }
+}
+
+function applySideMedia(sideEl, copyrightAnchor, creditEl, images) {
+    const photo = images && images.length > 0 ? images[0] : null;
+    const safeBgUrl = photo ? escapeCssUrl(photo.url) : "";
+
+    if (photo && safeBgUrl) {
+        sideEl.style.backgroundImage = `url('${safeBgUrl}')`;
+        const safeLink = safeHttpsUrl(photo.photographerLink, ["pexels.com"]);
+        if (safeLink) {
+            copyrightAnchor.href = safeLink;
+        } else {
+            copyrightAnchor.removeAttribute("href");
+        }
+        copyrightAnchor.textContent = photo.photographer || "Pexels";
+        setPexelsAttribution(creditEl, true);
+    } else {
+        sideEl.style.backgroundImage = `url('${PLACEHOLDER_IMAGE}')`;
+        copyrightAnchor.removeAttribute("href");
+        copyrightAnchor.textContent = "";
+        setPexelsAttribution(creditEl, false);
+    }
+}
+
+function setCityHeading(element, cityName) {
+    element.textContent = "";
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "city-name";
+    nameSpan.textContent = cityName;
+
+    const possessiveSpan = document.createElement("span");
+    possessiveSpan.className = "city-possessive";
+    possessiveSpan.textContent = "'s";
+
+    element.appendChild(nameSpan);
+    element.appendChild(possessiveSpan);
+}
+
+function applyStyles() {
+    const leftCity = activeSlots[0]?.city;
+    const rightCity = activeSlots[1]?.city;
+    if (!leftCity || !rightCity) return;
+
+    DOM.currentScore.textContent = String(gameStates.score);
+    DOM.highscore.textContent = String(gameStates.highscore);
+
+    setCityHeading(DOM.leftCityString, leftCity.city_ascii);
+    setCityHeading(DOM.rightCityString, rightCity.city_ascii);
+    DOM.leftCityStringRight.textContent = `than ${leftCity.city_ascii}'s current temperature`;
+
+    applySideMedia(DOM.leftSide, DOM.leftCopyright, DOM.photoCreditLeft, activeSlots[0].images);
+    applySideMedia(DOM.rightSide, DOM.rightCopyright, DOM.photoCreditRight, activeSlots[1].images);
+
+    applyTemperature();
+    applyElevation();
+    updateLiveClocks();
+
+    DOM.leftEmoji.textContent = formatEmoji(leftCity);
+    DOM.rightEmoji.textContent = formatEmoji(rightCity);
+    DOM.leftCountryTooltip.textContent = leftCity.country || "";
+    DOM.rightCountryTooltip.textContent = rightCity.country || "";
+    document.querySelectorAll(".flag-wrapper[data-dismissed]").forEach((el) => {
+        el.removeAttribute("data-dismissed");
+    });
+}
+
+// start game
+init();
