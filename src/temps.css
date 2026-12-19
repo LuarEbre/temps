@@ -311,6 +311,45 @@ body, html {
     font-size: 1.5vmin;
 }
 
+.badge-drawer {
+    position: absolute;
+    right: 1.8vmin;
+    bottom: 1.1vmin;
+    z-index: 60;
+    width: clamp(124px, 15.5vmin, 210px);
+    aspect-ratio: 400 / 180;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transform-origin: 50% 76%;
+    filter: drop-shadow(0 6px 14px rgba(18, 35, 29, 0.34));
+    transition: filter 0.22s ease-out;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.badge-drawer:hover,
+.badge-drawer:focus-visible {
+    filter: drop-shadow(0 10px 20px rgba(18, 35, 29, 0.46));
+}
+
+.badge-drawer:focus-visible {
+    outline: 2px solid var(--temps-mint);
+    outline-offset: 4px;
+    border-radius: 10px;
+}
+
+.badge-drawer-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
 #unit-buttons {
     position: absolute;
     top: 1.75vmin;
@@ -1470,6 +1509,324 @@ dialog.legal-dialog[open] {
 }
 
 /* ================================================================================================
+                                   DYNAMIC HTML 3D BADGE DRAWER UI
+=================================================================================================*/
+
+dialog.badge-drawer-dialog {
+    --u: min(1vw, calc(1vh * 16 / 9));
+    margin: auto;
+    padding: 0;
+    border: none;
+    max-width: none;
+    max-height: none;
+    width: calc(94 * var(--u));
+    background: transparent;
+    overflow: visible;
+    color: #334c43;
+    font-family: Helvetica, Arial, sans-serif;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.28s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.badge-drawer-dialog {
+        transform: translateY(18px) scale(0.95);
+    }
+}
+
+dialog.badge-drawer-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.badge-drawer-dialog[open]:where(:not([data-closing])) {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.badge-drawer-dialog[open]:where(:not([data-closing])) {
+        transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+        dialog.badge-drawer-dialog[open]:where(:not([data-closing])) {
+            transform: translateY(22px) scale(0.94);
+        }
+    }
+}
+
+dialog.badge-drawer-dialog::backdrop {
+    background-color: rgba(10, 22, 18, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, -webkit-backdrop-filter, display, overlay;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(10, 22, 18, 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+@starting-style {
+    dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
+        background-color: rgba(10, 22, 18, 0);
+        -webkit-backdrop-filter: blur(0px);
+        backdrop-filter: blur(0px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.badge-drawer-dialog,
+    dialog.badge-drawer-dialog::backdrop {
+        transition-duration: 0.1s;
+    }
+}
+
+.badge-drawer-shell {
+    --cols: 4;
+    --visible-rows: 2;
+    --grid-gap: calc(1.15 * var(--u));
+    --tray-pad-y: calc(0.25 * var(--u));
+    --tray-pad-x: calc(0.35 * var(--u));
+    --seg-h: calc(20.4 * var(--u));
+    --wall-top: clamp(8px, calc(1.15 * var(--u)), 22px);
+    --wall-side: clamp(6px, calc(0.75 * var(--u)), 15px);
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: clamp(12px, calc(1.15 * var(--u)), 22px);
+    overflow: hidden;
+    background: linear-gradient(180deg, #e1fef4 0%, #c9f1e2 48%, #bce9d8 100%);
+    box-shadow:
+        inset 0 2px 0 #f2fffb,
+        inset 1.5px 0 0 rgba(238, 255, 249, 0.75),
+        inset -1.5px 0 0 rgba(130, 189, 169, 0.55),
+        0 26px 64px rgba(10, 24, 20, 0.55);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.badge-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(3.5 * var(--u));
+    min-height: 36px;
+    padding: calc(1.05 * var(--u)) calc(1.85 * var(--u)) calc(0.7 * var(--u));
+    box-sizing: content-box;
+}
+
+.badge-drawer-title {
+    margin: 0;
+    font-size: clamp(0.95rem, calc(1.65 * var(--u)), 1.85rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #334c43;
+    text-shadow: 0 1px 0 #eefff9;
+}
+
+.badge-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: clamp(30px, calc(2.6 * var(--u)), 44px);
+    height: clamp(30px, calc(2.6 * var(--u)), 44px);
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(51, 76, 67, 0.48);
+    background: var(--temps-mint);
+    color: #334c43;
+    filter: drop-shadow(0 0 6px rgba(51, 76, 67, 0.14));
+    cursor: pointer;
+    transition: transform 0.18s ease-out, background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, filter 0.18s ease-out;
+}
+
+.badge-drawer-close svg {
+    display: block;
+    width: 52%;
+    height: 52%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.badge-drawer-close:hover,
+.badge-drawer-close:focus-visible {
+    background-color: #334c43;
+    border-color: #334c43;
+    color: var(--temps-mint);
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 10px rgba(51, 76, 67, 0.28));
+    outline: none;
+}
+
+.badge-drawer-close:active {
+    transform: scale(0.95);
+}
+
+.badge-drawer-close:focus-visible {
+    box-shadow: 0 0 0 2.5px rgba(51, 76, 67, 0.45);
+}
+
+.badge-drawer-viewport {
+    --scrollbar-thumb: #4b8170;
+    --scrollbar-track: #b1e1cf;
+
+    box-sizing: border-box;
+    margin: 0 calc(1.35 * var(--u)) calc(1.05 * var(--u));
+    padding: var(--tray-pad-y) var(--tray-pad-x);
+    height: calc(
+        var(--visible-rows) * var(--seg-h) +
+        (var(--visible-rows) - 1) * var(--grid-gap) +
+        2 * var(--tray-pad-y)
+    );
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable both-edges;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    border-radius: clamp(6px, calc(0.45 * var(--u)), 10px);
+    outline: none;
+}
+
+@supports not (scrollbar-color: auto) {
+    .badge-drawer-viewport {
+        scrollbar-width: auto;
+    }
+
+    .badge-drawer-viewport::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    .badge-drawer-viewport::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 100px;
+    }
+
+    .badge-drawer-viewport::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+        border-radius: 100px;
+    }
+}
+
+.badge-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: var(--seg-h);
+    gap: var(--grid-gap);
+    width: 100%;
+}
+
+/* Individual 3D recessed badge cubby matching open.svg perspective walls */
+.badge-segment {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border-radius: clamp(4px, calc(0.32 * var(--u)), 7px);
+    border-top: var(--wall-top) solid #6da995;
+    border-left: var(--wall-side) solid #82bda9;
+    border-right: var(--wall-side) solid #95cebc;
+    border-bottom: 2px solid #e8fef7;
+    background: linear-gradient(180deg, #dcfcf1 0%, #c5efe0 100%);
+    box-shadow:
+        inset 0 3px 8px rgba(33, 53, 46, 0.12),
+        0 1px 0 rgba(238, 255, 249, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.badge-segment:hover {
+    background: linear-gradient(180deg, #e7fff6 0%, #ceF5E7 100%);
+    box-shadow:
+        inset 0 2px 6px rgba(33, 53, 46, 0.08),
+        0 1px 0 rgba(238, 255, 249, 0.95);
+}
+
+/* Signature horizontal engraved pin-mounting groove across the cubby floor */
+.badge-segment-groove {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 57%;
+    height: clamp(1.5px, calc(0.14 * var(--u)), 2.5px);
+    background-color: #8dc7b4;
+    box-shadow: 0 clamp(1px, calc(0.1 * var(--u)), 1.8px) 0 #eefff9;
+    pointer-events: none;
+}
+
+/* Subtle embossed empty badge socket sitting on the mounting rail */
+.badge-segment-socket {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(36px, calc(5.4 * var(--u)), 92px);
+    height: clamp(36px, calc(5.4 * var(--u)), 92px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(188, 233, 216, 0.52) 0%, rgba(141, 199, 180, 0.34) 100%);
+    box-shadow:
+        inset 0 2px 4px rgba(51, 76, 67, 0.18),
+        0 1.5px 0 rgba(238, 255, 249, 0.9);
+}
+
+.badge-segment-index {
+    font-size: clamp(0.7rem, calc(1.05 * var(--u)), 1.15rem);
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: rgba(51, 76, 67, 0.42);
+    text-shadow: 0 1px 0 rgba(238, 255, 249, 0.85);
+}
+
+/* Bottom 4-layer 3D front face & dark forest-mint handle seam matching open.svg */
+.badge-drawer-front {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex: none;
+}
+
+.badge-drawer-front-ridge {
+    height: 2px;
+    background-color: #e8fef7;
+}
+
+.badge-drawer-front-upper {
+    height: clamp(9px, calc(0.95 * var(--u)), 18px);
+    background: linear-gradient(180deg, #9ed5c3 0%, #88c3b0 100%);
+}
+
+.badge-drawer-front-groove {
+    height: clamp(5px, calc(0.55 * var(--u)), 11px);
+    background-color: #334c43;
+    box-shadow: inset 0 clamp(1.5px, calc(0.15 * var(--u)), 3px) 0 #21352e;
+}
+
+.badge-drawer-front-lower {
+    height: clamp(6px, calc(0.65 * var(--u)), 13px);
+    background: linear-gradient(180deg, #7bb8a5 0%, #66a28f 100%);
+}
+
+/* ================================================================================================
                                  RESPONSIVE & TOUCH MEDIA QUERIES
 =================================================================================================*/
 
@@ -1522,6 +1879,12 @@ dialog.legal-dialog[open] {
         transform: translateX(-50%);
         width: 90vw;
         bottom: 1.5vh;
+    }
+
+    .badge-drawer {
+        right: 2.8vw;
+        bottom: 4.6vh;
+        width: clamp(104px, 28vw, 152px);
     }
 
     .split-left, #color-popup-left {
@@ -1751,5 +2114,67 @@ dialog.legal-dialog[open] {
         aspect-ratio: 1 / 1;
         box-sizing: border-box;
         padding: 11px;
+    }
+
+    dialog.badge-drawer-dialog {
+        width: 93vw;
+    }
+
+    .badge-drawer-shell {
+        --cols: 2;
+        --visible-rows: 4;
+        --grid-gap: 10px;
+        --tray-pad-y: 4px;
+        --tray-pad-x: 4px;
+        --wall-top: 9px;
+        --wall-side: 6px;
+        --seg-h: calc((88vh - 96px - 3 * var(--grid-gap) - 2 * var(--tray-pad-y)) / 4);
+        border-radius: 14px;
+    }
+
+    @supports (height: 88dvh) {
+        .badge-drawer-shell {
+            --seg-h: calc((88dvh - 96px - 3 * var(--grid-gap) - 2 * var(--tray-pad-y)) / 4);
+        }
+    }
+
+    .badge-drawer-header {
+        height: 36px;
+        min-height: 36px;
+        padding: 10px 14px 8px;
+    }
+
+    .badge-drawer-title {
+        font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+    }
+
+    .badge-drawer-close {
+        width: 34px;
+        height: 34px;
+    }
+
+    .badge-drawer-viewport {
+        margin: 0 10px 10px;
+    }
+
+    .badge-segment-socket {
+        width: clamp(38px, 12vw, 56px);
+        height: clamp(38px, 12vw, 56px);
+    }
+
+    .badge-segment-index {
+        font-size: 0.8rem;
+    }
+
+    .badge-drawer-front-upper {
+        height: 10px;
+    }
+
+    .badge-drawer-front-groove {
+        height: 6px;
+    }
+
+    .badge-drawer-front-lower {
+        height: 7px;
     }
 }

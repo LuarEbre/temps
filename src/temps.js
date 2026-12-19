@@ -3,6 +3,7 @@ import { fetchCityImage, getWeatherInCity } from "./api.js";
 import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
+import { initBadgeDrawers } from "./badgeDrawer.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -34,6 +35,7 @@ let activeSlots = [
 const DOM = {
     landingPage: document.querySelector(".landing"),
     legalDialog: document.getElementById("legal-dialog"),
+    badgeDrawerDialog: document.getElementById("badge-drawer-dialog"),
 
     guessControls: document.getElementById("guess-controls"),
     higherButton: document.getElementById("higher-button"),
@@ -377,7 +379,7 @@ function initializeKeyboardShortcuts() {
         }
 
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (DOM.legalDialog?.open) return;
+        if (DOM.legalDialog?.open || DOM.badgeDrawerDialog?.open) return;
 
         const target = e.target;
         if (
@@ -411,7 +413,12 @@ function initializeKeyboardShortcuts() {
         if (isGameOverVisible) {
             if (e.key === "Enter" || e.key === " ") {
                 const active = document.activeElement;
-                if (active && (active === DOM.shareButton || active.classList.contains("legal-trigger"))) {
+                if (
+                    active &&
+                    (active === DOM.shareButton ||
+                        active.classList.contains("legal-trigger") ||
+                        active.classList.contains("badge-drawer"))
+                ) {
                     return;
                 }
                 if (!DOM.playAgainButton.disabled) {
@@ -532,6 +539,10 @@ function init() {
     handleRouting();
     initializeCopyright();
     initLegalDialog();
+    initBadgeDrawers({
+        landingEl: DOM.landingPage,
+        gameOverEl: DOM.gameOverScreen
+    });
 
     if (gameStates.skipLanding) {
         DOM.landingPage.classList.add("fade-out");
