@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" width="400" height="180" role="img" aria-label="Badge drawer closed">
+  <defs>
+    <linearGradient id="closed-rim-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDFDF2" />
+      <stop offset="100%" stop-color="#BCE9D8" />
+    </linearGradient>
+    <linearGradient id="closed-front-upper" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9ED5C3" />
+      <stop offset="100%" stop-color="#88C3B0" />
+    </linearGradient>
+    <linearGradient id="closed-front-lower" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7BB8A5" />
+      <stop offset="100%" stop-color="#66A28F" />
+    </linearGradient>
+  </defs>
+
+  <path d="M 40.4 140.5 L 359.6 140.5 L 359.6 145.5 Q 359.6 148 357.1 148 L 42.9 148 Q 40.4 148 40.4 145.5 Z" fill="url(#closed-front-lower)" />
+  <rect x="41.4" y="134" width="317.2" height="6.5" fill="#334C43" />
+  <rect x="41.4" y="134" width="317.2" height="1.5" fill="#21352E" />
+  <path d="M 40.4 123.5 L 359.6 123.5 L 359.6 132.5 Q 359.6 134 358.1 134 L 41.9 134 Q 40.4 134 40.4 132.5 Z" fill="url(#closed-front-upper)" />
+
+  <path d="M 58.5 30 L 341.5 30 Q 344 30 344.4 32.5 L 359.6 123.5 Q 360 126 357.5 126 L 42.5 126 Q 40 126 40.4 123.5 L 55.6 32.5 Q 56 30 58.5 30 Z" fill="url(#closed-rim-top)" />
+  <line x1="42.5" y1="126" x2="357.5" y2="126" stroke="#E8FEF7" stroke-width="0.8" />
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280" role="img" aria-label="Minimalistic dark mint padlock">
+  <defs>
+    <linearGradient id="lock-shackle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#223A32" />
+      <stop offset="18%" stop-color="#385E52" />
+      <stop offset="35%" stop-color="#528273" />
+      <stop offset="50%" stop-color="#6BA190" />
+      <stop offset="65%" stop-color="#528273" />
+      <stop offset="82%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#223A32" />
+    </linearGradient>
+
+    <linearGradient id="lock-body" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#223B33" />
+      <stop offset="25%" stop-color="#305247" />
+      <stop offset="50%" stop-color="#426D5F" />
+      <stop offset="75%" stop-color="#305247" />
+      <stop offset="100%" stop-color="#223B33" />
+    </linearGradient>
+
+    <linearGradient id="lock-top-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#69A18F" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#305247" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="shackle-inset" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#13231D" />
+      <stop offset="50%" stop-color="#1F362E" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+  </defs>
+
+  <g id="shackle">
+    <path d="M 64 135 L 64 82 C 64 51 89 26 120 26 C 151 26 176 51 176 82 L 176 135 L 156 135 L 156 82 C 156 62 140 46 120 46 C 100 46 84 62 84 82 L 84 135 Z" fill="url(#lock-shackle)" />
+    <rect x="64" y="130" width="20" height="6" rx="1" fill="url(#shackle-inset)" />
+    <rect x="156" y="130" width="20" height="6" rx="1" fill="url(#shackle-inset)" />
+  </g>
+
+  <g id="body">
+    <path d="M 43 133 C 82 124 158 124 197 133 C 199 133.5 200 135 200 137 L 200 248 C 200 252 198 253 194 253 C 158 255 82 255 46 253 C 42 253 40 252 40 248 L 40 137 C 40 135 41 133.5 43 133 Z" fill="url(#lock-body)" />
+    <path d="M 43 133 C 82 124 158 124 197 133 C 198 135 198 138 197 139 C 158 131 82 131 43 139 C 42 138 42 135 43 133 Z" fill="url(#lock-top-bevel)" />
+    <path d="M 40 246 C 82 248 158 248 200 246 L 200 248 C 200 252 198 253 194 253 C 158 255 82 255 46 253 C 42 253 40 252 40 248 Z" fill="#182B25" />
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" width="400" height="180" role="img" aria-label="Badge drawer open">
+  <defs>
+    <linearGradient id="open-rim-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDFDF2" />
+      <stop offset="100%" stop-color="#BCE9D8" />
+    </linearGradient>
+    <linearGradient id="open-lid-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2FEF4" />
+      <stop offset="100%" stop-color="#C2ECDC" />
+    </linearGradient>
+    <linearGradient id="open-floor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DCFCF1" />
+      <stop offset="100%" stop-color="#C5EFE0" />
+    </linearGradient>
+    <linearGradient id="open-front-upper" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9ED5C3" />
+      <stop offset="100%" stop-color="#88C3B0" />
+    </linearGradient>
+    <linearGradient id="open-front-lower" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7BB8A5" />
+      <stop offset="100%" stop-color="#66A28F" />
+    </linearGradient>
+    <linearGradient id="open-lid-shadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1D332B" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#1D332B" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="open-cavity-clip">
+      <path d="M 62.2 34.8 L 337.8 34.8 L 351.2 120.2 L 48.8 120.2 Z" />
+    </clipPath>
+  </defs>
+
+  <path d="M 40.4 140.5 L 359.6 140.5 L 359.6 145.5 Q 359.6 148 357.1 148 L 42.9 148 Q 40.4 148 40.4 145.5 Z" fill="url(#open-front-lower)" />
+  <rect x="41.4" y="134" width="317.2" height="6.5" fill="#334C43" />
+  <rect x="41.4" y="134" width="317.2" height="1.5" fill="#21352E" />
+  <path d="M 40.4 123.5 L 359.6 123.5 L 359.6 132.5 Q 359.6 134 358.1 134 L 41.9 134 Q 40.4 134 40.4 132.5 Z" fill="url(#open-front-upper)" />
+  <path d="M 58.5 30 L 341.5 30 Q 344 30 344.4 32.5 L 359.6 123.5 Q 360 126 357.5 126 L 42.5 126 Q 40 126 40.4 123.5 L 55.6 32.5 Q 56 30 58.5 30 Z" fill="url(#open-rim-top)" />
+  <line x1="42.5" y1="126" x2="357.5" y2="126" stroke="#E8FEF7" stroke-width="0.8" />
+
+    <g id="row-back">
+      <path d="M 63.8 35.6 L 151.0 35.6 L 148.9 72.6 L 58.0 72.6 Z" fill="url(#open-floor)" />
+      <line x1="64.8" y1="56.8" x2="149.8" y2="56.8" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="64.6" y1="57.9" x2="149.7" y2="57.9" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 63.8 35.6 L 66.8 44.1 L 62.4 72.6 L 58.0 72.6 Z" fill="#82BDA9" />
+      <path d="M 63.8 35.6 L 151.0 35.6 L 150.5 44.1 L 66.8 44.1 Z" fill="#6DA995" />
+      <line x1="58.0" y1="72.6" x2="148.9" y2="72.6" stroke="#E6FDF5" stroke-width="0.6" />
+
+      <path d="M 156.2 35.6 L 243.8 35.6 L 245.6 72.6 L 154.4 72.6 Z" fill="url(#open-floor)" />
+      <line x1="156.6" y1="56.8" x2="243.4" y2="56.8" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="156.5" y1="57.9" x2="243.5" y2="57.9" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 156.2 35.6 L 157.2 44.1 L 155.8 72.6 L 154.4 72.6 Z" fill="#82BDA9" />
+      <path d="M 243.8 35.6 L 245.6 72.6 L 244.2 72.6 L 242.8 44.1 Z" fill="#95CEBC" />
+      <path d="M 156.2 35.6 L 243.8 35.6 L 242.8 44.1 L 157.2 44.1 Z" fill="#6DA995" />
+      <line x1="154.4" y1="72.6" x2="245.6" y2="72.6" stroke="#E6FDF5" stroke-width="0.6" />
+
+      <path d="M 249.0 35.6 L 336.2 35.6 L 342.0 72.6 L 251.1 72.6 Z" fill="url(#open-floor)" />
+      <line x1="250.2" y1="56.8" x2="335.2" y2="56.8" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="250.3" y1="57.9" x2="335.4" y2="57.9" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 336.2 35.6 L 342.0 72.6 L 337.6 72.6 L 333.2 44.1 Z" fill="#95CEBC" />
+      <path d="M 249.0 35.6 L 336.2 35.6 L 333.2 44.1 L 249.5 44.1 Z" fill="#6DA995" />
+      <line x1="251.1" y1="72.6" x2="342.0" y2="72.6" stroke="#E6FDF5" stroke-width="0.6" />
+    </g>
+
+    <g id="row-front">
+      <path d="M 57.1 78.4 L 148.6 78.4 L 146.3 119.1 L 50.7 119.1 Z" fill="url(#open-floor)" />
+      <line x1="58.1" y1="101.7" x2="147.3" y2="101.7" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="57.9" y1="102.8" x2="147.2" y2="102.8" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 57.1 78.4 L 60.2 87.7 L 55.4 119.1 L 50.7 119.1 Z" fill="#82BDA9" />
+      <path d="M 57.1 78.4 L 148.6 78.4 L 148.1 87.7 L 60.2 87.7 Z" fill="#6DA995" />
+      <line x1="50.7" y1="119.1" x2="146.3" y2="119.1" stroke="#E6FDF5" stroke-width="0.6" />
+
+      <path d="M 154.1 78.4 L 245.9 78.4 L 248.0 119.1 L 152.0 119.1 Z" fill="url(#open-floor)" />
+      <line x1="154.4" y1="101.7" x2="245.6" y2="101.7" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="154.3" y1="102.8" x2="245.7" y2="102.8" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 154.1 78.4 L 155.1 87.7 L 153.6 119.1 L 152.0 119.1 Z" fill="#82BDA9" />
+      <path d="M 245.9 78.4 L 248.0 119.1 L 246.4 119.1 L 244.9 87.7 Z" fill="#95CEBC" />
+      <path d="M 154.1 78.4 L 245.9 78.4 L 244.9 87.7 L 155.1 87.7 Z" fill="#6DA995" />
+      <line x1="152.0" y1="119.1" x2="248.0" y2="119.1" stroke="#E6FDF5" stroke-width="0.6" />
+
+      <path d="M 251.4 78.4 L 342.9 78.4 L 349.3 119.1 L 253.7 119.1 Z" fill="url(#open-floor)" />
+      <line x1="252.7" y1="101.7" x2="341.9" y2="101.7" stroke="#8DC7B4" stroke-width="1.2" />
+      <line x1="252.8" y1="102.8" x2="342.1" y2="102.8" stroke="#EEFFF9" stroke-width="0.7" />
+      <path d="M 342.9 78.4 L 349.3 119.1 L 344.6 119.1 L 339.8 87.7 Z" fill="#95CEBC" />
+      <path d="M 251.4 78.4 L 342.9 78.4 L 339.8 87.7 L 251.9 87.7 Z" fill="#6DA995" />
+      <line x1="253.7" y1="119.1" x2="349.3" y2="119.1" stroke="#E6FDF5" stroke-width="0.6" />
+    </g>
+</svg>

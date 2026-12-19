@@ -259,6 +259,7 @@ export const FLAG_SVG_MAP = Object.freeze({
 
 const ISO2_FLAG_OVERRIDES = Object.freeze({
     QZ: "GB",
+    UM: "US",
     XD: "GB",
     XG: "PS",
     XW: "PS",
