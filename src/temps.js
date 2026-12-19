@@ -2,6 +2,7 @@ import { sanitizeSeed, safeHttpsUrl, escapeCssUrl } from "./security.js";
 import { fetchCityImage, getWeatherInCity } from "./api.js";
 import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
+import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -63,8 +64,8 @@ const DOM = {
     photoCreditLeft: document.getElementById("accreditation-left"),
     photoCreditRight: document.getElementById("accreditation-right"),
 
-    leftEmoji: document.getElementById("left-emoji"),
-    rightEmoji: document.getElementById("right-emoji"),
+    leftFlag: document.getElementById("left-flag"),
+    rightFlag: document.getElementById("right-flag"),
     leftCountryTooltip: document.getElementById("left-country-tooltip"),
     rightCountryTooltip: document.getElementById("right-country-tooltip"),
 
@@ -109,7 +110,10 @@ function createGameQueue(rngInstance) {
     const q = createPrefetchQueue({
         drawCity: () => drawCityWithRng(rngInstance),
         fetchWeather: getWeatherInCity,
-        fetchImage: fetchCityImage,
+        fetchImage: (city, opts) => {
+            preloadFlagSvg(city);
+            return fetchCityImage(city, opts);
+        },
         onSlotUpdated: (slot) => handleQueueSlotUpdated(q, slot),
         lookaheadCount: 10,
         maxBackgroundConcurrency: 6
@@ -234,14 +238,40 @@ function initializeHoverEffects() {
         let rafPending = false;
         let lastX = 0;
         let lastY = 0;
+        let hasPointer = false;
         const thumb = btn.querySelector(".pill-thumb");
         const isDynamicRect = Boolean(thumb) || btn.id === "seed-button";
 
+        const updateThumbPointerCoords = () => {
+            if (!thumb || !hasPointer) return;
+            const rect = thumb.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const xPercent = Math.round(((lastX - rect.left) / rect.width) * 100);
+            const yPercent = Math.round(((lastY - rect.top) / rect.height) * 100);
+            btn.style.setProperty("--mouse-x", `${xPercent}%`);
+            btn.style.setProperty("--mouse-y", `${yPercent}%`);
+        };
+
+        if (thumb) {
+            thumb.addEventListener("animationend", (e) => {
+                if (e.target !== thumb) return;
+                btn.removeAttribute("data-squash");
+                updateThumbPointerCoords();
+            });
+        }
+
         btn.addEventListener("pointerenter", (e) => {
             if (e.pointerType === "touch") return;
+            hasPointer = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
             if (!isDynamicRect) {
                 rectCache.set(btn, btn.getBoundingClientRect());
             }
+        });
+
+        btn.addEventListener("pointerleave", () => {
+            hasPointer = false;
         });
 
         btn.addEventListener("pointermove", (e) => {
@@ -294,6 +324,8 @@ function prewarmDailyCities() {
 
     getWeatherInCity(city0);
     getWeatherInCity(city1);
+    preloadFlagSvg(city0);
+    preloadFlagSvg(city1);
     fetchCityImage(city0, { priority: "low" });
     fetchCityImage(city1, { priority: "low" });
 }
@@ -363,7 +395,11 @@ function initializeKeyboardShortcuts() {
 
         const key = e.key.toLowerCase();
         if (key === "u") {
-            toggleTemperatureUnits();
+            if (e.shiftKey) {
+                toggleHeightUnits();
+            } else {
+                toggleTemperatureUnits();
+            }
             return;
         }
         if (key === "e") {
@@ -650,6 +686,10 @@ function flashFilter(color) {
     }, gameStates.flashDuration);
 }
 
+function triggerUnitPillSquash(buttonEl, toRight) {
+    buttonEl.setAttribute("data-squash", toRight ? "right" : "left");
+}
+
 function toggleTemperatureUnits() {
     if (gameStates.temperatureUnit === "C") gameStates.temperatureUnit = "F";
     else if (gameStates.temperatureUnit === "F") gameStates.temperatureUnit = "C";
@@ -663,7 +703,9 @@ function toggleTemperatureUnits() {
         renderLossMatchup();
     }
 
-    document.getElementById("temperature-button").setAttribute("data-unit", gameStates.temperatureUnit);
+    const tempButton = document.getElementById("temperature-button");
+    tempButton.setAttribute("data-unit", gameStates.temperatureUnit);
+    triggerUnitPillSquash(tempButton, gameStates.temperatureUnit === "F");
     localStorage.setItem("temps_temperature_unit", gameStates.temperatureUnit);
 }
 
@@ -672,7 +714,9 @@ function toggleHeightUnits() {
     else if (gameStates.heightUnit === "ft") gameStates.heightUnit = "m";
 
     applyElevation();
-    document.getElementById("height-button").setAttribute("data-unit", gameStates.heightUnit);
+    const heightButton = document.getElementById("height-button");
+    heightButton.setAttribute("data-unit", gameStates.heightUnit);
+    triggerUnitPillSquash(heightButton, gameStates.heightUnit === "ft");
     localStorage.setItem("temps_height_unit", gameStates.heightUnit);
 }
 
@@ -837,28 +881,8 @@ function formatElevation(meterHeight) {
     return Math.floor(meterHeight * 3.281);
 }
 
-function formatEmoji(city) {
-    const flagOverrides = {
-        QZ: "GB",
-        XD: "GB",
-        XG: "PS",
-        XW: "PS",
-        XR: "SJ",
-        XP: "CN"
-    };
-
-    if (!city || !city.iso2) {
-        return "🏳️";
-    }
-
-    let iso2 = flagOverrides[city.iso2] || city.iso2;
-    iso2 = iso2.toUpperCase();
-
-    const UNICODE_OFFSET = 127397;
-    return String.fromCodePoint(
-        iso2.charCodeAt(0) + UNICODE_OFFSET,
-        iso2.charCodeAt(1) + UNICODE_OFFSET
-    );
+function applyFlag(canvasEl, city) {
+    renderFlagToCanvas(canvasEl, city);
 }
 
 /* ================================================================================================
@@ -1041,8 +1065,8 @@ function applyStyles() {
     applyElevation();
     updateLiveClocks();
 
-    DOM.leftEmoji.textContent = formatEmoji(leftCity);
-    DOM.rightEmoji.textContent = formatEmoji(rightCity);
+    applyFlag(DOM.leftFlag, leftCity);
+    applyFlag(DOM.rightFlag, rightCity);
     DOM.leftCountryTooltip.textContent = leftCity.country || "";
     DOM.rightCountryTooltip.textContent = rightCity.country || "";
     document.querySelectorAll(".flag-wrapper[data-dismissed]").forEach((el) => {

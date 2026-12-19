@@ -35,6 +35,11 @@
     Cache-Control = "public, max-age=604800"
 
 [[headers]]
+  for = "/Images/SVGs/Flags/*"
+  [headers.values]
+    Cache-Control = "public, max-age=15552000, stale-while-revalidate=2592000"
+
+[[headers]]
   for = "/worldcities_filtered.json"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

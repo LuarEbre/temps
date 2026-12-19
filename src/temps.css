@@ -392,7 +392,68 @@ body, html {
     border-radius: 100px;
     overflow: hidden;
     z-index: 0;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    translate: 0% 0;
+    scale: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pill-thumb {
+        transition: translate 0.3s cubic-bezier(0.28, 0.78, 0.28, 1);
+    }
+
+    .unit-button.unit-pill[data-squash="right"] .pill-thumb {
+        animation: unit-pill-squash-right 0.3s ease-in-out;
+    }
+
+    .unit-button.unit-pill[data-squash="left"] .pill-thumb {
+        animation: unit-pill-squash-left 0.3s ease-in-out;
+    }
+}
+
+@keyframes unit-pill-squash-right {
+    0% {
+        scale: 1 1;
+        transform-origin: 0% 50%;
+    }
+    24% {
+        scale: 1.32 0.82;
+        transform-origin: 55% 50%;
+    }
+    66% {
+        scale: 0.87 1.08;
+        transform-origin: 100% 50%;
+    }
+    86% {
+        scale: 1.02 0.99;
+        transform-origin: 100% 50%;
+    }
+    100% {
+        scale: 1 1;
+        transform-origin: 100% 50%;
+    }
+}
+
+@keyframes unit-pill-squash-left {
+    0% {
+        scale: 1 1;
+        transform-origin: 100% 50%;
+    }
+    24% {
+        scale: 1.32 0.82;
+        transform-origin: 45% 50%;
+    }
+    66% {
+        scale: 0.87 1.08;
+        transform-origin: 0% 50%;
+    }
+    86% {
+        scale: 1.02 0.99;
+        transform-origin: 0% 50%;
+    }
+    100% {
+        scale: 1 1;
+        transform-origin: 0% 50%;
+    }
 }
 
 .pill-thumb::after {
@@ -436,7 +497,7 @@ body, html {
 
 #temperature-button[data-unit="F"] .pill-thumb,
 #height-button[data-unit="ft"] .pill-thumb {
-    transform: translateX(100%);
+    translate: 100% 0;
 }
 
 .pill-option {
@@ -720,8 +781,9 @@ body, html {
 
 .flag-emoji,
 .flag-wrapper,
-#left-emoji,
-#right-emoji {
+.flag-svg,
+#left-flag,
+#right-flag {
     -webkit-user-select: none;
     user-select: none;
 }
@@ -731,9 +793,20 @@ body, html {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0.2vmin 0.25vmin;
     cursor: default;
     outline: none;
     transition: transform 0.175s ease-in-out;
+}
+
+.flag-svg {
+    display: block;
+    height: calc(4.8vmin * 1.19);
+    width: auto;
+    max-width: 14vmin;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
+    -webkit-user-drag: none;
+    pointer-events: none;
 }
 
 .flag-wrapper:hover,
@@ -1536,6 +1609,12 @@ dialog.legal-dialog[open] {
 
     .left-half h2, .right-half h2 {
         font-size: clamp(1.25rem, 5.2vw, 2rem);
+    }
+
+    .flag-svg {
+        height: calc(clamp(1.35rem, 5.4vw, 2.1rem) * 1.19);
+        width: auto;
+        max-width: 24vw;
     }
 
     .left-half h3, .right-half h3 {

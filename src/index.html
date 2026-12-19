@@ -65,7 +65,7 @@
             <span class="pill-option" data-option="C">°C</span>
             <span class="pill-option" data-option="F">°F</span>
         </button>
-        <button type="button" class="unit-button unit-pill" id="height-button" data-unit="m" aria-label="Toggle elevation unit (E)">
+        <button type="button" class="unit-button unit-pill" id="height-button" data-unit="m" aria-label="Toggle elevation unit (Shift+U or E)">
             <span class="pill-thumb" aria-hidden="true"></span>
             <span class="pill-option" data-option="m">m</span>
             <span class="pill-option" data-option="ft">ft</span>
@@ -110,7 +110,7 @@
         <div class="flag-emoji">
             <h2>
                 <span class="flag-wrapper" tabindex="0" aria-describedby="left-country-tooltip">
-                    <span id="left-emoji">🏳️</span>
+                    <canvas id="left-flag" class="flag-svg" role="img" hidden></canvas>
                     <span id="left-country-tooltip" class="flag-tooltip" role="tooltip"></span>
                 </span>
             </h2>
@@ -145,7 +145,7 @@
         <div class="flag-emoji">
             <h2>
                 <span class="flag-wrapper" tabindex="0" aria-describedby="right-country-tooltip">
-                    <span id="right-emoji">🏳️</span>
+                    <canvas id="right-flag" class="flag-svg" role="img" hidden></canvas>
                     <span id="right-country-tooltip" class="flag-tooltip" role="tooltip"></span>
                 </span>
             </h2>
