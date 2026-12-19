@@ -4,6 +4,7 @@ import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 import { initBadgeDrawers } from "./badgeDrawer.js";
+import { recordCorrectGuess } from "./badges.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -79,6 +80,8 @@ const DOM = {
     seedCopyPopup: document.getElementById("seed-copy-popup"),
     shareCopyPopup: document.getElementById("copy-popup"),
     srCopyStatus: document.getElementById("sr-copy-status"),
+    badgeUnlockToast: document.getElementById("badge-unlock-toast"),
+    badgeUnlockToastName: document.getElementById("badge-unlock-toast-name"),
 
     gameOverScreen: document.querySelector(".game-over"),
     gameOverLossBlock: document.getElementById("game-over-loss-block"),
@@ -97,7 +100,13 @@ let pendingNextRng = null;
 
 let isRevealingLoss = false;
 let lastLossMatchup = null;
-let dailyPrewarmed = false;
+let badgeDrawerApi = null;
+const badgeToastQueue = [];
+let badgeToastActive = false;
+let freeplayPrewarmed = false;
+let freeplayPrewarmRequested = false;
+let gameStarted = false;
+let cityDataPromise = null;
 let lastTransitionTime = 0;
 let currentViewTransition = null;
 
@@ -311,17 +320,22 @@ function initializeHoverEffects() {
     });
 }
 
-function prewarmDailyCities() {
-    if (dailyPrewarmed || alreadyPlayedDaily() || gameStates.cities.length === 0) {
+function prewarmFreeplayCities() {
+    if (freeplayPrewarmed || gameStarted || gameStates.skipLanding || !gameStates.seed) {
         return;
     }
-    dailyPrewarmed = true;
+    if (gameStates.cities.length === 0) {
+        freeplayPrewarmRequested = true;
+        return;
+    }
+    freeplayPrewarmed = true;
+    freeplayPrewarmRequested = false;
 
-    const dailyRng = new Math.seedrandom(getDailySeedString());
-    const city0 = drawCityWithRng(dailyRng);
-    let city1 = drawCityWithRng(dailyRng);
+    const previewRng = new Math.seedrandom(gameStates.seed);
+    const city0 = drawCityWithRng(previewRng);
+    let city1 = drawCityWithRng(previewRng);
     while (city0 === city1) {
-        city1 = drawCityWithRng(dailyRng);
+        city1 = drawCityWithRng(previewRng);
     }
 
     getWeatherInCity(city0);
@@ -332,11 +346,29 @@ function prewarmDailyCities() {
     fetchCityImage(city1, { priority: "low" });
 }
 
-function startDailyMode() {
+async function startFreeplayMode() {
+    if (gameStarted) return;
+    gameStarted = true;
+
+    window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
+    DOM.landingPage.classList.add("fade-out");
+    DOM.landingPage.inert = true;
+
+    if (gameStates.cities.length === 0 && cityDataPromise) {
+        await cityDataPromise;
+    }
+    if (gameStates.cities.length > 0) {
+        drawInitialCities();
+    }
+}
+
+async function startDailyMode() {
+    if (gameStarted) return;
     if (alreadyPlayedDaily()) {
         initializeDailyButton();
         return;
     }
+    gameStarted = true;
 
     const dailySeed = getDailySeedString();
     gameStates.rng = new Math.seedrandom(dailySeed);
@@ -349,10 +381,15 @@ function startDailyMode() {
 
     initializeSeedDisplay();
     loadHighscore();
-    drawInitialCities();
-
     DOM.landingPage.classList.add("fade-out");
     DOM.landingPage.inert = true;
+
+    if (gameStates.cities.length === 0 && cityDataPromise) {
+        await cityDataPromise;
+    }
+    if (gameStates.cities.length > 0) {
+        drawInitialCities();
+    }
 }
 
 function initializeFlagTooltipHandlers() {
@@ -458,14 +495,12 @@ function initializeEventListeners() {
     });
 
     const dailyButton = document.getElementById("daily-button");
-    dailyButton.addEventListener("pointerenter", () => prewarmDailyCities());
-    dailyButton.addEventListener("focus", () => prewarmDailyCities());
     dailyButton.addEventListener("click", () => startDailyMode());
 
-    document.getElementById("freeplay-button").addEventListener("click", () => {
-        DOM.landingPage.classList.add("fade-out");
-        DOM.landingPage.inert = true;
-    });
+    const freeplayButton = document.getElementById("freeplay-button");
+    freeplayButton.addEventListener("pointerenter", () => prewarmFreeplayCities());
+    freeplayButton.addEventListener("focus", () => prewarmFreeplayCities());
+    freeplayButton.addEventListener("click", () => startFreeplayMode());
 
     initializeFlagTooltipHandlers();
     initializeKeyboardShortcuts();
@@ -508,14 +543,11 @@ async function loadCityData() {
             gameStates.cumulativeWeights[i] = gameStates.totalWeight;
         }
 
-        drawInitialCities();
-
-        if (!gameStates.skipLanding && !alreadyPlayedDaily()) {
-            if ("requestIdleCallback" in window) {
-                requestIdleCallback(() => prewarmDailyCities(), { timeout: 900 });
-            } else {
-                setTimeout(() => prewarmDailyCities(), 600);
-            }
+        if (gameStates.skipLanding) {
+            gameStarted = true;
+            drawInitialCities();
+        } else if (freeplayPrewarmRequested && !gameStarted) {
+            prewarmFreeplayCities();
         }
     } catch (error) {
         console.error("Error loading worldcities_filtered.json:", error);
@@ -535,13 +567,41 @@ function loadHighscore() {
     DOM.highscore.textContent = String(gameStates.highscore);
 }
 
+function showNextBadgeToast() {
+    if (badgeToastActive || badgeToastQueue.length === 0) return;
+    if (!DOM.badgeUnlockToast || !DOM.badgeUnlockToastName) {
+        badgeToastQueue.length = 0;
+        return;
+    }
+
+    badgeToastActive = true;
+    const badge = badgeToastQueue.shift();
+    DOM.badgeUnlockToastName.textContent = badge.name;
+    DOM.badgeUnlockToast.classList.add("show");
+
+    setTimeout(() => {
+        DOM.badgeUnlockToast.classList.remove("show");
+        setTimeout(() => {
+            badgeToastActive = false;
+            showNextBadgeToast();
+        }, 280);
+    }, 2600);
+}
+
+function enqueueBadgeUnlockToasts(newlyUnlocked) {
+    if (!Array.isArray(newlyUnlocked) || newlyUnlocked.length === 0) return;
+    badgeToastQueue.push(...newlyUnlocked);
+    showNextBadgeToast();
+}
+
 function init() {
     handleRouting();
     initializeCopyright();
     initLegalDialog();
-    initBadgeDrawers({
+    badgeDrawerApi = initBadgeDrawers({
         landingEl: DOM.landingPage,
-        gameOverEl: DOM.gameOverScreen
+        gameOverEl: DOM.gameOverScreen,
+        getTemperatureUnit: () => gameStates.temperatureUnit
     });
 
     if (gameStates.skipLanding) {
@@ -555,7 +615,7 @@ function init() {
     gameStates.flashDuration = getTransitionLengthMS(DOM.popUpLeft);
     initializeUnits();
     initializeSeedDisplay();
-    loadCityData();
+    cityDataPromise = loadCityData();
     initializeEventListeners();
     initializeHoverEffects();
     initializeLiveClocks();
@@ -600,47 +660,49 @@ function updateGuessButtonsState() {
     DOM.lowerButton.disabled = isGameOver || isRevealingLoss || !weatherReady;
 }
 
+function handleWinningRound(flashColor, leftSlot, rightSlot) {
+    flashFilter(flashColor);
+    gameStates.score++;
+    gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
+    if (gameStates.isDaily) {
+        localStorage.setItem("temps_daily_score", String(gameStates.score));
+    }
+
+    const newlyUnlocked = recordCorrectGuess({
+        leftCity: leftSlot.city,
+        rightCity: rightSlot.city,
+        leftTempC: leftSlot.weather.temperature,
+        rightTempC: rightSlot.weather.temperature,
+        score: gameStates.score
+    });
+    enqueueBadgeUnlockToasts(newlyUnlocked);
+
+    cycleCities();
+    triggerTempPopAnimation(DOM.leftTemperature);
+}
+
 function handleClick(choice) {
     if (isRevealingLoss || !activeSlots[0]?.weather || !activeSlots[1]?.weather) {
         return;
     }
 
-    const leftTemp = activeSlots[0].weather.temperature;
-    const rightTemp = activeSlots[1].weather.temperature;
+    const leftSlot = activeSlots[0];
+    const rightSlot = activeSlots[1];
+    const leftTemp = leftSlot.weather.temperature;
+    const rightTemp = rightSlot.weather.temperature;
 
     // If both temperatures are equal, both buttons advance the game.
     if (leftTemp === rightTemp) {
-        flashFilter(choice === "higher" ? "red" : "blue");
-        gameStates.score++;
-        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
-        if (gameStates.isDaily) {
-            localStorage.setItem("temps_daily_score", String(gameStates.score));
-        }
-        cycleCities();
-        triggerTempPopAnimation(DOM.leftTemperature);
+        handleWinningRound(choice === "higher" ? "red" : "blue", leftSlot, rightSlot);
         return;
     }
 
     const isHigher = leftTemp < rightTemp;
 
     if (isHigher && choice === "higher") {
-        flashFilter("red");
-        gameStates.score++;
-        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
-        if (gameStates.isDaily) {
-            localStorage.setItem("temps_daily_score", String(gameStates.score));
-        }
-        cycleCities();
-        triggerTempPopAnimation(DOM.leftTemperature);
+        handleWinningRound("red", leftSlot, rightSlot);
     } else if (!isHigher && choice === "lower") {
-        flashFilter("blue");
-        gameStates.score++;
-        gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
-        if (gameStates.isDaily) {
-            localStorage.setItem("temps_daily_score", String(gameStates.score));
-        }
-        cycleCities();
-        triggerTempPopAnimation(DOM.leftTemperature);
+        handleWinningRound("blue", leftSlot, rightSlot);
     } else {
         isRevealingLoss = true;
         DOM.higherButton.disabled = true;
@@ -718,6 +780,7 @@ function toggleTemperatureUnits() {
     tempButton.setAttribute("data-unit", gameStates.temperatureUnit);
     triggerUnitPillSquash(tempButton, gameStates.temperatureUnit === "F");
     localStorage.setItem("temps_temperature_unit", gameStates.temperatureUnit);
+    badgeDrawerApi?.refresh();
 }
 
 function toggleHeightUnits() {
@@ -830,11 +893,13 @@ async function copyToClipboardWithToast(text, popupEl, baseMessage) {
                                           HELPER FUNCTIONS
 =================================================================================================*/
 
-function generateRandomSeed() {
+function generateRandomSeed({ updateUrl = true } = {}) {
     const randomSeedString = Math.random().toString(36).substring(2, 12);
     gameStates.rng = new Math.seedrandom(randomSeedString);
     gameStates.seed = randomSeedString;
-    window.history.replaceState({}, "", `/${randomSeedString}`);
+    if (updateUrl) {
+        window.history.replaceState({}, "", `/${randomSeedString}`);
+    }
 }
 
 function alreadyPlayedDaily() {
@@ -847,12 +912,13 @@ function handleRouting() {
     const rawPath = window.location.pathname.replace(/\//g, "");
 
     if (rawPath === "") {
-        generateRandomSeed();
+        generateRandomSeed({ updateUrl: false });
     } else if (rawPath.toLowerCase() === "daily") {
         const dailySeed = getDailySeedString();
 
         if (alreadyPlayedDaily()) {
-            generateRandomSeed();
+            generateRandomSeed({ updateUrl: false });
+            window.history.replaceState({}, "", "/");
         } else {
             gameStates.rng = new Math.seedrandom(dailySeed);
             gameStates.seed = dailySeed;

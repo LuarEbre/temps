@@ -1,4 +1,16 @@
+import {
+    getBadgeDisplayStates,
+    getUnseenBadgeCount,
+    loadBadgesManifest,
+    markBadgesSeen,
+    onBadgesChanged,
+    syncBadgesOnStartup
+} from "./badges.js";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
+const BADGE_EMPTY_SVG = "/Images/SVGs/Badge/badge-empty.svg";
+const BADGE_LOCK_SVG = "/Images/SVGs/Badge/lock.svg";
+const BADGE_STAR_SVG = "/Images/SVGs/Badge/star.svg";
 
 /* ============================================================================
  * BADGE DRAWER TUNING CONSTANTS — adjust these to change shake & slide feel
@@ -36,11 +48,6 @@ const DRAWER_CLOSE_DAMPING = 26;
 const DRAWER_OPEN_LIFT_PX = 5.5;
 const DRAWER_OPEN_SCALE_BONUS = 0.055;
 const MOBILE_TAP_OPEN_DELAY_MS = 320; // pause on mobile so drawer slide-open animation plays before modal appears
-
-// Badge Drawer Modal UI slot counts (8 visible without scrolling + 4 scrollable)
-export const INITIAL_VISIBLE_BADGE_SLOTS = 8;
-export const EXTRA_SCROLLABLE_BADGE_SLOTS = 4;
-export const TOTAL_BADGE_SLOTS = INITIAL_VISIBLE_BADGE_SLOTS + EXTRA_SCROLLABLE_BADGE_SLOTS;
 
 // Overscroll rubber-band bounce when scrolling past top or bottom of badge drawer
 const OVERSCROLL_MAX_PX = 40; // soft maximum rubber-band stretch distance (px)
@@ -379,42 +386,148 @@ async function closeDialogAnimated(dialog) {
 }
 
 /**
- * Dynamically renders the 3D mint HTML badge segments (8 initial visible + 4 scrollable)
- * and wires modal open/close, light-dismiss fallback, and smooth wheel scrolling.
+ * Dynamically renders the 3D mint HTML badge segments from badges.json
+ * and wires modal open/close, light-dismiss fallback, and overscroll bounce.
  */
-function initBadgeDrawerModal(reducedMotionQuery, onModalClose) {
+function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClose) {
     const dialog = document.getElementById("badge-drawer-dialog");
     const grid = document.getElementById("badge-drawer-grid");
     const viewport = document.getElementById("badge-drawer-viewport");
     const closeBtn = document.getElementById("badge-drawer-close");
+    const countEl = document.getElementById("badge-drawer-count");
     if (!dialog || !grid || !viewport) return null;
 
-    grid.textContent = "";
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < TOTAL_BADGE_SLOTS; i++) {
-        const segment = document.createElement("div");
-        segment.className = "badge-segment";
-        segment.dataset.badgeSlot = String(i);
-        segment.setAttribute("aria-label", `Badge slot ${i + 1}`);
+    function renderBadgeSegments() {
+        const unit = typeof getTemperatureUnit === "function" ? getTemperatureUnit() : "C";
+        const entries = getBadgeDisplayStates(unit);
 
-        const groove = document.createElement("div");
-        groove.className = "badge-segment-groove";
-        groove.setAttribute("aria-hidden", "true");
+        if (countEl) {
+            const unlockedCount = entries.reduce((acc, item) => acc + (item.unlocked ? 1 : 0), 0);
+            countEl.textContent = `${unlockedCount} / ${entries.length}`;
+        }
 
-        const socket = document.createElement("div");
-        socket.className = "badge-segment-socket";
-        socket.setAttribute("aria-hidden", "true");
+        grid.textContent = "";
+        const fragment = document.createDocumentFragment();
 
-        const indexLabel = document.createElement("span");
-        indexLabel.className = "badge-segment-index";
-        indexLabel.textContent = String(i + 1).padStart(2, "0");
+        entries.forEach((entry, idx) => {
+            const { badge, description, unlocked, unlockDate, progressRatio, progressText } = entry;
+            const segment = document.createElement("div");
+            segment.className = `badge-segment ${unlocked ? "is-unlocked" : "is-locked"}`;
+            segment.dataset.badgeId = badge.id;
+            segment.dataset.badgeSlot = String(idx);
+            segment.dataset.tier = String(badge.tier);
+            const statusLabel = unlocked
+                ? (unlockDate ? `Unlocked on ${unlockDate}` : "Unlocked")
+                : progressText;
+            segment.setAttribute(
+                "aria-label",
+                `${badge.name}: ${description} (${statusLabel})`
+            );
 
-        socket.appendChild(indexLabel);
-        segment.appendChild(groove);
-        segment.appendChild(socket);
-        fragment.appendChild(segment);
+            const nameEl = document.createElement("div");
+            nameEl.className = "badge-segment-name";
+            nameEl.textContent = badge.name;
+
+            const stage = document.createElement("div");
+            stage.className = "badge-segment-stage";
+            stage.setAttribute("aria-hidden", "true");
+
+            if (unlocked) {
+                const rosette = document.createElement("div");
+                rosette.className = "badge-rosette";
+
+                const baseImg = document.createElement("img");
+                baseImg.className = "badge-rosette-base";
+                baseImg.src = BADGE_EMPTY_SVG;
+                baseImg.alt = "";
+                baseImg.decoding = "async";
+                baseImg.draggable = false;
+
+                const emblemImg = document.createElement("img");
+                emblemImg.className = "badge-rosette-emblem";
+                emblemImg.alt = "";
+                emblemImg.decoding = "async";
+                emblemImg.draggable = false;
+
+                if (badge.svg) {
+                    emblemImg.addEventListener(
+                        "error",
+                        () => {
+                            if (emblemImg.dataset.fallbackApplied) return;
+                            emblemImg.dataset.fallbackApplied = "1";
+                            emblemImg.src = BADGE_STAR_SVG;
+                        },
+                        { once: true }
+                    );
+                    emblemImg.src = badge.svg;
+                } else {
+                    emblemImg.src = BADGE_STAR_SVG;
+                }
+
+                rosette.appendChild(baseImg);
+                rosette.appendChild(emblemImg);
+                stage.appendChild(rosette);
+            } else {
+                const socket = document.createElement("div");
+                socket.className = "badge-segment-socket";
+
+                const lockImg = document.createElement("img");
+                lockImg.className = "badge-lock-icon";
+                lockImg.src = BADGE_LOCK_SVG;
+                lockImg.alt = "";
+                lockImg.decoding = "async";
+                lockImg.draggable = false;
+
+                socket.appendChild(lockImg);
+                stage.appendChild(socket);
+            }
+
+            const descEl = document.createElement("div");
+            descEl.className = "badge-segment-desc";
+            descEl.textContent = description;
+
+            const footer = document.createElement("div");
+            footer.className = "badge-segment-footer";
+
+            if (unlocked) {
+                const unlockedTag = document.createElement("span");
+                unlockedTag.className = "badge-unlocked-pill";
+                unlockedTag.textContent = "Unlocked";
+                footer.appendChild(unlockedTag);
+
+                if (unlockDate) {
+                    const dateEl = document.createElement("span");
+                    dateEl.className = "badge-unlock-date";
+                    dateEl.textContent = unlockDate;
+                    footer.appendChild(dateEl);
+                }
+            } else {
+                const barTrack = document.createElement("div");
+                barTrack.className = "badge-progress-track";
+                barTrack.setAttribute("aria-hidden", "true");
+
+                const barFill = document.createElement("div");
+                barFill.className = "badge-progress-fill";
+                barFill.style.width = `${Math.round(progressRatio * 100)}%`;
+                barTrack.appendChild(barFill);
+
+                const progressLabel = document.createElement("span");
+                progressLabel.className = "badge-progress-text";
+                progressLabel.textContent = progressText;
+
+                footer.appendChild(barTrack);
+                footer.appendChild(progressLabel);
+            }
+
+            segment.appendChild(nameEl);
+            segment.appendChild(stage);
+            segment.appendChild(descEl);
+            segment.appendChild(footer);
+            fragment.appendChild(segment);
+        });
+
+        grid.appendChild(fragment);
     }
-    grid.appendChild(fragment);
 
     // Regular native scrolling inside [0, maxScroll] + elastic rubber-band bounce on top/bottom overshoot
     let overscrollOffset = 0; // > 0 when pulled past bottom, < 0 when pulled past top
@@ -619,21 +732,23 @@ function initBadgeDrawerModal(reducedMotionQuery, onModalClose) {
     function openModal() {
         if (dialog.open) return;
         resetOverscroll();
+        markBadgesSeen();
+        renderBadgeSegments();
         dialog.removeAttribute("data-closing");
         dialog.showModal();
         viewport.scrollTop = 0;
     }
 
-    return { dialog, openModal };
+    return { dialog, openModal, renderBadgeSegments };
 }
 
 /**
  * Initializes all `.badge-drawer` instances (Landing & Game Over screens)
  * with organic cursor-proximity excitement shaking and smooth 3D hover slide-open.
  */
-export function initBadgeDrawers({ landingEl, gameOverEl }) {
+export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit }) {
     const buttons = Array.from(document.querySelectorAll(".badge-drawer"));
-    if (buttons.length === 0) return;
+    if (buttons.length === 0) return { refresh: () => {} };
 
     const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let pointerX = -9999;
@@ -642,7 +757,7 @@ export function initBadgeDrawers({ landingEl, gameOverEl }) {
     let rafId = 0;
     let lastTimestamp = 0;
 
-    const modalCtrl = initBadgeDrawerModal(reducedMotionQuery, () => {
+    const modalCtrl = initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, () => {
         for (const inst of instances) {
             inst.isModalOwner = false;
             if (!inst.isHovered && !inst.isFocused && !inst.isTouchOpen) {
@@ -650,6 +765,30 @@ export function initBadgeDrawers({ landingEl, gameOverEl }) {
             }
         }
         ensureLoop();
+    });
+
+    function syncUnseenBadgesIndicator() {
+        const unseen = getUnseenBadgeCount();
+        for (const btn of buttons) {
+            if (unseen > 0) {
+                btn.setAttribute("data-unseen-count", String(unseen));
+            } else {
+                btn.removeAttribute("data-unseen-count");
+            }
+        }
+    }
+
+    onBadgesChanged(() => {
+        syncUnseenBadgesIndicator();
+        if (modalCtrl?.dialog?.open) {
+            modalCtrl.renderBadgeSegments();
+        }
+    });
+
+    loadBadgesManifest().then(() => {
+        syncBadgesOnStartup();
+        syncUnseenBadgesIndicator();
+        modalCtrl?.renderBadgeSegments();
     });
 
     const instances = buttons.map((btn, idx) => {
@@ -929,4 +1068,11 @@ export function initBadgeDrawers({ landingEl, gameOverEl }) {
             ensureLoop();
         });
     }
+
+    return {
+        refresh() {
+            syncUnseenBadgesIndicator();
+            modalCtrl?.renderBadgeSegments();
+        }
+    };
 }

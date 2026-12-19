@@ -209,10 +209,18 @@
 
 <span id="sr-copy-status" class="sr-only" role="status" aria-live="polite"></span>
 
+<div id="badge-unlock-toast" class="badge-unlock-toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="badge-unlock-toast-label">Badge Unlocked</span>
+    <span id="badge-unlock-toast-name" class="badge-unlock-toast-name"></span>
+</div>
+
 <dialog id="badge-drawer-dialog" class="badge-drawer-dialog" closedby="any" aria-labelledby="badge-drawer-title">
     <div class="badge-drawer-shell">
         <div class="badge-drawer-header">
-            <h1 id="badge-drawer-title" class="badge-drawer-title">Badge Drawer</h1>
+            <div class="badge-drawer-title-group">
+                <h1 id="badge-drawer-title" class="badge-drawer-title">Badge Drawer</h1>
+                <span id="badge-drawer-count" class="badge-drawer-count">0 / 0</span>
+            </div>
             <button type="button" id="badge-drawer-close" class="badge-drawer-close" aria-label="Close badge drawer">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" />
