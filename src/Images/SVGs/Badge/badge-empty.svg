@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 468" width="300" height="468" role="img" aria-label="Temps mint pleated rosette badge">
+  <defs>
+    <linearGradient id="rosette-ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#132620" />
+      <stop offset="15%" stop-color="#1B362E" />
+      <stop offset="36%" stop-color="#254A3F" />
+      <stop offset="75%" stop-color="#316254" />
+      <stop offset="100%" stop-color="#3B7564" />
+    </linearGradient>
+    <linearGradient id="rosette-ribbon-overlap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0D1C17" stop-opacity="0.44" />
+      <stop offset="55%" stop-color="#142B24" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#142B24" stop-opacity="0.12" />
+    </linearGradient>
+
+    <radialGradient id="rosette-back" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#132721" />
+      <stop offset="78%" stop-color="#1C3830" />
+      <stop offset="100%" stop-color="#264D41" />
+    </radialGradient>
+
+    <linearGradient id="rosette-pleat-t1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2D5D4E" />
+      <stop offset="20%" stop-color="#42826E" />
+      <stop offset="50%" stop-color="#529A84" />
+      <stop offset="80%" stop-color="#42826E" />
+      <stop offset="100%" stop-color="#2D5D4E" />
+    </linearGradient>
+    <linearGradient id="rosette-pleat-t2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#295547" />
+      <stop offset="20%" stop-color="#3C7865" />
+      <stop offset="50%" stop-color="#4B8F7A" />
+      <stop offset="80%" stop-color="#3C7865" />
+      <stop offset="100%" stop-color="#295547" />
+    </linearGradient>
+    <linearGradient id="rosette-pleat-t3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#244C40" />
+      <stop offset="20%" stop-color="#366D5C" />
+      <stop offset="50%" stop-color="#43826F" />
+      <stop offset="80%" stop-color="#366D5C" />
+      <stop offset="100%" stop-color="#244C40" />
+    </linearGradient>
+    <linearGradient id="rosette-pleat-t4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#204338" />
+      <stop offset="20%" stop-color="#2F6152" />
+      <stop offset="50%" stop-color="#3B7463" />
+      <stop offset="80%" stop-color="#2F6152" />
+      <stop offset="100%" stop-color="#204338" />
+    </linearGradient>
+    <linearGradient id="rosette-pleat-t5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1B3A30" />
+      <stop offset="20%" stop-color="#285447" />
+      <stop offset="50%" stop-color="#336757" />
+      <stop offset="80%" stop-color="#285447" />
+      <stop offset="100%" stop-color="#1B3A30" />
+    </linearGradient>
+    <linearGradient id="rosette-pleat-t6" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#163028" />
+      <stop offset="20%" stop-color="#22473C" />
+      <stop offset="50%" stop-color="#2B584B" />
+      <stop offset="80%" stop-color="#22473C" />
+      <stop offset="100%" stop-color="#163028" />
+    </linearGradient>
+
+    <radialGradient id="rosette-inner-ao" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0E1F1A" stop-opacity="0.58" />
+      <stop offset="67%" stop-color="#0E1F1A" stop-opacity="0.48" />
+      <stop offset="82%" stop-color="#0E1F1A" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0E1F1A" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="rosette-button-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F211B" stop-opacity="0.56" />
+      <stop offset="86%" stop-color="#0F211B" stop-opacity="0.52" />
+      <stop offset="93%" stop-color="#0F211B" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#0F211B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="rosette-button-body" cx="50%" cy="32%" r="72%" fx="50%" fy="26%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="48%" stop-color="#D3FBEE" />
+      <stop offset="80%" stop-color="#B4E6D5" />
+      <stop offset="100%" stop-color="#8FC8B5" />
+    </radialGradient>
+    <linearGradient id="rosette-button-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F4FFFB" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#F4FFFB" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <g id="rosette-ribbons">
+    <path d="M 116.6 218 L 176.4 218 L 124.0 428 L 103.1 391.9 L 67.7 414 Z" fill="url(#rosette-ribbon)" />
+    <path d="M 183.4 218 L 123.6 218 L 176.0 428 L 196.9 391.9 L 232.3 414 Z" fill="url(#rosette-ribbon)" />
+    <path d="M 123.6 218 L 176.4 218 L 150 323.7 Z" fill="url(#rosette-ribbon-overlap)" />
+  </g>
+
+  <circle cx="150" cy="140" r="94.5" fill="url(#rosette-back)" />
+
+  <g id="rosette-pleats">
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t1)" transform="rotate(10 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t1)" transform="rotate(350 150 140)" />
+
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t2)" transform="rotate(30 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t2)" transform="rotate(330 150 140)" />
+
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t3)" transform="rotate(50 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t3)" transform="rotate(310 150 140)" />
+
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t4)" transform="rotate(70 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t4)" transform="rotate(290 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t4)" transform="rotate(90 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t4)" transform="rotate(270 150 140)" />
+
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t5)" transform="rotate(110 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t5)" transform="rotate(250 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t5)" transform="rotate(130 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t5)" transform="rotate(230 150 140)" />
+
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t6)" transform="rotate(150 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t6)" transform="rotate(210 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t6)" transform="rotate(170 150 140)" />
+    <path d="M 142.5 86.5 L 135.2 42.6 Q 135.0 41.0 136.6 40.7 Q 150.0 38.6 163.4 40.7 Q 165.0 41.0 164.8 42.6 L 157.5 86.5 Z" fill="url(#rosette-pleat-t6)" transform="rotate(190 150 140)" />
+  </g>
+
+  <circle cx="150" cy="140" r="84" fill="url(#rosette-inner-ao)" />
+
+  <circle cx="150" cy="142.5" r="64" fill="url(#rosette-button-shadow)" />
+  <circle cx="150" cy="140" r="56" fill="url(#rosette-button-body)" stroke="#79B4A0" stroke-width="0.8" />
+  <ellipse cx="150" cy="108" rx="30" ry="15" fill="url(#rosette-button-sheen)" />
+</svg>

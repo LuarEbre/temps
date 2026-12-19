@@ -55,6 +55,7 @@
     <div class="copyright-text" id="copyright-text">
         <span id="copyright-year"></span> · <button type="button" id="landing-legal-btn" class="legal-link-btn legal-trigger">Legal &amp; Privacy</button>
     </div>
+    <button type="button" id="landing-badge-drawer" class="badge-drawer" aria-label="Badge drawer" aria-expanded="false"></button>
 </div>
 
 <div class="split-container">
@@ -203,9 +204,40 @@
     <div class="copyright-text" id="game-over-copyright-text">
         <span id="game-over-copyright-year"></span> · <button type="button" id="gameover-legal-btn" class="legal-link-btn legal-trigger">Legal &amp; Privacy</button>
     </div>
+    <button type="button" id="gameover-badge-drawer" class="badge-drawer" aria-label="Badge drawer" aria-expanded="false"></button>
 </div>
 
 <span id="sr-copy-status" class="sr-only" role="status" aria-live="polite"></span>
+
+<div id="badge-unlock-toast" class="badge-unlock-toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="badge-unlock-toast-label">Badge Unlocked</span>
+    <span id="badge-unlock-toast-name" class="badge-unlock-toast-name"></span>
+</div>
+
+<dialog id="badge-drawer-dialog" class="badge-drawer-dialog" closedby="any" aria-labelledby="badge-drawer-title">
+    <div class="badge-drawer-shell">
+        <div class="badge-drawer-header">
+            <div class="badge-drawer-title-group">
+                <h1 id="badge-drawer-title" class="badge-drawer-title">Badge Drawer</h1>
+                <span id="badge-drawer-count" class="badge-drawer-count">0 / 0</span>
+            </div>
+            <button type="button" id="badge-drawer-close" class="badge-drawer-close" aria-label="Close badge drawer">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" />
+                </svg>
+            </button>
+        </div>
+        <div id="badge-drawer-viewport" class="badge-drawer-viewport" tabindex="0" aria-label="Badge slots" autofocus>
+            <div id="badge-drawer-grid" class="badge-drawer-grid"></div>
+        </div>
+        <div class="badge-drawer-front" aria-hidden="true">
+            <div class="badge-drawer-front-ridge"></div>
+            <div class="badge-drawer-front-upper"></div>
+            <div class="badge-drawer-front-groove"></div>
+            <div class="badge-drawer-front-lower"></div>
+        </div>
+    </div>
+</dialog>
 
 <dialog id="legal-dialog" class="legal-dialog" closedby="any" aria-labelledby="legal-dialog-title">
     <h1 id="legal-dialog-title">Legal Notice &amp; Privacy (EU)</h1>
