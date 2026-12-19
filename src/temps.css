@@ -781,8 +781,9 @@ body, html {
 
 .flag-emoji,
 .flag-wrapper,
-#left-emoji,
-#right-emoji {
+.flag-svg,
+#left-flag,
+#right-flag {
     -webkit-user-select: none;
     user-select: none;
 }
@@ -792,9 +793,20 @@ body, html {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0.2vmin 0.25vmin;
     cursor: default;
     outline: none;
     transition: transform 0.175s ease-in-out;
+}
+
+.flag-svg {
+    display: block;
+    height: calc(4.8vmin * 1.19);
+    width: auto;
+    max-width: 14vmin;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
+    -webkit-user-drag: none;
+    pointer-events: none;
 }
 
 .flag-wrapper:hover,
@@ -1597,6 +1609,12 @@ dialog.legal-dialog[open] {
 
     .left-half h2, .right-half h2 {
         font-size: clamp(1.25rem, 5.2vw, 2rem);
+    }
+
+    .flag-svg {
+        height: calc(clamp(1.35rem, 5.4vw, 2.1rem) * 1.19);
+        width: auto;
+        max-width: 24vw;
     }
 
     .left-half h3, .right-half h3 {

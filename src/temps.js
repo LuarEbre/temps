@@ -2,6 +2,7 @@ import { sanitizeSeed, safeHttpsUrl, escapeCssUrl } from "./security.js";
 import { fetchCityImage, getWeatherInCity } from "./api.js";
 import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
+import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -63,8 +64,8 @@ const DOM = {
     photoCreditLeft: document.getElementById("accreditation-left"),
     photoCreditRight: document.getElementById("accreditation-right"),
 
-    leftEmoji: document.getElementById("left-emoji"),
-    rightEmoji: document.getElementById("right-emoji"),
+    leftFlag: document.getElementById("left-flag"),
+    rightFlag: document.getElementById("right-flag"),
     leftCountryTooltip: document.getElementById("left-country-tooltip"),
     rightCountryTooltip: document.getElementById("right-country-tooltip"),
 
@@ -109,7 +110,10 @@ function createGameQueue(rngInstance) {
     const q = createPrefetchQueue({
         drawCity: () => drawCityWithRng(rngInstance),
         fetchWeather: getWeatherInCity,
-        fetchImage: fetchCityImage,
+        fetchImage: (city, opts) => {
+            preloadFlagSvg(city);
+            return fetchCityImage(city, opts);
+        },
         onSlotUpdated: (slot) => handleQueueSlotUpdated(q, slot),
         lookaheadCount: 10,
         maxBackgroundConcurrency: 6
@@ -320,6 +324,8 @@ function prewarmDailyCities() {
 
     getWeatherInCity(city0);
     getWeatherInCity(city1);
+    preloadFlagSvg(city0);
+    preloadFlagSvg(city1);
     fetchCityImage(city0, { priority: "low" });
     fetchCityImage(city1, { priority: "low" });
 }
@@ -875,28 +881,8 @@ function formatElevation(meterHeight) {
     return Math.floor(meterHeight * 3.281);
 }
 
-function formatEmoji(city) {
-    const flagOverrides = {
-        QZ: "GB",
-        XD: "GB",
-        XG: "PS",
-        XW: "PS",
-        XR: "SJ",
-        XP: "CN"
-    };
-
-    if (!city || !city.iso2) {
-        return "🏳️";
-    }
-
-    let iso2 = flagOverrides[city.iso2] || city.iso2;
-    iso2 = iso2.toUpperCase();
-
-    const UNICODE_OFFSET = 127397;
-    return String.fromCodePoint(
-        iso2.charCodeAt(0) + UNICODE_OFFSET,
-        iso2.charCodeAt(1) + UNICODE_OFFSET
-    );
+function applyFlag(canvasEl, city) {
+    renderFlagToCanvas(canvasEl, city);
 }
 
 /* ================================================================================================
@@ -1079,8 +1065,8 @@ function applyStyles() {
     applyElevation();
     updateLiveClocks();
 
-    DOM.leftEmoji.textContent = formatEmoji(leftCity);
-    DOM.rightEmoji.textContent = formatEmoji(rightCity);
+    applyFlag(DOM.leftFlag, leftCity);
+    applyFlag(DOM.rightFlag, rightCity);
     DOM.leftCountryTooltip.textContent = leftCity.country || "";
     DOM.rightCountryTooltip.textContent = rightCity.country || "";
     document.querySelectorAll(".flag-wrapper[data-dismissed]").forEach((el) => {
