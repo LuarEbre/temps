@@ -59,28 +59,28 @@
     {
         "id": "close_call_5",
         "name": "Nail Biter",
-        "description": "Win 5 rounds decided by 0.5°C or less.",
-        "descriptionF": "Win 5 rounds decided by 0.9°F or less.",
-        "unlockedDescription": "Won 5 rounds decided by 0.5°C or less.",
-        "unlockedDescriptionF": "Won 5 rounds decided by 0.9°F or less.",
+        "description": "Win 15 rounds decided by 0.5°C or less.",
+        "descriptionF": "Win 15 rounds decided by 0.9°F or less.",
+        "unlockedDescription": "Won 15 rounds decided by 0.5°C or less.",
+        "unlockedDescriptionF": "Won 15 rounds decided by 0.9°F or less.",
         "category": "close_call",
         "tier": 2,
         "svg": "/Images/SVGs/Badge/Icons/close_call_5.svg",
         "metric": "closeCalls",
-        "target": 5
+        "target": 15
     },
     {
         "id": "close_call_25",
         "name": "Suspiciously Lucky",
-        "description": "Win 25 rounds decided by 0.5°C or less.",
-        "descriptionF": "Win 25 rounds decided by 0.9°F or less.",
-        "unlockedDescription": "Won 25 rounds decided by 0.5°C or less.",
-        "unlockedDescriptionF": "Won 25 rounds decided by 0.9°F or less.",
+        "description": "Win 50 rounds decided by 0.5°C or less.",
+        "descriptionF": "Win 50 rounds decided by 0.9°F or less.",
+        "unlockedDescription": "Won 50 rounds decided by 0.5°C or less.",
+        "unlockedDescriptionF": "Won 50 rounds decided by 0.9°F or less.",
         "category": "close_call",
         "tier": 3,
         "svg": "/Images/SVGs/Badge/Icons/close_call_25.svg",
         "metric": "closeCalls",
-        "target": 25
+        "target": 50
     },
     {
         "id": "close_call_100",
@@ -131,13 +131,13 @@
     {
         "id": "explorer_245",
         "name": "Mr. Worldwide",
-        "description": "Guess correctly in all 245 countries and territories.",
-        "unlockedDescription": "Guessed correctly in all 245 countries and territories.",
+        "description": "Guess correctly in all 254 countries and territories.",
+        "unlockedDescription": "Guessed correctly in all 254 countries and territories.",
         "category": "explorer",
         "tier": 4,
         "svg": "/Images/SVGs/Badge/Icons/explorer_245.svg",
         "metric": "uniqueCountries",
-        "target": 245
+        "target": 254
     },
     {
         "id": "extreme_hot_45",
@@ -170,15 +170,15 @@
     {
         "id": "polar_opposites",
         "name": "Polar Opposites",
-        "description": "Guess correctly on a city pair 40°C or more apart.",
-        "descriptionF": "Guess correctly on a city pair 72°F or more apart.",
-        "unlockedDescription": "Guessed correctly on a city pair 40°C or more apart.",
-        "unlockedDescriptionF": "Guessed correctly on a city pair 72°F or more apart.",
+        "description": "Guess correctly on a city pair 50°C or more apart.",
+        "descriptionF": "Guess correctly on a city pair 90°F or more apart.",
+        "unlockedDescription": "Guessed correctly on a city pair 50°C or more apart.",
+        "unlockedDescriptionF": "Guessed correctly on a city pair 90°F or more apart.",
         "category": "extreme",
         "tier": 3,
         "svg": "/Images/SVGs/Badge/Icons/polar_opposites.svg",
         "metric": "maxTempDiffC",
         "comparator": "gte",
-        "target": 40
+        "target": 50
     }
 ]

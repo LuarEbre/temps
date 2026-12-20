@@ -395,9 +395,120 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
     const viewport = document.getElementById("badge-drawer-viewport");
     const closeBtn = document.getElementById("badge-drawer-close");
     const countEl = document.getElementById("badge-drawer-count");
+    const missingPopover = document.getElementById("badge-missing-popover");
     if (!dialog || !grid || !viewport) return null;
 
+    let missingHideTimer = null;
+    let activeMissingTrigger = null;
+    let missingPopoverPinned = false;
+    let missingOpenScrollTop = 0;
+    let openedNewIds = new Set();
+
+    function clearMissingHideTimer() {
+        if (missingHideTimer) {
+            clearTimeout(missingHideTimer);
+            missingHideTimer = null;
+        }
+    }
+
+    function hideMissingPopover() {
+        clearMissingHideTimer();
+        activeMissingTrigger = null;
+        missingPopoverPinned = false;
+        if (missingPopover) {
+            missingPopover.hidden = true;
+            missingPopover.textContent = "";
+        }
+    }
+
+    function scheduleHideMissingPopover() {
+        if (missingPopoverPinned) return;
+        clearMissingHideTimer();
+        missingHideTimer = setTimeout(() => {
+            if (!missingPopoverPinned) {
+                hideMissingPopover();
+            }
+        }, 180);
+    }
+
+    function showMissingPopover(triggerEl, missingCountries, { pinned = false } = {}) {
+        if (!missingPopover || !Array.isArray(missingCountries) || missingCountries.length === 0) {
+            return;
+        }
+        clearMissingHideTimer();
+        activeMissingTrigger = triggerEl;
+        missingPopoverPinned = pinned;
+        missingOpenScrollTop = viewport.scrollTop;
+
+        missingPopover.textContent = "";
+        const header = document.createElement("div");
+        header.className = "badge-missing-popover-header";
+        header.textContent = `Missing Countries & Territories (${missingCountries.length})`;
+
+        const list = document.createElement("div");
+        list.className = "badge-missing-popover-list";
+        const frag = document.createDocumentFragment();
+        for (const countryName of missingCountries) {
+            const item = document.createElement("span");
+            item.className = "badge-missing-item";
+            item.textContent = countryName;
+            frag.appendChild(item);
+        }
+        list.appendChild(frag);
+        missingPopover.appendChild(header);
+        missingPopover.appendChild(list);
+
+        // Measure the popover's actual containing-block origin (works whether <dialog> is transformed or not)
+        missingPopover.style.left = "0px";
+        missingPopover.style.top = "0px";
+        missingPopover.hidden = false;
+
+        const baseRect = missingPopover.getBoundingClientRect();
+        const triggerRect = triggerEl.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const pad = 12;
+
+        const desiredLeft = triggerRect.left + (triggerRect.width / 2) - (baseRect.width / 2);
+        const clampedLeft = Math.max(pad, Math.min(vw - baseRect.width - pad, desiredLeft));
+
+        const spaceAbove = triggerRect.top - pad;
+        const spaceBelow = vh - triggerRect.bottom - pad;
+        let desiredTop;
+        if (spaceAbove >= baseRect.height + 8 || spaceAbove >= spaceBelow) {
+            desiredTop = Math.max(pad, triggerRect.top - baseRect.height - 8);
+        } else {
+            desiredTop = Math.min(vh - baseRect.height - pad, triggerRect.bottom + 8);
+        }
+
+        missingPopover.style.left = `${Math.round(clampedLeft - baseRect.left)}px`;
+        missingPopover.style.top = `${Math.round(desiredTop - baseRect.top)}px`;
+    }
+
+    if (missingPopover) {
+        missingPopover.addEventListener("pointerenter", () => clearMissingHideTimer());
+        missingPopover.addEventListener("pointerleave", () => scheduleHideMissingPopover());
+        missingPopover.addEventListener("click", (e) => e.stopPropagation());
+        missingPopover.addEventListener(
+            "wheel",
+            (e) => {
+                e.stopPropagation();
+            },
+            { passive: true }
+        );
+    }
+
+    dialog.addEventListener("pointerdown", (e) => {
+        if (!missingPopover || missingPopover.hidden) return;
+        const target = e.target;
+        if (target && (missingPopover.contains(target) || activeMissingTrigger?.contains(target))) {
+            return;
+        }
+        hideMissingPopover();
+    });
+
     function renderBadgeSegments() {
+        hideMissingPopover();
         const unit = typeof getTemperatureUnit === "function" ? getTemperatureUnit() : "C";
         const entries = getBadgeDisplayStates(unit);
 
@@ -410,18 +521,22 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
         const fragment = document.createDocumentFragment();
 
         entries.forEach((entry, idx) => {
-            const { badge, description, unlocked, unlockDate, progressRatio, progressText } = entry;
+            const { badge, description, unlocked, unlockDate, progressRatio, progressText, missingCountries } = entry;
+            const isNew = Boolean(entry.new || openedNewIds.has(badge.id));
             const segment = document.createElement("div");
             segment.className = `badge-segment ${unlocked ? "is-unlocked" : "is-locked"}`;
             segment.dataset.badgeId = badge.id;
             segment.dataset.badgeSlot = String(idx);
             segment.dataset.tier = String(badge.tier);
+            if (isNew) {
+                segment.dataset.new = "true";
+            }
             const statusLabel = unlocked
                 ? (unlockDate ? `Unlocked on ${unlockDate}` : "Unlocked")
                 : progressText;
             segment.setAttribute(
                 "aria-label",
-                `${badge.name}: ${description} (${statusLabel})`
+                `${badge.name}: ${description} (${isNew ? "New, " : ""}${statusLabel})`
             );
 
             const nameEl = document.createElement("div");
@@ -519,6 +634,55 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
                 footer.appendChild(progressLabel);
             }
 
+            if (Array.isArray(missingCountries) && missingCountries.length > 0) {
+                const missingBtn = document.createElement("button");
+                missingBtn.type = "button";
+                missingBtn.className = "badge-missing-trigger";
+                missingBtn.textContent = "Missing countries";
+                missingBtn.setAttribute(
+                    "aria-label",
+                    `Show ${missingCountries.length} missing countries and territories`
+                );
+
+                missingBtn.addEventListener("pointerenter", (e) => {
+                    if (e.pointerType === "touch") return;
+                    showMissingPopover(missingBtn, missingCountries, {
+                        pinned: missingPopoverPinned && activeMissingTrigger === missingBtn
+                    });
+                });
+                missingBtn.addEventListener("pointerleave", (e) => {
+                    if (e.pointerType === "touch") return;
+                    scheduleHideMissingPopover();
+                });
+                missingBtn.addEventListener("focus", () => {
+                    if (!missingBtn.matches(":focus-visible")) return;
+                    showMissingPopover(missingBtn, missingCountries, {
+                        pinned: missingPopoverPinned && activeMissingTrigger === missingBtn
+                    });
+                });
+                missingBtn.addEventListener("blur", () => {
+                    if (!missingPopoverPinned) {
+                        scheduleHideMissingPopover();
+                    }
+                });
+                missingBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (missingPopoverPinned && activeMissingTrigger === missingBtn && missingPopover && !missingPopover.hidden) {
+                        hideMissingPopover();
+                    } else {
+                        showMissingPopover(missingBtn, missingCountries, { pinned: true });
+                    }
+                });
+
+                footer.appendChild(missingBtn);
+            }
+
+            if (isNew) {
+                const newDot = document.createElement("span");
+                newDot.className = "badge-new-dot";
+                newDot.setAttribute("aria-hidden", "true");
+                segment.appendChild(newDot);
+            }
             segment.appendChild(nameEl);
             segment.appendChild(stage);
             segment.appendChild(descEl);
@@ -690,16 +854,26 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
     viewport.addEventListener("touchend", endTouchOverscroll, { passive: true });
     viewport.addEventListener("touchcancel", endTouchOverscroll, { passive: true });
 
+    viewport.addEventListener("scroll", () => {
+        if (missingPopover && !missingPopover.hidden && Math.abs(viewport.scrollTop - missingOpenScrollTop) > 6) {
+            hideMissingPopover();
+        }
+    }, { passive: true });
+
     closeBtn?.addEventListener("click", () => {
+        hideMissingPopover();
         closeDialogAnimated(dialog);
     });
 
     dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
+        hideMissingPopover();
         closeDialogAnimated(dialog);
     });
 
     dialog.addEventListener("close", () => {
+        openedNewIds.clear();
+        hideMissingPopover();
         resetOverscroll();
         dialog.removeAttribute("data-closing");
         dialog.returnValue = "";
@@ -732,8 +906,10 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
     function openModal() {
         if (dialog.open) return;
         resetOverscroll();
-        markBadgesSeen();
+        const unit = typeof getTemperatureUnit === "function" ? getTemperatureUnit() : "C";
+        openedNewIds = new Set(getBadgeDisplayStates(unit).filter((item) => item.new).map((item) => item.badge.id));
         renderBadgeSegments();
+        markBadgesSeen();
         dialog.removeAttribute("data-closing");
         dialog.showModal();
         viewport.scrollTop = 0;
