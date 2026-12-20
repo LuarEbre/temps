@@ -1,6 +1,7 @@
 import { safeHttpsUrl } from "./security.js";
 
 const WEATHER_TTL_MS = 300_000; // 5 minutes
+const PEXELS_CLIENT_TTL_MS = 604_800_000; // 7 days
 const PEXELS_STORAGE_KEY = "temps_pexels_cache_v1";
 const MAX_PEXELS_MEMORY = 300;
 const MAX_WEATHER_MEMORY = 500;
@@ -42,16 +43,34 @@ function setBounded(map, key, value, maxSize) {
     map.set(key, value);
 }
 
-function hydratePexelsFromSessionStorage() {
-    if (storageLoaded || typeof sessionStorage === "undefined") return;
+function getPexelsClientStorage() {
+    try {
+        if (typeof localStorage !== "undefined") return localStorage;
+    } catch {
+        // Ignore storage access errors
+    }
+    try {
+        if (typeof sessionStorage !== "undefined") return sessionStorage;
+    } catch {
+        // Ignore storage access errors
+    }
+    return null;
+}
+
+function hydratePexelsFromStorage() {
+    const storage = getPexelsClientStorage();
+    if (storageLoaded || !storage) return;
     storageLoaded = true;
     try {
-        const raw = sessionStorage.getItem(PEXELS_STORAGE_KEY);
+        const raw = storage.getItem(PEXELS_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return;
-        for (const [key, photos] of Object.entries(parsed)) {
-            if (Array.isArray(photos) && photos.length > 0) {
+        const now = Date.now();
+        for (const [key, entry] of Object.entries(parsed)) {
+            const photos = Array.isArray(entry) ? entry : entry?.photos;
+            const ts = Array.isArray(entry) ? now : (typeof entry?.ts === "number" ? entry.ts : now);
+            if (Array.isArray(photos) && photos.length > 0 && (now - ts) < PEXELS_CLIENT_TTL_MS) {
                 setBounded(pexelsQueryCache, key, photos, MAX_PEXELS_MEMORY);
             }
         }
@@ -60,14 +79,16 @@ function hydratePexelsFromSessionStorage() {
     }
 }
 
-function persistPexelsToSessionStorage() {
-    if (typeof sessionStorage === "undefined") return;
+function persistPexelsToStorage() {
+    const storage = getPexelsClientStorage();
+    if (!storage) return;
     try {
+        const now = Date.now();
         const snapshot = {};
         for (const [key, photos] of pexelsQueryCache.entries()) {
-            snapshot[key] = photos;
+            snapshot[key] = { ts: now, photos };
         }
-        sessionStorage.setItem(PEXELS_STORAGE_KEY, JSON.stringify(snapshot));
+        storage.setItem(PEXELS_STORAGE_KEY, JSON.stringify(snapshot));
     } catch {
         // Ignore quota or storage restriction errors.
     }
@@ -92,67 +113,38 @@ function flushPexelsBatch() {
     pexelsFlushScheduled = false;
     const items = Array.from(pendingPexelsQueue.values());
     pendingPexelsQueue.clear();
+    if (items.length === 0) return;
 
-    for (let i = 0; i < items.length; i += MAX_BATCH_SIZE) {
-        const chunk = items.slice(i, i + MAX_BATCH_SIZE);
+    // Issue parallel singular canonical URLs over HTTP/2 so Netlify's Edge CDN caches every query globally across all players.
+    let anyStored = false;
+    const tasks = items.map((item) => {
+        const url = `/.netlify/functions/pexels?query=${encodeURIComponent(item.query)}&count=${item.count}`;
+        return fetch(url)
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                const photos = Array.isArray(data?.photos) ? data.photos : [];
+                if (photos.length > 0) {
+                    setBounded(pexelsQueryCache, item.cacheKey, photos, MAX_PEXELS_MEMORY);
+                    anyStored = true;
+                }
+                item.resolve(photos);
+            })
+            .catch((err) => {
+                item.reject(err);
+            })
+            .finally(() => {
+                pexelsInFlight.delete(item.cacheKey);
+            });
+    });
 
-        if (chunk.length === 1) {
-            const item = chunk[0];
-            const url = `/.netlify/functions/pexels?query=${encodeURIComponent(item.query)}&count=${item.count}`;
-            fetch(url)
-                .then(async (response) => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    const data = await response.json();
-                    const photos = Array.isArray(data?.photos) ? data.photos : [];
-                    if (photos.length > 0) {
-                        setBounded(pexelsQueryCache, item.cacheKey, photos, MAX_PEXELS_MEMORY);
-                        persistPexelsToSessionStorage();
-                    }
-                    item.resolve(photos);
-                })
-                .catch((err) => {
-                    item.reject(err);
-                })
-                .finally(() => {
-                    pexelsInFlight.delete(item.cacheKey);
-                });
-        } else {
-            const batchPayload = chunk.map((x) => ({ q: x.query, c: x.count }));
-            const url = `/.netlify/functions/pexels?batch=${encodeURIComponent(JSON.stringify(batchPayload))}`;
-            fetch(url)
-                .then(async (response) => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    const data = await response.json();
-                    const results = data?.results || {};
-                    let anyStored = false;
-                    for (const item of chunk) {
-                        const photos = Array.isArray(results[item.cacheKey]) ? results[item.cacheKey] : [];
-                        if (photos.length > 0) {
-                            setBounded(pexelsQueryCache, item.cacheKey, photos, MAX_PEXELS_MEMORY);
-                            anyStored = true;
-                        }
-                        item.resolve(photos);
-                    }
-                    if (anyStored) {
-                        persistPexelsToSessionStorage();
-                    }
-                })
-                .catch((err) => {
-                    for (const item of chunk) {
-                        item.reject(err);
-                    }
-                })
-                .finally(() => {
-                    for (const item of chunk) {
-                        pexelsInFlight.delete(item.cacheKey);
-                    }
-                });
+    Promise.allSettled(tasks).then(() => {
+        if (anyStored) {
+            persistPexelsToStorage();
         }
-    }
+    });
 }
 
 function flushWeatherBatch() {
@@ -263,7 +255,7 @@ export function preloadImage(url, priority = "auto") {
 }
 
 function fetchPexelsPhotos(searchQuery, count) {
-    hydratePexelsFromSessionStorage();
+    hydratePexelsFromStorage();
     const cacheKey = `${searchQuery.toLowerCase()}::${count}`;
 
     if (pexelsQueryCache.has(cacheKey)) {

@@ -48,7 +48,7 @@ Because weather data is fetched in real-time, no two runs are ever the same. <br
 **Daily Mode, Custom Seeds & Session Resume:**
 * **Daily Mode** resets at `00:00 UTC` with its own daily score & highscore; **Freeplay** supports shareable seed URLs, custom seeds, and returning to the menu to **Continue** an active run.
 
-**Badge Drawer (15 Collectible Badges):**
+**Badge Drawer (16 Collectible Badges):**
 * Track persistent milestones such as **Hot Streaks**, **Close Calls** (`≤ 0.5°C` / `0.9°F`), **World Explorer** (with an interactive **Missing countries** checklist on *Mr. Worldwide*)
 
 **Instant Zero-Friction Gameplay & Privacy:**

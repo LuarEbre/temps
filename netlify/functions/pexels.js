@@ -1,9 +1,15 @@
-const PEXELS_TTL_MS = 86_400_000; // 24 hours
-const MAX_PEXELS_CACHE = 1000;
+const PEXELS_TTL_MS = 604_800_000; // 7 days (aligned with Netlify Edge CDN cache)
+const STALE_CACHE_HEADERS = {
+    "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
+};
+const RATE_LIMIT_COOLDOWN_MS = 300_000; // 5-minute circuit breaker after 429
+const MAX_PEXELS_CACHE = 4500; // Holds all 4,226 unique dataset queries
 const MAX_BATCH_QUERIES = 12;
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/;
 
 const pexelsCache = new Map();
+const pexelsInFlight = new Map();
+let rateLimitedUntil = 0;
 
 function getHeader(headers, name) {
     if (!headers || typeof headers !== "object") return undefined;
@@ -118,7 +124,14 @@ function sanitizeCount(rawCount, defaultCount = 15) {
     return Number.isInteger(parsed) && parsed >= 1 && parsed <= 15 ? parsed : null;
 }
 
-async function fetchSinglePexels(trimmedQuery, count, apiKey) {
+async function fetchSinglePexelsUpstream(trimmedQuery, count, apiKey) {
+    const now = Date.now();
+    if (now < rateLimitedUntil) {
+        const err = new Error("Upstream Pexels error: 429");
+        err.status = 429;
+        throw err;
+    }
+
     const url = new URL("https://api.pexels.com/v1/search");
     url.searchParams.set("query", trimmedQuery);
     url.searchParams.set("per_page", String(count));
@@ -129,8 +142,15 @@ async function fetchSinglePexels(trimmedQuery, count, apiKey) {
         headers: { Authorization: apiKey }
     });
 
+    const remainingHeader = response.headers?.get?.("x-ratelimit-remaining");
+    if (response.status === 429 || remainingHeader === "0") {
+        rateLimitedUntil = Date.now() + (response.status === 429 ? RATE_LIMIT_COOLDOWN_MS : 60_000);
+    }
+
     if (!response.ok) {
-        throw new Error(`Upstream Pexels error: ${response.status}`);
+        const err = new Error(`Upstream Pexels error: ${response.status}`);
+        err.status = response.status;
+        throw err;
     }
 
     const data = await response.json();
@@ -150,6 +170,41 @@ async function fetchSinglePexels(trimmedQuery, count, apiKey) {
             };
         })
         .filter(Boolean);
+}
+
+async function resolveQueryWithCache(trimmedQuery, count, apiKey) {
+    const cacheKey = `${trimmedQuery.toLowerCase()}::${count}`;
+    const cached = pexelsCache.get(cacheKey);
+    const now = Date.now();
+
+    if (cached && (now - cached.timestamp) < PEXELS_TTL_MS) {
+        setBounded(pexelsCache, cacheKey, cached, MAX_PEXELS_CACHE);
+        return { photos: cached.data.photos, stale: false };
+    }
+
+    if (pexelsInFlight.has(cacheKey)) {
+        return pexelsInFlight.get(cacheKey);
+    }
+
+    const promise = fetchSinglePexelsUpstream(trimmedQuery, count, apiKey)
+        .then((photos) => {
+            const payload = { photos };
+            setBounded(pexelsCache, cacheKey, { timestamp: Date.now(), data: payload }, MAX_PEXELS_CACHE);
+            return { photos, stale: false };
+        })
+        .catch((err) => {
+            // Serve stale cached entry if upstream is throttled (429) or temporarily failing
+            if (cached?.data?.photos) {
+                return { photos: cached.data.photos, stale: true };
+            }
+            throw err;
+        })
+        .finally(() => {
+            pexelsInFlight.delete(cacheKey);
+        });
+
+    pexelsInFlight.set(cacheKey, promise);
+    return promise;
 }
 
 function parsePexelsBatch(rawBatch) {
@@ -183,6 +238,8 @@ function parsePexelsBatch(rawBatch) {
 
 exports._clearCachesForTests = function _clearCachesForTests() {
     pexelsCache.clear();
+    pexelsInFlight.clear();
+    rateLimitedUntil = 0;
 };
 
 exports.handler = async function handler(event = {}) {
@@ -196,7 +253,6 @@ exports.handler = async function handler(event = {}) {
 
     const params = event.queryStringParameters || {};
     const apiKey = process.env.PEXELS_KEY;
-    const now = Date.now();
 
     if (params.batch !== undefined) {
         const parsedBatch = parsePexelsBatch(params.batch);
@@ -207,47 +263,28 @@ exports.handler = async function handler(event = {}) {
             return jsonResponse(500, { error: "Service unavailable" });
         }
 
-        const results = {};
-        const missing = [];
-
-        for (const item of parsedBatch) {
-            const cached = pexelsCache.get(item.cacheKey);
-            if (cached && (now - cached.timestamp) < PEXELS_TTL_MS) {
-                results[item.cacheKey] = cached.data.photos;
-            } else {
-                missing.push(item);
-            }
-        }
-
-        if (missing.length === 0) {
-            return jsonResponse(200, { results }, CACHE_HEADERS);
-        }
-
         const entries = await Promise.all(
-            missing.map((item) =>
-                fetchSinglePexels(item.query, item.count, apiKey)
-                    .then((photos) => ({ item, ok: true, photos }))
-                    .catch(() => ({ item, ok: false, photos: [] }))
+            parsedBatch.map((item) =>
+                resolveQueryWithCache(item.query, item.count, apiKey)
+                    .then(({ photos, stale }) => ({ item, ok: true, photos, stale }))
+                    .catch(() => ({ item, ok: false, photos: [], stale: false }))
             )
         );
 
-        let successCount = Object.keys(results).length;
+        const results = {};
+        let successCount = 0;
+        let anyStale = false;
         for (const entry of entries) {
-            if (!entry.ok) {
-                results[entry.item.cacheKey] = [];
-                continue;
-            }
-            const payload = { photos: entry.photos };
-            setBounded(pexelsCache, entry.item.cacheKey, { timestamp: Date.now(), data: payload }, MAX_PEXELS_CACHE);
             results[entry.item.cacheKey] = entry.photos;
-            successCount++;
+            if (entry.ok) successCount++;
+            if (entry.stale) anyStale = true;
         }
 
         if (successCount === 0) {
             return jsonResponse(500, { error: "Failed fetching Pexels" });
         }
 
-        return jsonResponse(200, { results }, CACHE_HEADERS);
+        return jsonResponse(200, { results }, anyStale ? STALE_CACHE_HEADERS : CACHE_HEADERS);
     }
 
     const trimmedQuery = sanitizeQuery(params.query);
@@ -264,19 +301,13 @@ exports.handler = async function handler(event = {}) {
         return jsonResponse(500, { error: "Service unavailable" });
     }
 
-    const cacheKey = `${trimmedQuery.toLowerCase()}::${count}`;
-    const cached = pexelsCache.get(cacheKey);
-    if (cached && (now - cached.timestamp) < PEXELS_TTL_MS) {
-        return jsonResponse(200, cached.data, CACHE_HEADERS);
-    }
-
     try {
-        const photos = await fetchSinglePexels(trimmedQuery, count, apiKey);
-        const payload = { photos };
-        setBounded(pexelsCache, cacheKey, { timestamp: now, data: payload }, MAX_PEXELS_CACHE);
-
-        return jsonResponse(200, payload, CACHE_HEADERS);
-    } catch {
+        const { photos, stale } = await resolveQueryWithCache(trimmedQuery, count, apiKey);
+        return jsonResponse(200, { photos }, stale ? STALE_CACHE_HEADERS : CACHE_HEADERS);
+    } catch (err) {
+        if (err?.status === 429) {
+            return jsonResponse(429, { error: "Image search temporarily rate limited" }, { "Retry-After": "60" });
+        }
         return jsonResponse(500, { error: "Failed fetching Pexels" });
     }
 };

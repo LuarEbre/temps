@@ -136,6 +136,7 @@ function createGameQueue(rngInstance) {
         },
         onSlotUpdated: (slot) => handleQueueSlotUpdated(q, slot),
         lookaheadCount: 10,
+        imageLookaheadCount: 4,
         maxBackgroundConcurrency: 6
     });
     return q;

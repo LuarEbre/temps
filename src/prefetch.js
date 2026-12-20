@@ -8,9 +8,11 @@ export function createPrefetchQueue({
     fetchImage,
     onSlotUpdated,
     lookaheadCount = 10,
+    imageLookaheadCount = lookaheadCount,
     maxBackgroundConcurrency = 6
 }) {
     const targetLength = 2 + lookaheadCount;
+    const imageTargetLength = Math.min(targetLength, 2 + Math.max(0, imageLookaheadCount));
     let queue = [];
     let generationId = 0;
     let nextSlotId = 1;
@@ -24,48 +26,64 @@ export function createPrefetchQueue({
             images: null,
             weatherDone: false,
             imageDone: false,
-            hydrationStarted: false
+            weatherStarted: false,
+            imageStarted: false
         };
     }
 
-    function hydrateSlot(slot, priority, genId, isBackground) {
-        if (slot.hydrationStarted || genId !== generationId) return;
-        slot.hydrationStarted = true;
+    function hydrateSlot(slot, priority, genId, isBackground, includeImage = true) {
+        if (genId !== generationId) return;
+        const needWeather = !slot.weatherStarted;
+        const needImage = includeImage && !slot.imageStarted;
+        if (!needWeather && !needImage) return;
+
+        if (needWeather) slot.weatherStarted = true;
+        if (needImage) slot.imageStarted = true;
 
         if (isBackground) {
             activeBackgroundCount++;
         }
 
-        const weatherPromise = Promise.resolve()
-            .then(() => fetchWeather(slot.city))
-            .then((weather) => {
-                if (genId !== generationId) return;
-                slot.weather = weather;
-                slot.weatherDone = true;
-                onSlotUpdated?.(slot, "weather");
-            })
-            .catch(() => {
-                if (genId !== generationId) return;
-                slot.weatherDone = true;
-                onSlotUpdated?.(slot, "weather");
-            });
+        const pending = [];
 
-        const imagePromise = Promise.resolve()
-            .then(() => fetchImage(slot.city, { priority }))
-            .then((images) => {
-                if (genId !== generationId) return;
-                slot.images = images;
-                slot.imageDone = true;
-                onSlotUpdated?.(slot, "images");
-            })
-            .catch(() => {
-                if (genId !== generationId) return;
-                slot.imageDone = true;
-                onSlotUpdated?.(slot, "images");
-            });
+        if (needWeather) {
+            pending.push(
+                Promise.resolve()
+                    .then(() => fetchWeather(slot.city))
+                    .then((weather) => {
+                        if (genId !== generationId) return;
+                        slot.weather = weather;
+                        slot.weatherDone = true;
+                        onSlotUpdated?.(slot, "weather");
+                    })
+                    .catch(() => {
+                        if (genId !== generationId) return;
+                        slot.weatherDone = true;
+                        onSlotUpdated?.(slot, "weather");
+                    })
+            );
+        }
+
+        if (needImage) {
+            pending.push(
+                Promise.resolve()
+                    .then(() => fetchImage(slot.city, { priority }))
+                    .then((images) => {
+                        if (genId !== generationId) return;
+                        slot.images = images;
+                        slot.imageDone = true;
+                        onSlotUpdated?.(slot, "images");
+                    })
+                    .catch(() => {
+                        if (genId !== generationId) return;
+                        slot.imageDone = true;
+                        onSlotUpdated?.(slot, "images");
+                    })
+            );
+        }
 
         if (isBackground) {
-            Promise.all([weatherPromise, imagePromise]).finally(() => {
+            Promise.all(pending).finally(() => {
                 activeBackgroundCount = Math.max(0, activeBackgroundCount - 1);
                 if (genId === generationId) {
                     pumpBackgroundHydration();
@@ -79,8 +97,10 @@ export function createPrefetchQueue({
         for (let i = 2; i < queue.length; i++) {
             if (activeBackgroundCount >= maxBackgroundConcurrency) break;
             const slot = queue[i];
-            if (!slot.hydrationStarted) {
-                hydrateSlot(slot, "auto", genId, true);
+            const includeImage = i < imageTargetLength;
+            const needsWork = !slot.weatherStarted || (includeImage && !slot.imageStarted);
+            if (needsWork) {
+                hydrateSlot(slot, "auto", genId, true, includeImage);
             }
         }
     }
@@ -145,11 +165,11 @@ export function createPrefetchQueue({
         }
 
         const genId = generationId;
-        if (queue[0] && !queue[0].hydrationStarted) {
-            hydrateSlot(queue[0], "high", genId, false);
+        if (queue[0] && (!queue[0].weatherStarted || !queue[0].imageStarted)) {
+            hydrateSlot(queue[0], "high", genId, false, true);
         }
-        if (queue[1] && !queue[1].hydrationStarted) {
-            hydrateSlot(queue[1], "high", genId, false);
+        if (queue[1] && (!queue[1].weatherStarted || !queue[1].imageStarted)) {
+            hydrateSlot(queue[1], "high", genId, false, true);
         }
         pumpBackgroundHydration();
 
