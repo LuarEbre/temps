@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Close Call badge icon">
+  <defs>
+    <linearGradient id="cc1-arrow-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="48%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="cc1-arrow-right" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="48%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="cc1-stroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <linearGradient id="cc1-divider" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#76B19E" stop-opacity="0.2" />
+      <stop offset="22%" stop-color="#385E52" />
+      <stop offset="50%" stop-color="#162E26" />
+      <stop offset="78%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#76B19E" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle negative-space halo framing the razor-thin center gap -->
+  <line x1="50" y1="18" x2="50" y2="82" stroke="#EEFFF9" stroke-width="4.4" stroke-linecap="round" opacity="0.65" />
+
+  <!-- Hair-thin center divider sliver -->
+  <line x1="50" y1="18" x2="50" y2="82" stroke="url(#cc1-divider)" stroke-width="2.1" stroke-linecap="round" />
+
+  <!-- Left inward arrow (points right, stopping hair-thin before x=50) -->
+  <g>
+    <path d="M 14 43.2 L 26.5 43.2 L 26.5 31.8 Q 26.5 28.8 29.0 30.5 L 45.4 48.2 Q 47.0 50.0 45.4 51.8 L 29.0 69.5 Q 26.5 71.2 26.5 68.2 L 26.5 56.8 L 14 56.8 Q 12 56.8 12 54.8 L 12 45.2 Q 12 43.2 14 43.2 Z"
+          fill="url(#cc1-arrow-left)" stroke="url(#cc1-stroke)" stroke-width="2.0" stroke-linejoin="round" />
+    <!-- Top bevel highlight matching lock/streak 3D lighting -->
+    <path d="M 14.5 45.2 L 28.5 45.2 L 28.5 34.4 L 42.6 49.4"
+          fill="none" stroke="#EEFFF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+  </g>
+
+  <!-- Right inward arrow (mirrored, stopping hair-thin past x=50) -->
+  <g>
+    <path d="M 86 43.2 L 73.5 43.2 L 73.5 31.8 Q 73.5 28.8 71.0 30.5 L 54.6 48.2 Q 53.0 50.0 54.6 51.8 L 71.0 69.5 Q 73.5 71.2 73.5 68.2 L 73.5 56.8 L 86 56.8 Q 88 56.8 88 54.8 L 88 45.2 Q 88 43.2 86 43.2 Z"
+          fill="url(#cc1-arrow-right)" stroke="url(#cc1-stroke)" stroke-width="2.0" stroke-linejoin="round" />
+    <path d="M 85.5 45.2 L 71.5 45.2 L 71.5 34.4 L 57.4 49.4"
+          fill="none" stroke="#EEFFF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+  </g>
+</svg>

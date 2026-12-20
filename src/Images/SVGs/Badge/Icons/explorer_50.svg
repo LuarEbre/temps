@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Jet Setter badge icon">
+  <defs>
+    <radialGradient id="exp50-globe" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#CBEFE2" />
+      <stop offset="55%" stop-color="#9BD3BF" />
+      <stop offset="100%" stop-color="#6BA190" />
+    </radialGradient>
+    <linearGradient id="exp50-globe-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="100%" stop-color="#294D41" />
+    </linearGradient>
+    <linearGradient id="exp50-arc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4C8573" stop-opacity="0.7" />
+      <stop offset="55%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="exp50-plane" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="48%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="exp50-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <radialGradient id="exp50-dot" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#76B19E" />
+      <stop offset="60%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#13231D" />
+    </radialGradient>
+    <clipPath id="exp50-globe-clip">
+      <circle cx="50" cy="58" r="22.5" />
+    </clipPath>
+  </defs>
+
+  <!-- Subtle minimalistic globe (lowered slightly so the upward flight arc clears the top cleanly) -->
+  <circle cx="50" cy="58" r="22.5" fill="url(#exp50-globe)" />
+  <g clip-path="url(#exp50-globe-clip)" fill="none" stroke="#385E52" stroke-width="1.5" opacity="0.48">
+    <path d="M 50 35 Q 60 58 50 81" />
+    <path d="M 50 35 Q 40 58 50 81" />
+    <path d="M 27 56 Q 50 63 73 56" />
+  </g>
+  <circle cx="50" cy="58" r="22.5" fill="none" stroke="url(#exp50-globe-stroke)" stroke-width="2.1" />
+
+  <!-- Upward-bulging concentric dashed flight arc (r = 30 around globe center 50,58) -->
+  <path d="M 20.5 52.8 A 30 30 0 0 1 51.2 28.0"
+        fill="none" stroke="url(#exp50-arc)" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="4.5 5.2" />
+  <!-- Subtle faint continuation arc ahead of the plane -->
+  <path d="M 73.8 39.8 A 30 30 0 0 1 79.5 52.8"
+        fill="none" stroke="#528273" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 5.0" opacity="0.45" />
+
+  <!-- Origin pin on left arc -->
+  <circle cx="20.5" cy="52.8" r="3.1" fill="url(#exp50-dot)" stroke="#EEFFF9" stroke-width="1.1" />
+
+  <!-- Chunky angled plane placed dead on r=30 at +22deg past top (50 + 30*sin22 = 61.2, 58 - 30*cos22 = 30.2), aligned tangent (90+22 = 112deg) -->
+  <g transform="translate(61.2 30.2) rotate(112) scale(0.76)">
+    <path d="M 0 -22 C 2.5 -22 4.3 -17.5 4.3 -12 L 4.3 -4.5 L 22 6.5 Q 23.5 7.5 22.8 9.6 L 21.8 11.4 Q 21.0 12.6 19.2 12.0 L 4.3 6.5 L 3.4 15.5 L 10.5 20.5 Q 11.4 21.2 10.6 22.6 L 9.8 23.6 Q 9.0 24.4 7.6 23.8 L 0 20.6 L -7.6 23.8 Q -9.0 24.4 -9.8 23.6 L -10.6 22.6 Q -11.4 21.2 -10.5 20.5 L -3.4 15.5 L -4.3 6.5 L -19.2 12.0 Q -21.0 12.6 -21.8 11.4 L -22.8 9.6 Q -23.5 7.5 -22 6.5 L -4.3 -4.5 L -4.3 -12 C -4.3 -17.5 -2.5 -22 0 -22 Z"
+          fill="url(#exp50-plane)" stroke="url(#exp50-stroke)" stroke-width="2.3" stroke-linejoin="round" />
+    <path d="M 0 -19.5 L 0 18.5" stroke="#EEFFF9" stroke-width="1.6" stroke-linecap="round" opacity="0.48" />
+    <path d="M -2.5 -3.5 L -19.5 7.2" stroke="#EEFFF9" stroke-width="1.4" stroke-linecap="round" opacity="0.44" />
+  </g>
+</svg>

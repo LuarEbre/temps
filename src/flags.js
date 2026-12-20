@@ -285,6 +285,9 @@ const MAX_WAVED_CACHE = 100;
 const WAVE_PAD_X = 2;
 const WAVE_PAD_Y_RATIO = 0.095;
 const WAVE_AMP_RATIO = 0.072;
+const WAVE_REF_ASPECT_RATIO = 1.5;
+const WAVE_REF_CYCLES = 1.02;
+const WAVE_SHADE_SCALE = 0.85;
 
 const flagImagePromises = new Map();
 const wavedCanvasCache = new Map();
@@ -348,10 +351,11 @@ function loadFlagImage(url) {
     return promise;
 }
 
-function waveOffsetY(u, amp) {
+function waveOffsetY(u, amp, ratio = WAVE_REF_ASPECT_RATIO) {
     const uc = u < 0 ? 0 : (u > 1 ? 1 : u);
     const env = 0.5 + 0.5 * uc;
-    const phase = 2 * Math.PI * u * 1.02 + 0.15;
+    const cycles = WAVE_REF_CYCLES * (ratio / WAVE_REF_ASPECT_RATIO);
+    const phase = 2 * Math.PI * u * cycles + 0.15;
     return -Math.sin(phase) * amp * env;
 }
 
@@ -414,15 +418,15 @@ function buildWavedFlagCanvas(img) {
     const du = 0.002;
     const invBaseW = baseW > 1 ? 1 / (baseW - 1) : 0;
     const invBaseH = baseH > 1 ? 1 / (baseH - 1) : 0;
-    const shadeScale = (ratio / 1.5) * 0.85;
+    const shadeScale = WAVE_SHADE_SCALE;
 
     // Precompute horizontal wave offsets and cloth-fold lighting along X
     const waveYTable = new Float32Array(dstW);
     const shadeTable = new Float32Array(dstW);
     for (let dx = 0; dx < dstW; dx++) {
         const u = (dx - WAVE_PAD_X) * invBaseW;
-        waveYTable[dx] = waveOffsetY(u, amp);
-        const slope = (waveOffsetY(u + du, amp) - waveOffsetY(u - du, amp)) / (2 * du * baseW);
+        waveYTable[dx] = waveOffsetY(u, amp, ratio);
+        const slope = (waveOffsetY(u + du, amp, ratio) - waveOffsetY(u - du, amp, ratio)) / (2 * du * baseW);
         let shade = -slope * shadeScale;
         if (shade < -0.26) shade = -0.26;
         else if (shade > 0.18) shade = 0.18;

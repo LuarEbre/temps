@@ -180,5 +180,15 @@
         "metric": "maxTempDiffC",
         "comparator": "gte",
         "target": 50
+    },
+    {
+        "id": "same_territory",
+        "name": "True 50/50",
+        "description": "Guess correctly with the same country or territory on both sides.",
+        "unlockedDescription": "Guessed correctly with the same country or territory on both sides.",
+        "tier": 3,
+        "svg": "/Images/SVGs/Badge/Icons/same_territory.svg",
+        "metric": "sameTerritoryWins",
+        "target": 1
     }
 ]

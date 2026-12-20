@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Polar Opposites badge icon">
+  <defs>
+    <linearGradient id="po-hot-pole" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="48%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="po-cold-pole" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="65%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#9BD3BF" />
+    </linearGradient>
+    <linearGradient id="po-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <clipPath id="po-magnet-clip">
+      <rect x="-27" y="-10" width="54" height="20" rx="5" />
+    </clipPath>
+  </defs>
+
+  <!-- Two bold curved magnetic field-line arcs wrapping neatly inside the circle -->
+  <g fill="none" stroke="#4C8573" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4.5 4.2" opacity="0.78">
+    <path d="M 32 62 C 13 42 36 13 65 32" />
+    <path d="M 68 38 C 87 58 64 87 35 68" />
+  </g>
+
+  <!-- Thick bar magnet tilted at -35 degrees (cold pale bottom-left pole vs hot solid dark top-right pole) -->
+  <g transform="translate(50 50) rotate(-35)">
+    <g clip-path="url(#po-magnet-clip)">
+      <!-- Cold half (left) in pale mint -->
+      <rect x="-28" y="-11" width="28" height="22" fill="url(#po-cold-pole)" />
+      <!-- Hot half (right) in solid shaded dark mint -->
+      <rect x="0" y="-11" width="28" height="22" fill="url(#po-hot-pole)" />
+      <!-- Crisp split divider -->
+      <line x1="0" y1="-10" x2="0" y2="10" stroke="#13231D" stroke-width="2.2" />
+      <!-- Subtle specular highlight bar along top edge -->
+      <line x1="-22" y1="-7.2" x2="22" y2="-7.2" stroke="#EEFFF9" stroke-width="1.4" stroke-linecap="round" opacity="0.52" />
+    </g>
+    <rect x="-27" y="-10" width="54" height="20" rx="5" fill="none" stroke="url(#po-stroke)" stroke-width="2.6" />
+  </g>
+
+  <!-- Tiny 6-point snowflake beside the cold pole (top-left) & tiny sun burst beside the hot pole (bottom-right) -->
+  <!-- Snowflake centered near (24, 24) -->
+  <g transform="translate(24 24)" stroke="#1E3C33" stroke-width="1.9" stroke-linecap="round">
+    <line x1="0" y1="-7.5" x2="0" y2="7.5" />
+    <line x1="-6.5" y1="-3.8" x2="6.5" y2="3.8" />
+    <line x1="-6.5" y1="3.8" x2="6.5" y2="-3.8" />
+    <circle cx="0" cy="0" r="1.8" fill="#EEFFF9" stroke="#1E3C33" stroke-width="1.2" />
+  </g>
+
+  <!-- Sun burst centered near (76, 76) -->
+  <g transform="translate(76 76)">
+    <g stroke="#294D41" stroke-width="1.9" stroke-linecap="round">
+      <line x1="0" y1="-8.2" x2="0" y2="-5.4" />
+      <line x1="0" y1="5.4" x2="0" y2="8.2" />
+      <line x1="-8.2" y1="0" x2="-5.4" y2="0" />
+      <line x1="5.4" y1="0" x2="8.2" y2="0" />
+      <line x1="-5.8" y1="-5.8" x2="-3.8" y2="-3.8" />
+      <line x1="3.8" y1="3.8" x2="5.8" y2="5.8" />
+      <line x1="-5.8" y1="5.8" x2="-3.8" y2="3.8" />
+      <line x1="3.8" y1="-3.8" x2="5.8" y2="-5.8" />
+    </g>
+    <circle cx="0" cy="0" r="3.8" fill="#294D41" stroke="#13231D" stroke-width="1.2" />
+  </g>
+</svg>

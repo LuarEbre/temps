@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Day Tripper badge icon">
+  <defs>
+    <!-- Light mint left panel -->
+    <linearGradient id="exp25-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="65%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#AADCCB" />
+    </linearGradient>
+    <!-- Dark mint middle accordion fold (shadowed valley) -->
+    <linearGradient id="exp25-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="55%" stop-color="#1E3C33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <!-- Mid mint right panel -->
+    <linearGradient id="exp25-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#76B19E" />
+      <stop offset="55%" stop-color="#4C8573" />
+      <stop offset="100%" stop-color="#335F51" />
+    </linearGradient>
+    <linearGradient id="exp25-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Three alternating vertical panels forming a clean trifold accordion map -->
+  <g stroke="url(#exp25-stroke)" stroke-width="2.6" stroke-linejoin="round">
+    <!-- Left panel: Light mint -->
+    <polygon points="15,21 38.5,27.5 38.5,79 15,72.5" fill="url(#exp25-light)" />
+    <!-- Center panel: Dark mint -->
+    <polygon points="38.5,27.5 61.5,21 61.5,72.5 38.5,79" fill="url(#exp25-dark)" />
+    <!-- Right panel: Mid mint -->
+    <polygon points="61.5,21 85,27.5 85,79 61.5,72.5" fill="url(#exp25-mid)" />
+  </g>
+
+  <!-- Subtle crisp top-bevel highlights along the outer paper edges -->
+  <line x1="16.8" y1="22.8" x2="37.2" y2="28.4" stroke="#EEFFF9" stroke-width="1.4" stroke-linecap="round" opacity="0.9" />
+  <line x1="62.8" y1="22.5" x2="83.2" y2="28.2" stroke="#B4E6D5" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+  <!-- Vertical fold edge specular highlights -->
+  <line x1="38.5" y1="29" x2="38.5" y2="77.5" stroke="#76B19E" stroke-width="1.2" opacity="0.65" />
+  <line x1="61.5" y1="22.5" x2="61.5" y2="71" stroke="#EEFFF9" stroke-width="1.2" opacity="0.55" />
+</svg>

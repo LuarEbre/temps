@@ -20,46 +20,50 @@
 
 ### A global game of higher or lower, driven by the live, unpredictable weather of Earth.
 
-Because the data is fetched in real-time, the game is never the same twice. <br> The time of day, the season, and the rotation of the Earth all actively rewrite the rules of the game while you play. 
+Because weather data is fetched in real-time, no two runs are ever the same. <br> The time of day, local elevation, season, and the rotation of the Earth all actively rewrite the rules while you play.
 
 ### **[Play temps!](https://temps-game.netlify.app)**
 
 ## How to Play
 
-1. You are presented with 2 cities
-2. A simple question is asked; "Does City Y have a **higher ↑** or **lower ↓** temperature than City X?"
-3. Use your geography knowledge, as well as the elevation, & current time, which are overlaid on screen, to determine a guess
-4. Guess!
-5. If you're correct, your goal is to continue the streak, if you're wrong, you must try again
+1. Choose **Daily Mode** (same seeded sequence worldwide each UTC day) or **Freeplay** (optionally locked to a custom 10-character seed).
+2. You are presented with 2 locations — guess whether the right location's live temperature is **HIGHER ↑** or **LOWER ↓** than the left.
+3. Use your geography knowledge, the live local time, and elevation as clues.
+4. Keep your streak alive as the winning location shifts left to become your next baseline — if you miss, you must try again.
+
+### Controls
+* **Guess Higher / Lower:** `↑` / `W` and `↓` / `S`
+* **Play Again (Game Over):** `Enter` or `Space`
+* **Toggle Temperature Units (`°C` / `°F`):** `U`
+* **Toggle Elevation Units (`m` / `ft`):** `Shift + U` or `E`
 
 ## Features
 
-**Real-Time Data:**
-* Temperatures & elevation are fetched live, meaning the game changes depending on the time of day and season.
+**Real-Time Weather & Elevation:**
+* Live temperatures, UTC timezone offsets, and ground elevation are fetched and cached per coordinate, keeping every matchup grounded in current Earth conditions.
 
-**Global Scope:**
-* Features a dataset of ~50,000 cities across 248 countries and territories, with a slight edge for "nicher" locations.
+**Global Scope (8,342 Locations Across 254 Territories):**
+* Curated dataset covering **254 sovereign nations, overseas territories, and remote stations** (from Antarctica and Svalbard to Tokelau, Cocos Islands, and Tristan da Cunha) with equal `1.0` territory draw weighting and original-aspect-ratio waving SVG flags.
 
-**Metric & Imperial Units**
-* Allows for switching from *°C* to *°F* and from *meters* to *feet*.
+**Daily Mode, Custom Seeds & Session Resume:**
+* **Daily Mode** resets at `00:00 UTC` with its own daily score & highscore; **Freeplay** supports shareable seed URLs, custom seeds, and returning to the menu to **Continue** an active run.
 
-**Highscore:**
-* Keep track of your highest score across sessions.
+**Badge Drawer (16 Collectible Badges):**
+* Track persistent milestones such as **Hot Streaks**, **Close Calls** (`≤ 0.5°C` / `0.9°F`), **World Explorer** (with an interactive **Missing countries** checklist on *Mr. Worldwide*)
+
+**Instant Zero-Friction Gameplay & Privacy:**
+* A deterministic 10-round background prefetch queue and batched API endpoints (`/.netlify/functions/openWeather`, `/.netlify/functions/pexels`) eliminate wait time between rounds.
+* Strictly **cookie-free**: unit preferences, highscores, daily lock state, and badge progress live purely in `localStorage`.
 
 ## Built With
 **Frontend:**
-* HTML5
-* CSS3
-* Vanilla JavaScript
+* Vanilla JavaScript (ES Modules), HTML5, CSS3
 
-**Backend:** 
-* Node.js
-
-**Deployment:** 
-* Netlify
+**Backend & Edge:**
+* Node.js (Netlify Functions) & Netlify Edge Functions
 
 **Data & APIs:**
-* [SimpleMaps](https://simplemaps.com/data/world-cities) – city dataset
-* [Pexels](https://www.pexels.com/api/) – dynamic background photos based on location
-* [OpenWeather](https://openweathermap.org/api) – temperature & timezone fetching
-* [OpenMeteo](https://open-meteo.com/) – elevation fetching
+* [SimpleMaps](https://simplemaps.com/data/world-cities) – base city dataset
+* [Pexels](https://www.pexels.com/api/) – dynamic background photos by city & territory
+* [OpenWeather](https://openweathermap.org/api) – live temperature & timezone data
+* [Open-Meteo](https://open-meteo.com/) – elevation lookup

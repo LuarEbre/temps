@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="True 50/50 badge icon">
+  <defs>
+    <linearGradient id="st50-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#13231D" />
+      <stop offset="28%" stop-color="#2D5549" />
+      <stop offset="52%" stop-color="#4C8573" />
+      <stop offset="76%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <linearGradient id="st50-face-pale" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="65%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#9BD3BF" />
+    </linearGradient>
+    <linearGradient id="st50-face-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="55%" stop-color="#26473C" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="st50-arc-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6BA190" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#1E3C33" />
+    </linearGradient>
+    <linearGradient id="st50-arc-bot" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#6BA190" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#1E3C33" />
+    </linearGradient>
+    <linearGradient id="st50-head" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <clipPath id="st50-inner-clip">
+      <ellipse cx="0" cy="-2.8" rx="18.5" ry="10.8" />
+    </clipPath>
+  </defs>
+
+  <!-- Exact concentric spin arcs centered at (50, 50) -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 24.8 30.3 A 32 32 0 0 1 71.4 26.2" stroke="url(#st50-arc-top)" stroke-width="2.8" />
+    <path d="M 28.0 19.7 A 37.5 37.5 0 0 1 61.6 14.3" stroke="url(#st50-arc-top)" stroke-width="1.9" opacity="0.68" />
+
+    <path d="M 75.2 69.7 A 32 32 0 0 1 28.6 73.8" stroke="url(#st50-arc-bot)" stroke-width="2.8" />
+    <path d="M 72.0 80.3 A 37.5 37.5 0 0 1 38.4 85.7" stroke="url(#st50-arc-bot)" stroke-width="1.9" opacity="0.68" />
+  </g>
+
+  <!-- Sculpted tangent arrowheads aligned cleanly to arc endpoints (+42deg / +222deg) -->
+  <g transform="translate(71.4 26.2) rotate(42)">
+    <path d="M -6.2 -4.6 L 3.8 0 L -6.2 4.6 Q -4.0 0 -6.2 -4.6 Z"
+          fill="url(#st50-head)" stroke="#162E26" stroke-width="1.1" stroke-linejoin="round" />
+  </g>
+  <g transform="translate(28.6 73.8) rotate(222)">
+    <path d="M -6.2 -4.6 L 3.8 0 L -6.2 4.6 Q -4.0 0 -6.2 -4.6 Z"
+          fill="url(#st50-head)" stroke="#162E26" stroke-width="1.1" stroke-linejoin="round" />
+  </g>
+
+  <!-- Mid-flip 3D coin tilted at -22deg -->
+  <g transform="translate(50 50) rotate(-22)">
+    <!-- Visible thick 3D dark-mint coin edge cylinder -->
+    <path d="M -25 -2.8 L -25 3.6 A 25 14.5 0 0 0 25 3.6 L 25 -2.8 Z"
+          fill="url(#st50-rim)" stroke="#0E1F1A" stroke-width="2.2" stroke-linejoin="round" />
+    <!-- Subtle reeded coin edge ticks along bottom arc -->
+    <line x1="-15" y1="6.8" x2="-15" y2="11.8" stroke="#6BA190" stroke-width="1.2" opacity="0.55" />
+    <line x1="-5" y1="10.2" x2="-5" y2="15.2" stroke="#EEFFF9" stroke-width="1.2" opacity="0.55" />
+    <line x1="6" y1="10.2" x2="6" y2="15.2" stroke="#6BA190" stroke-width="1.2" opacity="0.5" />
+    <line x1="16" y1="6.6" x2="16" y2="11.6" stroke="#162E26" stroke-width="1.2" opacity="0.6" />
+
+    <!-- Top coin face with embossed 50/50 split motif -->
+    <ellipse cx="0" cy="-2.8" rx="25" ry="14.5" fill="url(#st50-face-pale)" stroke="#162E26" stroke-width="2.2" />
+    <g clip-path="url(#st50-inner-clip)">
+      <rect x="-22" y="-16" width="22" height="28" fill="url(#st50-face-pale)" />
+      <rect x="0" y="-16" width="22" height="28" fill="url(#st50-face-dark)" />
+      <line x1="0" y1="-14" x2="0" y2="9" stroke="#162E26" stroke-width="2.0" />
+    </g>
+    <ellipse cx="0" cy="-2.8" rx="18.5" ry="10.8" fill="none" stroke="#2D5549" stroke-width="1.8" />
+  </g>
+</svg>

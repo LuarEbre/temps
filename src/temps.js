@@ -5,6 +5,7 @@ import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 import { initBadgeDrawers } from "./badgeDrawer.js";
 import { recordCorrectGuess, registerTerritoryCatalog } from "./badges.js";
+import { loadGameSession, saveGameSession, clearGameSession } from "./session.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -113,6 +114,7 @@ let freeplayPrewarmed = false;
 let freeplayPrewarmRequested = false;
 let gameStarted = false;
 let hasActiveSession = false;
+let restoringLostSession = false;
 let isStartingMode = false;
 let cityDataPromise = null;
 let gameOverHideTimer = null;
@@ -136,6 +138,7 @@ function createGameQueue(rngInstance) {
         },
         onSlotUpdated: (slot) => handleQueueSlotUpdated(q, slot),
         lookaheadCount: 10,
+        imageLookaheadCount: 4,
         maxBackgroundConcurrency: 6
     });
     return q;
@@ -329,8 +332,19 @@ function initializeHoverEffects() {
     });
 }
 
+function persistCurrentSession(status = "active", lossMatchup = null) {
+    if (!gameStates.seed) return;
+    saveGameSession({
+        mode: gameStates.isDaily ? "daily" : "freeplay",
+        seed: gameStates.seed,
+        score: gameStates.score,
+        status,
+        lossMatchup
+    });
+}
+
 function prewarmFreeplayCities() {
-    if (freeplayPrewarmed || gameStarted || gameStates.skipLanding || !gameStates.seed) {
+    if (freeplayPrewarmed || gameStarted || hasActiveSession || gameStates.skipLanding || !gameStates.seed) {
         return;
     }
     if (gameStates.cities.length === 0) {
@@ -430,9 +444,12 @@ function clearGameOverVisuals() {
 
 function openHomeFromGameOver() {
     hasActiveSession = false;
+    restoringLostSession = false;
     gameStarted = false;
     freeplayPrewarmed = false;
     freeplayPrewarmRequested = false;
+
+    clearGameSession();
 
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
@@ -477,16 +494,35 @@ function openHomeFromGameOver() {
     gameOverHideTimer = setTimeout(finishHide, 400);
 }
 
-function resumeActiveSession() {
+async function resumeActiveSession() {
+    clearPendingGameOverHide();
+    DOM.gameOverScreen.classList.remove("visible");
+    window.history.replaceState(
+        {},
+        "",
+        gameStates.isDaily ? "/daily" : `/${encodeURIComponent(gameStates.seed)}`
+    );
+    initializeSeedDisplay();
+    loadHighscore();
     DOM.landingPage.classList.add("fade-out");
     DOM.landingPage.inert = true;
+    gameStarted = true;
+
+    if (!prefetchQueue) {
+        if (gameStates.cities.length === 0 && cityDataPromise) {
+            await cityDataPromise;
+        }
+        if (gameStates.cities.length > 0 && !prefetchQueue) {
+            drawInitialCities(gameStates.score);
+        }
+    }
 }
 
 async function startFreeplayMode() {
     clearPendingGameOverHide();
     DOM.gameOverScreen.classList.remove("visible");
     if (hasActiveSession) {
-        resumeActiveSession();
+        await resumeActiveSession();
         return;
     }
     clearGameOverVisuals();
@@ -494,7 +530,10 @@ async function startFreeplayMode() {
     isStartingMode = true;
     gameStarted = true;
     hasActiveSession = true;
+    restoringLostSession = false;
     gameStates.isDaily = false;
+    gameStates.score = 0;
+    DOM.currentScore.textContent = "0";
     syncLandingMenuLabels();
 
     const hasCustomSeed = Boolean(DOM.seedInput && sanitizeSeed(DOM.seedInput.value));
@@ -510,6 +549,7 @@ async function startFreeplayMode() {
         pendingNextSeed = null;
         pendingNextRng = null;
 
+        persistCurrentSession("active");
         window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
         initializeSeedDisplay();
         loadHighscore();
@@ -521,6 +561,7 @@ async function startFreeplayMode() {
         return;
     }
 
+    persistCurrentSession("active");
     window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
     initializeSeedDisplay();
     loadHighscore();
@@ -550,6 +591,7 @@ async function startDailyMode() {
     isStartingMode = true;
     gameStarted = true;
     hasActiveSession = true;
+    restoringLostSession = false;
 
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
@@ -566,6 +608,7 @@ async function startDailyMode() {
 
     localStorage.setItem("temps_daily_date", dailySeed);
     localStorage.setItem("temps_daily_score", "0");
+    persistCurrentSession("active");
     window.history.replaceState({}, "", "/daily");
 
     syncLandingMenuLabels();
@@ -732,6 +775,21 @@ function fadeIn() {
     }, 100);
 }
 
+function prepareLostSessionOverlayBackdrop() {
+    drawInitialCities(gameStates.score);
+    DOM.higherButton.disabled = true;
+    DOM.lowerButton.disabled = true;
+
+    pendingNextSeed = Math.random().toString(36).substring(2, 12);
+    pendingNextRng = new Math.seedrandom(pendingNextSeed);
+    stagedReady = false;
+    stagedQueue?.reset();
+    stagedQueue = createGameQueue(pendingNextRng);
+    stagedSlots = stagedQueue.init();
+    stagedReady = Boolean(stagedSlots[0]?.weather && stagedSlots[1]?.weather);
+    DOM.playAgainButton.disabled = !stagedReady;
+}
+
 async function loadCityData() {
     try {
         const response = await fetch("/worldcities_filtered.json");
@@ -749,11 +807,15 @@ async function loadCityData() {
 
         registerTerritoryCatalog(data);
 
-        if (gameStates.skipLanding) {
+        if (restoringLostSession) {
+            prepareLostSessionOverlayBackdrop();
+        } else if (gameStates.skipLanding) {
             gameStarted = true;
             hasActiveSession = true;
             syncLandingMenuLabels();
-            drawInitialCities();
+            drawInitialCities(gameStates.score);
+        } else if (hasActiveSession) {
+            drawInitialCities(gameStates.score);
         } else if (freeplayPrewarmRequested && !gameStarted) {
             prewarmFreeplayCities();
         }
@@ -812,6 +874,9 @@ function init() {
         getTemperatureUnit: () => gameStates.temperatureUnit
     });
 
+    syncLandingMenuLabels();
+    DOM.currentScore.textContent = String(gameStates.score);
+
     if (gameStates.skipLanding) {
         DOM.landingPage.classList.add("fade-out");
         DOM.landingPage.inert = true;
@@ -823,11 +888,22 @@ function init() {
     gameStates.flashDuration = getTransitionLengthMS(DOM.popUpLeft);
     initializeUnits();
     initializeSeedDisplay();
+    loadHighscore();
+
+    if (restoringLostSession) {
+        DOM.higherButton.disabled = true;
+        DOM.lowerButton.disabled = true;
+        DOM.guessControls.hidden = true;
+        DOM.playAgainButton.disabled = true;
+        document.getElementById("final-score").textContent = String(gameStates.score);
+        renderLossMatchup();
+        DOM.gameOverScreen.classList.add("visible");
+    }
+
     cityDataPromise = loadCityData();
     initializeEventListeners();
     initializeHoverEffects();
     initializeLiveClocks();
-    loadHighscore();
 }
 
 /* ================================================================================================
@@ -874,7 +950,11 @@ function handleWinningRound(flashColor, leftSlot, rightSlot) {
     gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
     if (gameStates.isDaily) {
         localStorage.setItem("temps_daily_score", String(gameStates.score));
+        localStorage.setItem("temps_daily_highscore", String(gameStates.highscore));
+    } else {
+        localStorage.setItem("temps_highscore", String(gameStates.highscore));
     }
+    persistCurrentSession("active");
 
     const newlyUnlocked = recordCorrectGuess({
         leftCity: leftSlot.city,
@@ -930,6 +1010,7 @@ function handleClick(choice) {
             rightName: activeSlots[1].city.city_ascii,
             rightTempC: rightTemp
         };
+        persistCurrentSession("lost", lastLossMatchup);
 
         const LOSS_REVEAL_MS = 650;
 
@@ -1008,6 +1089,8 @@ function playAgain() {
     DOM.playAgainButton.disabled = true;
 
     hasActiveSession = true;
+    restoringLostSession = false;
+    gameStarted = true;
     syncLandingMenuLabels();
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
@@ -1038,6 +1121,7 @@ function playAgain() {
         drawInitialCities();
     }
 
+    persistCurrentSession("active");
     initializeSeedDisplay();
     loadHighscore();
     applyStyles();
@@ -1122,31 +1206,83 @@ function alreadyPlayedDaily() {
 
 function handleRouting() {
     const rawPath = window.location.pathname.replace(/\//g, "");
+    const dailySeed = getDailySeedString();
+    let savedSession = loadGameSession();
+
+    if (savedSession && savedSession.mode === "daily" && savedSession.seed !== dailySeed) {
+        clearGameSession();
+        savedSession = null;
+    }
 
     if (rawPath === "") {
-        generateRandomSeed({ updateUrl: false });
+        if (savedSession && savedSession.status === "active") {
+            hasActiveSession = true;
+            gameStates.isDaily = savedSession.mode === "daily";
+            gameStates.seed = savedSession.seed;
+            gameStates.rng = new Math.seedrandom(savedSession.seed);
+            gameStates.score = savedSession.score;
+            gameStates.skipLanding = false;
+        } else {
+            generateRandomSeed({ updateUrl: false });
+        }
     } else if (rawPath.toLowerCase() === "daily") {
-        const dailySeed = getDailySeedString();
+        if (savedSession && savedSession.mode === "daily" && savedSession.seed === dailySeed) {
+            gameStates.rng = new Math.seedrandom(dailySeed);
+            gameStates.seed = dailySeed;
+            gameStates.score = savedSession.score;
+            gameStates.isDaily = true;
+            gameStates.skipLanding = true;
 
-        if (alreadyPlayedDaily()) {
+            if (savedSession.status === "lost") {
+                hasActiveSession = false;
+                restoringLostSession = true;
+                lastLossMatchup = savedSession.lossMatchup;
+            } else {
+                hasActiveSession = true;
+            }
+        } else if (alreadyPlayedDaily()) {
             generateRandomSeed({ updateUrl: false });
             window.history.replaceState({}, "", "/");
         } else {
             gameStates.rng = new Math.seedrandom(dailySeed);
             gameStates.seed = dailySeed;
+            gameStates.score = 0;
             localStorage.setItem("temps_daily_date", dailySeed);
             localStorage.setItem("temps_daily_score", "0");
 
             gameStates.isDaily = true;
             gameStates.skipLanding = true;
+            hasActiveSession = true;
+            persistCurrentSession("active");
         }
     } else {
         const seed = sanitizeSeed(rawPath) || "play";
-        gameStates.rng = new Math.seedrandom(seed);
-        gameStates.seed = seed;
-        window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
+        if (savedSession && savedSession.mode === "freeplay" && savedSession.seed === seed) {
+            gameStates.rng = new Math.seedrandom(seed);
+            gameStates.seed = seed;
+            gameStates.score = savedSession.score;
+            gameStates.isDaily = false;
+            gameStates.skipLanding = true;
+            window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
 
-        gameStates.skipLanding = true;
+            if (savedSession.status === "lost") {
+                hasActiveSession = false;
+                restoringLostSession = true;
+                lastLossMatchup = savedSession.lossMatchup;
+            } else {
+                hasActiveSession = true;
+            }
+        } else {
+            gameStates.rng = new Math.seedrandom(seed);
+            gameStates.seed = seed;
+            gameStates.score = 0;
+            gameStates.isDaily = false;
+            window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
+
+            gameStates.skipLanding = true;
+            hasActiveSession = true;
+            persistCurrentSession("active");
+        }
     }
 }
 
@@ -1199,13 +1335,13 @@ function handleQueueSlotUpdated(queueInstance, slot) {
     }
 }
 
-function drawInitialCities() {
+function drawInitialCities(startStep = 0) {
     DOM.higherButton.disabled = true;
     DOM.lowerButton.disabled = true;
 
     prefetchQueue?.reset();
     prefetchQueue = createGameQueue(gameStates.rng);
-    activeSlots = prefetchQueue.init();
+    activeSlots = prefetchQueue.init(startStep);
     applyStyles();
     updateGuessButtonsState();
 }
@@ -1265,11 +1401,11 @@ function setUnknownUnit(element, unit) {
     element.appendChild(document.createTextNode(` ${unit}`));
 }
 
-function setPexelsAttribution(element, isActive) {
+function setPhotoProviderAttribution(element, provider) {
     element.textContent = "";
-    if (!isActive) return;
+    if (!provider) return;
     const italic = document.createElement("i");
-    italic.textContent = "provided by Pexels";
+    italic.textContent = `provided by ${provider}`;
     element.appendChild(italic);
 }
 
@@ -1305,19 +1441,26 @@ function applySideMedia(sideEl, copyrightAnchor, creditEl, images) {
 
     if (photo && safeBgUrl) {
         sideEl.style.backgroundImage = `url('${safeBgUrl}')`;
-        const safeLink = safeHttpsUrl(photo.photographerLink, ["pexels.com"]);
+        const provider = photo.provider || (safeBgUrl.includes("wikimedia.org") ? "Wikimedia Commons" : "Pexels");
+        const safeLink = safeHttpsUrl(
+            photo.photographerLink,
+            ["pexels.com", "commons.wikimedia.org", "wikimedia.org", "en.wikipedia.org"]
+        );
         if (safeLink) {
             copyrightAnchor.href = safeLink;
         } else {
             copyrightAnchor.removeAttribute("href");
         }
-        copyrightAnchor.textContent = photo.photographer || "Pexels";
-        setPexelsAttribution(creditEl, true);
+        const fullCredit = photo.photographer || provider;
+        copyrightAnchor.textContent = fullCredit;
+        copyrightAnchor.title = fullCredit;
+        setPhotoProviderAttribution(creditEl, provider);
     } else {
         sideEl.style.backgroundImage = `url('${PLACEHOLDER_IMAGE}')`;
         copyrightAnchor.removeAttribute("href");
+        copyrightAnchor.removeAttribute("title");
         copyrightAnchor.textContent = "";
-        setPexelsAttribution(creditEl, false);
+        setPhotoProviderAttribution(creditEl, "");
     }
 }
 

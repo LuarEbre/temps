@@ -18,6 +18,7 @@ function createEmptyState() {
         maxTempC: null,
         minTempC: null,
         maxTempDiffC: null,
+        sameTerritoryWins: 0,
         unlocked: {},
         unseen: []
     };
@@ -188,6 +189,9 @@ function sanitizeLoadedState(raw) {
     if (typeof raw.maxTempDiffC === "number" && Number.isFinite(raw.maxTempDiffC) && raw.maxTempDiffC >= 0) {
         state.maxTempDiffC = raw.maxTempDiffC;
     }
+    if (typeof raw.sameTerritoryWins === "number" && Number.isFinite(raw.sameTerritoryWins) && raw.sameTerritoryWins >= 0) {
+        state.sameTerritoryWins = Math.floor(raw.sameTerritoryWins);
+    }
     if (raw.unlocked && typeof raw.unlocked === "object" && !Array.isArray(raw.unlocked)) {
         for (const [id, ts] of Object.entries(raw.unlocked)) {
             if (typeof id === "string" && typeof ts === "number" && Number.isFinite(ts)) {
@@ -324,6 +328,15 @@ export function evaluateBadgeProgress(badge, state) {
                 : Math.max(0, Math.min(1, current / badge.target));
             return { current, target: badge.target, ratio, isMet };
         }
+        case "sameTerritoryWins": {
+            const current = state.sameTerritoryWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
         default:
             return { current: 0, target: badge.target, ratio: 0, isMet: false };
     }
@@ -403,6 +416,10 @@ export function recordCorrectGuess(
     if (leftKey) countrySet.add(leftKey);
     if (rightKey) countrySet.add(rightKey);
     state.countries = Array.from(countrySet);
+
+    if (leftKey && rightKey && leftKey === rightKey) {
+        state.sameTerritoryWins += 1;
+    }
 
     const newlyUnlocked = evaluateAndUnlock(state, { markUnseen: true });
     saveBadgeState(storage, state);
