@@ -50,6 +50,19 @@
         <div class="button-column">
             <div class="timer-label hidden-spacer">placeholder</div>
             <button id="freeplay-button" class="landing-button">Freeplay</button>
+            <div id="seed-entry-wrap" class="seed-entry-wrap">
+                <input
+                    type="text"
+                    id="seed-input"
+                    class="seed-input"
+                    maxlength="10"
+                    placeholder="Custom seed..."
+                    aria-label="Custom Freeplay seed"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <img id="seed-tick-icon" class="seed-tick-icon" src="/Images/SVGs/tick.svg" alt="Seed locked" hidden>
+            </div>
         </div>
     </div>
     <div class="copyright-text" id="copyright-text">
@@ -72,6 +85,10 @@
             <span class="pill-option" data-option="ft">ft</span>
         </button>
     </div>
+
+    <button type="button" id="home-button" class="home-button" aria-label="Return to main menu">
+        <img src="/Images/SVGs/home.svg" class="home-button-icon" alt="">
+    </button>
 
     <div class="split-side split-right">
         <div id="color-popup-right" class="color-popup"></div>
@@ -187,6 +204,9 @@
 </div>
 
 <div class="game-over">
+    <button type="button" id="gameover-home-button" class="home-button gameover-home-button" aria-label="Return to main menu">
+        <img src="/Images/SVGs/home.svg" class="home-button-icon" alt="">
+    </button>
     <img src="/Images/Logo/temps.png" class="game-over-logo" alt="temps logo">
     <h1>GAME OVER!</h1>
     <h2>Final Score<br><span id="final-score">0</span></h2>
@@ -237,6 +257,7 @@
             <div class="badge-drawer-front-lower"></div>
         </div>
     </div>
+    <div id="badge-missing-popover" class="badge-missing-popover" role="tooltip" hidden></div>
 </dialog>
 
 <dialog id="legal-dialog" class="legal-dialog" closedby="any" aria-labelledby="legal-dialog-title">

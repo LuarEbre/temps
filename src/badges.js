@@ -6,6 +6,7 @@ const SAFE_SVG_PATH_RE = /^\/Images\/SVGs\/[A-Za-z0-9/_\-.]+\.svg$/;
 let badgeManifest = [];
 let badgeManifestPromise = null;
 let cachedState = null;
+let territoryCatalog = [];
 const changeListeners = new Set();
 
 function createEmptyState() {
@@ -61,6 +62,38 @@ export function normalizeTerritoryKey(city) {
     const country = city.country.trim().toLowerCase();
     if (!iso || !country) return "";
     return `${iso}:${country}`;
+}
+
+/**
+ * Registers the full list of reachable countries & territories from worldcities_filtered.json
+ * so Explorer badges can compute the exact alphabetical list of missing countries/territories.
+ */
+export function registerTerritoryCatalog(cities) {
+    if (!Array.isArray(cities)) return territoryCatalog;
+    const byKey = new Map();
+    for (const city of cities) {
+        const key = normalizeTerritoryKey(city);
+        if (!key || byKey.has(key)) continue;
+        byKey.set(key, city.country.trim());
+    }
+    territoryCatalog = Array.from(byKey.entries())
+        .map(([key, name]) => ({ key, name }))
+        .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+    notifyChange([]);
+    return territoryCatalog;
+}
+
+export function getMissingCountries(storage = getDefaultStorage()) {
+    if (territoryCatalog.length === 0) return [];
+    const state = loadBadgeState(storage);
+    const guessedSet = new Set(state.countries);
+    const missing = [];
+    for (const item of territoryCatalog) {
+        if (!guessedSet.has(item.key)) {
+            missing.push(item.name);
+        }
+    }
+    return missing;
 }
 
 export function sanitizeBadgeSvgPath(rawPath) {
@@ -428,6 +461,7 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
     const resolvedUnit = unit === "F" || unit === "C" ? unit : getStoredTemperatureUnit(storage);
     const state = loadBadgeState(storage);
     const unseenSet = new Set(state.unseen);
+    const missingCountries = territoryCatalog.length > 0 ? getMissingCountries(storage) : null;
 
     return badgeManifest.map((badge) => {
         const unlockedAt = state.unlocked[badge.id] || null;
@@ -464,15 +498,23 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
             progressText = `${Math.min(progress.current, badge.target)} / ${badge.target}`;
         }
 
+        const isFullWorldBadge =
+            badge.metric === "uniqueCountries" &&
+            territoryCatalog.length > 0 &&
+            badge.target === territoryCatalog.length;
+        const isNew = unseenSet.has(badge.id);
+
         return {
             badge,
             description,
             unlocked,
             unlockedAt,
             unlockDate,
-            isUnseen: unseenSet.has(badge.id),
+            new: isNew,
+            isUnseen: isNew,
             progressRatio: unlocked ? 1 : progress.ratio,
-            progressText
+            progressText,
+            missingCountries: isFullWorldBadge ? missingCountries : null
         };
     });
 }
@@ -481,5 +523,6 @@ export function _resetBadgeStateForTests() {
     badgeManifest = [];
     badgeManifestPromise = null;
     cachedState = null;
+    territoryCatalog = [];
     changeListeners.clear();
 }

@@ -4,7 +4,7 @@ import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 import { initBadgeDrawers } from "./badgeDrawer.js";
-import { recordCorrectGuess } from "./badges.js";
+import { recordCorrectGuess, registerTerritoryCatalog } from "./badges.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -35,6 +35,12 @@ let activeSlots = [
 // all DOM elements which get used repeatedly throughout the gameplay
 const DOM = {
     landingPage: document.querySelector(".landing"),
+    freeplayButton: document.getElementById("freeplay-button"),
+    seedEntryWrap: document.getElementById("seed-entry-wrap"),
+    seedInput: document.getElementById("seed-input"),
+    seedTickIcon: document.getElementById("seed-tick-icon"),
+    homeButton: document.getElementById("home-button"),
+    gameOverHomeButton: document.getElementById("gameover-home-button"),
     legalDialog: document.getElementById("legal-dialog"),
     badgeDrawerDialog: document.getElementById("badge-drawer-dialog"),
 
@@ -106,7 +112,10 @@ let badgeToastActive = false;
 let freeplayPrewarmed = false;
 let freeplayPrewarmRequested = false;
 let gameStarted = false;
+let hasActiveSession = false;
+let isStartingMode = false;
 let cityDataPromise = null;
+let gameOverHideTimer = null;
 let lastTransitionTime = 0;
 let currentViewTransition = null;
 
@@ -346,29 +355,209 @@ function prewarmFreeplayCities() {
     fetchCityImage(city1, { priority: "low" });
 }
 
+function syncLandingMenuLabels() {
+    if (DOM.freeplayButton) {
+        DOM.freeplayButton.textContent = hasActiveSession ? "Continue" : "Freeplay";
+    }
+    if (DOM.seedEntryWrap) {
+        DOM.seedEntryWrap.hidden = hasActiveSession;
+    }
+}
+
+function handleSeedInputChange() {
+    if (!DOM.seedInput) return;
+    if (DOM.seedInput.value.length > 10) {
+        DOM.seedInput.value = DOM.seedInput.value.slice(0, 10);
+    }
+    const customSeed = sanitizeSeed(DOM.seedInput.value).slice(0, 10);
+    if (customSeed) {
+        gameStates.seed = customSeed;
+        gameStates.rng = new Math.seedrandom(customSeed);
+        freeplayPrewarmed = false;
+        stagedQueue?.reset();
+        stagedQueue = null;
+        stagedSlots = null;
+        stagedReady = false;
+        pendingNextSeed = null;
+        pendingNextRng = null;
+        DOM.seedEntryWrap?.classList.add("has-seed");
+        if (DOM.seedTickIcon) DOM.seedTickIcon.hidden = false;
+    } else {
+        DOM.seedEntryWrap?.classList.remove("has-seed");
+        if (DOM.seedTickIcon) DOM.seedTickIcon.hidden = true;
+        generateRandomSeed({ updateUrl: false });
+        freeplayPrewarmed = false;
+    }
+}
+
+function ensureLandingVisibleElements() {
+    document.querySelector(".landing-logo")?.classList.add("fade-in");
+    document.querySelector(".landing-buttons")?.classList.add("fade-in");
+    document.getElementById("next-daily-label")?.classList.add("fade-in");
+}
+
+function openHomeMenu() {
+    if (isRevealingLoss || DOM.gameOverScreen.classList.contains("visible")) {
+        return;
+    }
+    if (!DOM.landingPage.classList.contains("fade-out")) {
+        return;
+    }
+
+    ensureLandingVisibleElements();
+    initializeDailyButton();
+    syncLandingMenuLabels();
+    DOM.landingPage.inert = false;
+    DOM.landingPage.classList.remove("fade-out");
+}
+
+function clearPendingGameOverHide() {
+    if (gameOverHideTimer) {
+        clearTimeout(gameOverHideTimer);
+        gameOverHideTimer = null;
+    }
+}
+
+function clearGameOverVisuals() {
+    lastLossMatchup = null;
+    DOM.gameOverLossBlock.hidden = true;
+    DOM.gameOverMatchup.textContent = "";
+    DOM.rightTempReveal.hidden = true;
+    DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
+    DOM.rightTempReveal.textContent = "";
+    DOM.guessControls.hidden = false;
+}
+
+function openHomeFromGameOver() {
+    hasActiveSession = false;
+    gameStarted = false;
+    freeplayPrewarmed = false;
+    freeplayPrewarmRequested = false;
+
+    gameStates.score = 0;
+    DOM.currentScore.textContent = "0";
+    gameStates.isDaily = false;
+
+    if (DOM.seedInput) {
+        DOM.seedInput.value = "";
+    }
+    DOM.seedEntryWrap?.classList.remove("has-seed");
+    if (DOM.seedTickIcon) {
+        DOM.seedTickIcon.hidden = true;
+    }
+
+    generateRandomSeed({ updateUrl: false });
+    window.history.replaceState({}, "", "/");
+
+    ensureLandingVisibleElements();
+    initializeDailyButton();
+    syncLandingMenuLabels();
+    DOM.landingPage.inert = false;
+    DOM.landingPage.classList.remove("fade-out");
+
+    // Keep .game-over and its Lost On / matchup UI completely intact underneath .landing
+    // until .landing has finished fading in, so nothing shifts or vanishes mid-transition.
+    clearPendingGameOverHide();
+    const finishHide = () => {
+        clearPendingGameOverHide();
+        if (!DOM.landingPage.classList.contains("fade-out")) {
+            DOM.gameOverScreen.classList.remove("visible");
+            clearGameOverVisuals();
+        }
+    };
+    DOM.landingPage.addEventListener(
+        "transitionend",
+        (e) => {
+            if (e.target === DOM.landingPage && e.propertyName === "opacity") {
+                finishHide();
+            }
+        },
+        { once: true }
+    );
+    gameOverHideTimer = setTimeout(finishHide, 400);
+}
+
+function resumeActiveSession() {
+    DOM.landingPage.classList.add("fade-out");
+    DOM.landingPage.inert = true;
+}
+
 async function startFreeplayMode() {
-    if (gameStarted) return;
+    clearPendingGameOverHide();
+    DOM.gameOverScreen.classList.remove("visible");
+    if (hasActiveSession) {
+        resumeActiveSession();
+        return;
+    }
+    clearGameOverVisuals();
+    if (isStartingMode) return;
+    isStartingMode = true;
     gameStarted = true;
+    hasActiveSession = true;
+    gameStates.isDaily = false;
+    syncLandingMenuLabels();
+
+    const hasCustomSeed = Boolean(DOM.seedInput && sanitizeSeed(DOM.seedInput.value));
+    if (!hasCustomSeed && stagedQueue && stagedSlots && pendingNextSeed && pendingNextRng) {
+        prefetchQueue?.reset();
+        prefetchQueue = stagedQueue;
+        activeSlots = stagedSlots;
+        gameStates.seed = pendingNextSeed;
+        gameStates.rng = pendingNextRng;
+        stagedQueue = null;
+        stagedSlots = null;
+        stagedReady = false;
+        pendingNextSeed = null;
+        pendingNextRng = null;
+
+        window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
+        initializeSeedDisplay();
+        loadHighscore();
+        applyStyles();
+        updateGuessButtonsState();
+        DOM.landingPage.classList.add("fade-out");
+        DOM.landingPage.inert = true;
+        isStartingMode = false;
+        return;
+    }
 
     window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
+    initializeSeedDisplay();
+    loadHighscore();
     DOM.landingPage.classList.add("fade-out");
     DOM.landingPage.inert = true;
 
-    if (gameStates.cities.length === 0 && cityDataPromise) {
-        await cityDataPromise;
-    }
-    if (gameStates.cities.length > 0) {
-        drawInitialCities();
+    try {
+        if (gameStates.cities.length === 0 && cityDataPromise) {
+            await cityDataPromise;
+        }
+        if (gameStates.cities.length > 0) {
+            drawInitialCities();
+        }
+    } finally {
+        isStartingMode = false;
     }
 }
 
 async function startDailyMode() {
-    if (gameStarted) return;
+    clearPendingGameOverHide();
+    DOM.gameOverScreen.classList.remove("visible");
+    if (isStartingMode || DOM.landingPage.classList.contains("fade-out")) return;
     if (alreadyPlayedDaily()) {
         initializeDailyButton();
         return;
     }
+    isStartingMode = true;
     gameStarted = true;
+    hasActiveSession = true;
+
+    gameStates.score = 0;
+    DOM.currentScore.textContent = "0";
+    lastLossMatchup = null;
+    DOM.rightTempReveal.hidden = true;
+    DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
+    DOM.rightTempReveal.textContent = "";
+    DOM.guessControls.hidden = false;
 
     const dailySeed = getDailySeedString();
     gameStates.rng = new Math.seedrandom(dailySeed);
@@ -379,16 +568,21 @@ async function startDailyMode() {
     localStorage.setItem("temps_daily_score", "0");
     window.history.replaceState({}, "", "/daily");
 
+    syncLandingMenuLabels();
     initializeSeedDisplay();
     loadHighscore();
     DOM.landingPage.classList.add("fade-out");
     DOM.landingPage.inert = true;
 
-    if (gameStates.cities.length === 0 && cityDataPromise) {
-        await cityDataPromise;
-    }
-    if (gameStates.cities.length > 0) {
-        drawInitialCities();
+    try {
+        if (gameStates.cities.length === 0 && cityDataPromise) {
+            await cityDataPromise;
+        }
+        if (gameStates.cities.length > 0) {
+            drawInitialCities();
+        }
+    } finally {
+        isStartingMode = false;
     }
 }
 
@@ -485,6 +679,16 @@ function initializeEventListeners() {
     DOM.lowerButton.addEventListener("click", () => handleClick("lower"));
     document.getElementById("temperature-button").addEventListener("click", () => toggleTemperatureUnits());
     document.getElementById("height-button").addEventListener("click", () => toggleHeightUnits());
+    DOM.homeButton?.addEventListener("click", () => openHomeMenu());
+    DOM.gameOverHomeButton?.addEventListener("click", () => openHomeFromGameOver());
+    DOM.seedInput?.addEventListener("input", () => handleSeedInputChange());
+    DOM.seedInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            handleSeedInputChange();
+            startFreeplayMode();
+        }
+    });
     DOM.playAgainButton.addEventListener("click", () => playAgain());
     DOM.shareButton.addEventListener("click", () => {
         const shareText = `I just got a score of ${gameStates.score} in temps! 🌡️\nTry beating my score here: ${window.location.href}`;
@@ -543,8 +747,12 @@ async function loadCityData() {
             gameStates.cumulativeWeights[i] = gameStates.totalWeight;
         }
 
+        registerTerritoryCatalog(data);
+
         if (gameStates.skipLanding) {
             gameStarted = true;
+            hasActiveSession = true;
+            syncLandingMenuLabels();
             drawInitialCities();
         } else if (freeplayPrewarmRequested && !gameStarted) {
             prewarmFreeplayCities();
@@ -705,6 +913,8 @@ function handleClick(choice) {
         handleWinningRound("blue", leftSlot, rightSlot);
     } else {
         isRevealingLoss = true;
+        hasActiveSession = false;
+        syncLandingMenuLabels();
         DOM.higherButton.disabled = true;
         DOM.lowerButton.disabled = true;
 
@@ -797,6 +1007,8 @@ function toggleHeightUnits() {
 function playAgain() {
     DOM.playAgainButton.disabled = true;
 
+    hasActiveSession = true;
+    syncLandingMenuLabels();
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
     gameStates.isDaily = false;

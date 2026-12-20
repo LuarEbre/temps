@@ -71,13 +71,14 @@ body, html {
     height: 100%;
     position: absolute;
     background-color: var(--temps-red);
-    z-index: 100;
+    z-index: 105;
+    opacity: 1;
+    transition: opacity 0.35s ease-out;
 }
 
 .landing.fade-out {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s ease-out;
 }
 
 .landing-logo {
@@ -171,6 +172,77 @@ body, html {
     left: 50%;
     transform: translateX(-50%);
     margin-bottom: 0;
+}
+
+.seed-entry-wrap {
+    position: absolute;
+    top: calc(100% + 1.1vmin);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 10px;
+    height: clamp(30px, 4.2vh, 40px);
+    border-radius: 10px;
+    background: rgba(51, 76, 67, 0.28);
+    border: 1.5px solid rgba(211, 251, 238, 0.52);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.seed-entry-wrap:focus-within {
+    background: rgba(51, 76, 67, 0.42);
+    border-color: var(--temps-mint);
+    box-shadow: 0 0 10px rgba(211, 251, 238, 0.25);
+}
+
+.seed-entry-wrap.has-seed {
+    border-color: var(--temps-mint);
+    background: rgba(51, 76, 67, 0.38);
+}
+
+.seed-input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--temps-mint);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: clamp(0.75rem, 1.5vmin, 0.95rem);
+    font-weight: 700;
+    text-align: center;
+}
+
+.seed-entry-wrap.has-seed .seed-input {
+    padding-right: 4px;
+}
+
+.seed-input::placeholder {
+    color: rgba(211, 251, 238, 0.65);
+    font-weight: 600;
+}
+
+.seed-tick-icon {
+    flex: none;
+    width: clamp(16px, 2.1vmin, 22px);
+    height: clamp(16px, 2.1vmin, 22px);
+    pointer-events: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 0 4px rgba(211, 251, 238, 0.35));
+    animation: seedTickPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes seedTickPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 #next-daily-label {
@@ -430,6 +502,54 @@ body, html {
     flex-direction: column;
     align-items: center;
     gap: 0.9vmin;
+}
+
+.home-button {
+    position: absolute;
+    top: 2vmin;
+    right: 2.2vmin;
+    z-index: 55;
+    width: clamp(30px, 3.6vmin, 44px);
+    height: clamp(30px, 3.6vmin, 44px);
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 7px rgba(0, 0, 0, 0.16));
+    transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-button:hover,
+.home-button:focus-visible {
+    transform: scale(1.09);
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.60)) drop-shadow(0 0 15px rgba(0, 0, 0, 0.32));
+}
+
+.home-button:focus-visible {
+    outline: 2px solid var(--temps-mint);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+.home-button:active {
+    transform: scale(0.94);
+}
+
+.home-button-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-user-drag: none;
 }
 
 .landing-button {
@@ -796,7 +916,7 @@ body, html {
 
 .copyright-right {
     right: 0%;
-    top: 5%;
+    top: 8.5%;
 }
 
 .copyright-left {
@@ -1865,6 +1985,22 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
         0 1px 0 rgba(238, 255, 249, 0.95);
 }
 
+/* Red dot matching corner drawer indicator for newly acquired badges */
+.badge-new-dot {
+    position: absolute;
+    top: clamp(7px, calc(0.75 * var(--u)), 12px);
+    right: clamp(7px, calc(0.75 * var(--u)), 12px);
+    z-index: 2;
+    width: clamp(11px, calc(1.05 * var(--u)), 16px);
+    height: clamp(11px, calc(1.05 * var(--u)), 16px);
+    box-sizing: border-box;
+    border-radius: 50%;
+    background-color: var(--temps-red);
+    border: 2px solid var(--temps-mint);
+    box-shadow: 0 2px 8px rgba(18, 35, 29, 0.42);
+    pointer-events: none;
+}
+
 /* Centered hero stage holding either the unlocked rosette or locked socket */
 .badge-segment-stage {
     position: relative;
@@ -2036,6 +2172,91 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
     white-space: nowrap;
 }
 
+.badge-missing-trigger {
+    padding: 0;
+    margin: 1px 0 0;
+    border: none;
+    background: transparent;
+    color: rgba(38, 72, 60, 0.86);
+    font-family: inherit;
+    font-size: clamp(0.54rem, calc(0.68 * var(--u)), 0.76rem);
+    font-weight: 700;
+    line-height: 1.15;
+    text-decoration: underline dotted rgba(38, 72, 60, 0.62);
+    text-underline-offset: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.badge-missing-trigger:hover,
+.badge-missing-trigger:focus-visible {
+    color: #163028;
+    text-decoration-style: solid;
+    transform: scale(1.03);
+    outline: none;
+}
+
+.badge-missing-popover {
+    position: fixed;
+    left: 16px;
+    top: 16px;
+    z-index: 220;
+    width: min(390px, 86vw);
+    max-height: min(300px, 48vh);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(21, 21, 21, 0.94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(211, 251, 238, 0.72);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    color: #f1f1f1;
+    font-family: Helvetica, Arial, sans-serif;
+    text-align: left;
+    user-select: none;
+}
+
+.badge-missing-popover-header {
+    flex: none;
+    padding-bottom: 6px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid rgba(211, 251, 238, 0.22);
+    color: var(--temps-mint);
+    font-size: clamp(0.72rem, 1.3vmin, 0.86rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.badge-missing-popover-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 4px 12px;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(211, 251, 238, 0.45) rgba(255, 255, 255, 0.06);
+}
+
+.badge-missing-item {
+    display: block;
+    font-size: clamp(0.7rem, 1.2vmin, 0.82rem);
+    font-weight: 600;
+    line-height: 1.35;
+    color: rgba(241, 241, 241, 0.94);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Bottom 4-layer 3D front face & dark forest-mint handle seam matching open.svg */
 .badge-drawer-front {
     display: flex;
@@ -2110,6 +2331,15 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
 
     .timer-label {
         font-size: clamp(0.7rem, 2.8vw, 0.9rem);
+    }
+
+    .seed-entry-wrap {
+        height: clamp(34px, 4.8vh, 42px);
+        padding: 0 8px;
+    }
+
+    .seed-input {
+        font-size: clamp(0.72rem, 3vw, 0.9rem);
     }
 
     .copyright-text {
@@ -2299,11 +2529,18 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
 
     #unit-buttons {
         top: 1.5vh;
-        right: 3vw;
+        right: calc(3vw + 40px);
         left: auto;
         transform: none;
         flex-direction: row;
         gap: 2vw;
+    }
+
+    .home-button {
+        top: 1.5vh;
+        right: 3vw;
+        width: 32px;
+        height: 32px;
     }
 
     .copyright-left {
@@ -2432,6 +2669,14 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
 
     .badge-unlock-date {
         font-size: 0.56rem;
+    }
+
+    .badge-missing-trigger {
+        font-size: 0.56rem;
+    }
+
+    .badge-missing-popover-list {
+        grid-template-columns: 1fr;
     }
 
     .badge-drawer-front-upper {
