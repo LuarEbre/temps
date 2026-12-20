@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nail Biter badge icon">
+  <defs>
+    <linearGradient id="cc5-echo" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8FC8B5" stop-opacity="0.35" />
+      <stop offset="48%" stop-color="#6BA190" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#8FC8B5" stop-opacity="0.4" />
+    </linearGradient>
+    <linearGradient id="cc5-pulse" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="45%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <radialGradient id="cc5-node" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#6BA190" />
+      <stop offset="55%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#13231D" />
+    </radialGradient>
+  </defs>
+
+  <!-- Soft lighter-mint echo/shadow behind the EKG spike -->
+  <polyline points="11,57 27,57 33,49 38,61 46,21 54,84 61,51 66,57 88,57"
+            fill="none" stroke="url(#cc5-echo)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Subtle dark contact base for depth -->
+  <polyline points="11,54 27,54 33,46 38,58 46,18 54,81 61,48 66,54 88,54"
+            fill="none" stroke="#13231D" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Main shaded dark-mint EKG pulse line -->
+  <polyline points="11,54 27,54 33,46 38,58 46,18 54,81 61,48 66,54 88,54"
+            fill="none" stroke="url(#cc5-pulse)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Crisp specular highlight ridge along the pulse -->
+  <polyline points="12,53.2 26.8,53.2 32.8,45.2 37.8,57.2 46,17.2 54,80.2 61,47.2 66.2,53.2 87,53.2"
+            fill="none" stroke="#EEFFF9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+
+  <!-- Live trace pulse orb -->
+  <circle cx="88" cy="54" r="3.8" fill="url(#cc5-node)" stroke="#13231D" stroke-width="1.1" />
+</svg>

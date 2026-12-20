@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Globetrotter badge icon">
+  <defs>
+    <clipPath id="exp125-globe-clip">
+      <circle cx="50" cy="50" r="34" />
+    </clipPath>
+    <radialGradient id="exp125-ocean" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="55%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </radialGradient>
+    <linearGradient id="exp125-land" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="65%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#9BD3BF" />
+    </linearGradient>
+    <linearGradient id="exp125-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Solid 3D shaded dark-mint globe -->
+  <circle cx="50" cy="50" r="34" fill="url(#exp125-ocean)" />
+
+  <g clip-path="url(#exp125-globe-clip)">
+    <!-- Bold Atlantic meridian curve sweeping north to south -->
+    <path d="M 52 15 Q 63 50 52 85" fill="none" stroke="#6BA190" stroke-width="2.6" stroke-linecap="round" opacity="0.62" />
+
+    <!-- Recognizable North Atlantic continents based on Earth reference -->
+    <!-- Greenland (tapered south tip, wider northeast body) -->
+    <path d="M 44 24 L 52 19 L 58 21 L 54 30 L 49 36 L 45 31 Z"
+          fill="url(#exp125-land)" stroke="url(#exp125-land)" stroke-width="1.2" stroke-linejoin="round" />
+
+    <!-- North America + Florida + Gulf of Mexico + Central America isthmus -->
+    <path d="M 16 25 L 34 17 L 43 20 L 38 26 L 35 24 L 31 28 L 36 31 L 41 34 L 37 40 L 30 43 L 31 48 L 28 48 L 27 44 L 22 45 L 22 50 L 28 55 L 33 59 L 30 60 L 23 55 L 15 47 L 14 34 Z"
+          fill="url(#exp125-land)" stroke="url(#exp125-land)" stroke-width="1.2" stroke-linejoin="round" />
+
+    <!-- South America (broad east Brazilian shoulder tapering down to cape) -->
+    <path d="M 32 60 L 41 61 L 51 67 L 52 72 L 45 81 L 39 85 L 36 84 L 36 74 L 31 67 Z"
+          fill="url(#exp125-land)" stroke="url(#exp125-land)" stroke-width="1.2" stroke-linejoin="round" />
+
+    <!-- Europe + British Isles + Iberian Peninsula + Mediterranean + West Africa -->
+    <path d="M 59 29 L 62 27 L 63 31 L 60 32 Z"
+          fill="url(#exp125-land)" stroke="url(#exp125-land)" stroke-width="0.9" stroke-linejoin="round" />
+    <path d="M 67 22 L 82 28 L 86 42 L 86 78 L 72 82 L 69 72 L 71 64 L 65 62 L 58 58 L 57 51 L 62 46 L 67 45 L 74 44 L 70 42 L 63 42 L 60 39 L 64 36 L 69 36 L 66 30 L 62 27 Z"
+          fill="url(#exp125-land)" stroke="url(#exp125-land)" stroke-width="1.2" stroke-linejoin="round" />
+
+    <!-- Subtle top-left spherical rim gleam -->
+    <path d="M 24 30 A 30 30 0 0 1 56 20" fill="none" stroke="#EEFFF9" stroke-width="1.5" stroke-linecap="round" opacity="0.34" />
+  </g>
+
+  <!-- Crisp outer ring outline -->
+  <circle cx="50" cy="50" r="34" fill="none" stroke="url(#exp125-stroke)" stroke-width="3.0" />
+</svg>

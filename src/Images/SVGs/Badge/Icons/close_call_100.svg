@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sixth Sense badge icon">
+  <defs>
+    <linearGradient id="cc100-sclera" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="65%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#AADCCB" />
+    </linearGradient>
+    <radialGradient id="cc100-iris" cx="42%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#528273" />
+      <stop offset="55%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </radialGradient>
+    <linearGradient id="cc100-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#385E52" />
+      <stop offset="50%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="cc100-ray" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="60%" stop-color="#528273" />
+      <stop offset="100%" stop-color="#76B19E" />
+    </linearGradient>
+    <clipPath id="cc100-eye-clip">
+      <path d="M 24 41 Q 50 22 76 41 Q 50 60 24 41 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- 4 short mint rays fanning symmetrically upward from the top lid -->
+  <g stroke="url(#cc100-ray)" stroke-width="2.8" stroke-linecap="round">
+    <line x1="34.5" y1="22.8" x2="29.0" y2="15.0" />
+    <line x1="44.2" y1="18.8" x2="42.2" y2="10.0" />
+    <line x1="55.8" y1="18.8" x2="57.8" y2="10.0" />
+    <line x1="65.5" y1="22.8" x2="71.0" y2="15.0" />
+  </g>
+
+  <!-- Larger open third eye centered above the closed pair -->
+  <g>
+    <path d="M 24 41 Q 50 22 76 41 Q 50 60 24 41 Z" fill="url(#cc100-sclera)" />
+    <g clip-path="url(#cc100-eye-clip)">
+      <circle cx="50" cy="41" r="10.5" fill="url(#cc100-iris)" />
+      <circle cx="50" cy="41" r="4.6" fill="#0E1F1A" />
+      <circle cx="53.4" cy="37.4" r="2.2" fill="#EEFFF9" />
+      <circle cx="46.8" cy="44.2" r="1.0" fill="#B4E6D5" opacity="0.75" />
+    </g>
+    <!-- Crisp sculpted upper & lower lid outlines -->
+    <path d="M 24 41 Q 50 22 76 41 Q 50 60 24 41 Z" fill="none" stroke="url(#cc100-stroke)" stroke-width="3.2" stroke-linejoin="round" />
+    <path d="M 23 41 Q 50 21.5 77 41" fill="none" stroke="#13231D" stroke-width="3.6" stroke-linecap="round" />
+  </g>
+
+  <!-- Two small closed downward-curved eyelids side-by-side at bottom -->
+  <g fill="none" stroke="url(#cc100-stroke)" stroke-linecap="round">
+    <!-- Left closed eyelid + subtle lash ticks -->
+    <path d="M 20 68 Q 31.5 78.5 43 68" stroke-width="3.2" />
+    <line x1="25.5" y1="73.2" x2="23.8" y2="77.2" stroke-width="2.2" />
+    <line x1="31.5" y1="74.6" x2="31.5" y2="78.8" stroke-width="2.2" />
+    <line x1="37.5" y1="73.2" x2="39.2" y2="77.2" stroke-width="2.2" />
+
+    <!-- Right closed eyelid + subtle lash ticks -->
+    <path d="M 57 68 Q 68.5 78.5 80 68" stroke-width="3.2" />
+    <line x1="62.5" y1="73.2" x2="60.8" y2="77.2" stroke-width="2.2" />
+    <line x1="68.5" y1="74.6" x2="68.5" y2="78.8" stroke-width="2.2" />
+    <line x1="74.5" y1="73.2" x2="76.2" y2="77.2" stroke-width="2.2" />
+  </g>
+</svg>

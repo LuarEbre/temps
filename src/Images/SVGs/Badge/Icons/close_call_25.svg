@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Suspiciously Lucky badge icon">
+  <defs>
+    <clipPath id="cc25-bell-clip">
+      <path d="M 10 73 C 22 72 28 57 34 39 C 39 26 42.5 22 46 22 C 49.5 22 53 26 58 39 C 64 57 71 72 89 73 L 89 74 L 10 74 Z" />
+    </clipPath>
+    <linearGradient id="cc25-bell-pale" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="60%" stop-color="#CBEFE2" />
+      <stop offset="100%" stop-color="#9BD3BF" />
+    </linearGradient>
+    <linearGradient id="cc25-tail-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="48%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="cc25-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#385E52" />
+      <stop offset="55%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <radialGradient id="cc25-dot" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#76B19E" />
+      <stop offset="60%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#13231D" />
+    </radialGradient>
+  </defs>
+
+  <!-- Pale mint bell body -->
+  <path d="M 10 73 C 22 72 28 57 34 39 C 39 26 42.5 22 46 22 C 49.5 22 53 26 58 39 C 64 57 71 72 89 73 L 89 74 L 10 74 Z"
+        fill="url(#cc25-bell-pale)" />
+
+  <!-- Right-hand p-value anomaly tail slice filled cleanly in solid dark mint -->
+  <g clip-path="url(#cc25-bell-clip)">
+    <rect x="61.5" y="20" width="30" height="56" fill="url(#cc25-tail-dark)" />
+    <line x1="60.1" y1="22" x2="60.1" y2="74" stroke="#EEFFF9" stroke-width="1.6" opacity="0.9" />
+  </g>
+
+  <!-- Thick curved bell silhouette & baseline -->
+  <path d="M 10 73 C 22 72 28 57 34 39 C 39 26 42.5 22 46 22 C 49.5 22 53 26 58 39 C 64 57 71 72 89 73"
+        fill="none" stroke="url(#cc25-stroke)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="10" y1="74" x2="89" y2="74" stroke="url(#cc25-stroke)" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Crisp dark-mint vertical cutoff line near the right edge -->
+  <line x1="61.5" y1="33" x2="61.5" y2="79" stroke="#13231D" stroke-width="2.9" stroke-linecap="round" />
+  <circle cx="61.5" cy="49.2" r="2.8" fill="url(#cc25-dot)" stroke="#EEFFF9" stroke-width="1.1" />
+</svg>
