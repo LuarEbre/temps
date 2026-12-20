@@ -128,9 +128,10 @@ export function createPrefetchQueue({
         queue = [];
     }
 
-    function init() {
+    function init(startStep = 0) {
         reset();
         const genId = generationId;
+        const safeStep = Number.isInteger(startStep) && startStep > 0 ? startStep : 0;
 
         const city0 = drawCity();
         let city1 = drawCity();
@@ -143,6 +144,13 @@ export function createPrefetchQueue({
         }
 
         queue.push(makeSlot(city0), makeSlot(city1), makeSlot(city2));
+        for (let step = 0; step < safeStep; step++) {
+            while (queue.length < 3) {
+                appendNextSlot();
+            }
+            queue.shift();
+            appendNextSlot();
+        }
         while (queue.length < targetLength) {
             appendNextSlot();
         }
