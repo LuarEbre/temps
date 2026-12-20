@@ -7,6 +7,8 @@ const MAX_PEXELS_MEMORY = 300;
 const MAX_WEATHER_MEMORY = 500;
 const MAX_PINNED_IMAGES = 36;
 const MAX_BATCH_SIZE = 12;
+const ALLOWED_IMAGE_HOSTS = ["images.pexels.com", "upload.wikimedia.org", "thumb.wikimedia.org"];
+const ALLOWED_PROFILE_HOSTS = ["pexels.com", "commons.wikimedia.org", "wikimedia.org", "en.wikipedia.org"];
 
 const pexelsQueryCache = new Map();
 const pexelsInFlight = new Map();
@@ -237,7 +239,8 @@ export function preloadImage(url, priority = "auto") {
         img.src = url;
 
         const finish = (ok) => {
-            if (ok) {
+            const hasDimensions = typeof img.naturalWidth !== "number" || img.naturalWidth > 0;
+            if (ok && hasDimensions) {
                 setBounded(pinnedImages, url, img, MAX_PINNED_IMAGES);
                 resolve(url);
             } else {
@@ -291,7 +294,7 @@ export async function fetchCityImage(city, { priority = "auto" } = {}) {
     const searchQuery = isObscure
         ? String(city.country || "")
         : `${city.city_ascii}, ${city.country}`;
-    const count = isObscure ? 15 : 1;
+    const count = isObscure ? 15 : 5;
 
     try {
         const photos = await fetchPexelsPhotos(searchQuery, count);
@@ -299,24 +302,50 @@ export async function fetchCityImage(city, { priority = "auto" } = {}) {
             return null;
         }
 
-        const selected = isObscure
-            ? photos[Math.floor(Math.random() * photos.length)]
-            : photos[0];
+        const startIdx = isObscure ? Math.floor(Math.random() * photos.length) : 0;
+        const canPreloadInBrowser = typeof Image !== "undefined";
+        const maxAttempts = canPreloadInBrowser ? Math.min(photos.length, 6) : 1;
+        const useLarge2x = shouldUseLarge2x();
 
-        const preferredUrl = shouldUseLarge2x()
-            ? (selected.large2x || selected.url)
-            : (selected.url || selected.large2x);
+        for (let offset = 0; offset < maxAttempts; offset++) {
+            const selected = photos[(startIdx + offset) % photos.length];
+            const rawCandidates = useLarge2x
+                ? [selected.large2x, selected.url]
+                : [selected.url, selected.large2x];
 
-        const chosenUrl = safeHttpsUrl(preferredUrl, ["images.pexels.com"]);
-        if (!chosenUrl) return null;
+            const seenUrls = new Set();
+            for (const rawCandidate of rawCandidates) {
+                const chosenUrl = safeHttpsUrl(rawCandidate, ALLOWED_IMAGE_HOSTS);
+                if (!chosenUrl || seenUrls.has(chosenUrl)) continue;
+                seenUrls.add(chosenUrl);
 
-        await preloadImage(chosenUrl, priority);
+                const isWikimedia = chosenUrl.includes("wikimedia.org");
+                const resolvedUrl = (canPreloadInBrowser && isWikimedia)
+                    ? `/.netlify/functions/pexels?image=${encodeURIComponent(chosenUrl)}`
+                    : chosenUrl;
 
-        return [{
-            url: chosenUrl,
-            photographer: typeof selected.photographer === "string" ? selected.photographer : "Pexels",
-            photographerLink: safeHttpsUrl(selected.photographerLink, ["pexels.com"]) || "https://www.pexels.com"
-        }];
+                if (canPreloadInBrowser) {
+                    const loadedUrl = await preloadImage(resolvedUrl, priority);
+                    if (!loadedUrl) continue;
+                }
+
+                const provider = typeof selected.provider === "string" && selected.provider
+                    ? selected.provider
+                    : (isWikimedia ? "Wikimedia Commons" : "Pexels");
+
+                return [{
+                    url: resolvedUrl,
+                    photographer: typeof selected.photographer === "string" ? selected.photographer : provider,
+                    photographerLink: safeHttpsUrl(
+                        selected.photographerLink,
+                        ALLOWED_PROFILE_HOSTS
+                    ) || (provider === "Wikimedia Commons" ? "https://commons.wikimedia.org" : "https://www.pexels.com"),
+                    provider
+                }];
+            }
+        }
+
+        return null;
     } catch (error) {
         console.error(`Pexels API error: displaying placeholder image for ${city.city_ascii}`, error);
         return null;

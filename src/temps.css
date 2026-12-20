@@ -932,6 +932,24 @@ body, html {
     z-index: 100;
 }
 
+#copyright-left,
+#copyright-right {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    max-width: min(calc(25vw - 2rem), 16.5em);
+    white-space: nowrap;
+}
+
+#copyright-left a,
+#copyright-right a {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .left-half, .right-half {
     position: absolute;
     height: 92.5%;
@@ -2558,6 +2576,11 @@ dialog.badge-drawer-dialog[open]:where(:not([data-closing]))::backdrop {
         right: auto;
         max-width: 48vw;
         padding: 0.35rem 0.6rem;
+    }
+
+    #copyright-left,
+    #copyright-right {
+        max-width: min(calc(48vw - 1.2rem), 16.5em);
     }
 
     .seed-copy-wrap {

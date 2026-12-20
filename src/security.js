@@ -65,6 +65,26 @@ export function escapeCssUrl(rawUrl) {
     let validated = "";
     if (/^\/?Images\/[A-Za-z0-9_./-]+$/.test(trimmed) && !trimmed.includes("..")) {
         validated = trimmed;
+    } else if (trimmed.startsWith("/.netlify/functions/pexels?")) {
+        try {
+            const parsedProxy = new URL(trimmed, "https://temps.local");
+            const keys = Array.from(parsedProxy.searchParams.keys());
+            const target = parsedProxy.searchParams.get("image");
+            if (
+                parsedProxy.pathname === "/.netlify/functions/pexels" &&
+                keys.length === 1 &&
+                keys[0] === "image" &&
+                !parsedProxy.hash &&
+                target
+            ) {
+                const safeTarget = safeHttpsUrl(target, ["upload.wikimedia.org", "thumb.wikimedia.org"]);
+                if (safeTarget) {
+                    validated = `/.netlify/functions/pexels?image=${encodeURIComponent(safeTarget)}`;
+                }
+            }
+        } catch {
+            validated = "";
+        }
     } else {
         validated = safeHttpsUrl(trimmed);
     }

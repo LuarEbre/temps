@@ -1266,11 +1266,11 @@ function setUnknownUnit(element, unit) {
     element.appendChild(document.createTextNode(` ${unit}`));
 }
 
-function setPexelsAttribution(element, isActive) {
+function setPhotoProviderAttribution(element, provider) {
     element.textContent = "";
-    if (!isActive) return;
+    if (!provider) return;
     const italic = document.createElement("i");
-    italic.textContent = "provided by Pexels";
+    italic.textContent = `provided by ${provider}`;
     element.appendChild(italic);
 }
 
@@ -1306,19 +1306,26 @@ function applySideMedia(sideEl, copyrightAnchor, creditEl, images) {
 
     if (photo && safeBgUrl) {
         sideEl.style.backgroundImage = `url('${safeBgUrl}')`;
-        const safeLink = safeHttpsUrl(photo.photographerLink, ["pexels.com"]);
+        const provider = photo.provider || (safeBgUrl.includes("wikimedia.org") ? "Wikimedia Commons" : "Pexels");
+        const safeLink = safeHttpsUrl(
+            photo.photographerLink,
+            ["pexels.com", "commons.wikimedia.org", "wikimedia.org", "en.wikipedia.org"]
+        );
         if (safeLink) {
             copyrightAnchor.href = safeLink;
         } else {
             copyrightAnchor.removeAttribute("href");
         }
-        copyrightAnchor.textContent = photo.photographer || "Pexels";
-        setPexelsAttribution(creditEl, true);
+        const fullCredit = photo.photographer || provider;
+        copyrightAnchor.textContent = fullCredit;
+        copyrightAnchor.title = fullCredit;
+        setPhotoProviderAttribution(creditEl, provider);
     } else {
         sideEl.style.backgroundImage = `url('${PLACEHOLDER_IMAGE}')`;
         copyrightAnchor.removeAttribute("href");
+        copyrightAnchor.removeAttribute("title");
         copyrightAnchor.textContent = "";
-        setPexelsAttribution(creditEl, false);
+        setPhotoProviderAttribution(creditEl, "");
     }
 }
 
