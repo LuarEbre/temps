@@ -558,7 +558,7 @@
     "country": "Kiribati",
     "iso2": "KI",
     "population": 28802,
-    "weight": 0.5,
+    "weight": 0.25,
     "nationalRank": 1,
     "elevation": 0,
     "tz": "Pacific/Tarawa"
@@ -570,7 +570,7 @@
     "country": "Kiribati",
     "iso2": "KI",
     "population": 17356,
-    "weight": 0.5,
+    "weight": 0.25,
     "nationalRank": 2,
     "elevation": 0,
     "tz": "Pacific/Tarawa"
@@ -1194,7 +1194,7 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": 182341,
-    "weight": 0.16666666666666666,
+    "weight": 0.14285714285714285,
     "nationalRank": 1,
     "elevation": 3,
     "tz": "Pacific/Noumea"
@@ -1206,7 +1206,7 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": 35873,
-    "weight": 0.16666666666666666,
+    "weight": 0.14285714285714285,
     "nationalRank": 2,
     "elevation": 56,
     "tz": "Pacific/Noumea"
@@ -1218,7 +1218,7 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": 27620,
-    "weight": 0.16666666666666666,
+    "weight": 0.14285714285714285,
     "nationalRank": 3,
     "elevation": 19,
     "tz": "Pacific/Noumea"
@@ -1230,7 +1230,7 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": 24563,
-    "weight": 0.16666666666666666,
+    "weight": 0.14285714285714285,
     "nationalRank": 4,
     "elevation": 21,
     "tz": "Pacific/Noumea"
@@ -1242,7 +1242,7 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": 8144,
-    "weight": 0.16666666666666666,
+    "weight": 0.14285714285714285,
     "nationalRank": 5,
     "elevation": 9,
     "tz": "Pacific/Noumea"
@@ -1254,8 +1254,8 @@
     "country": "New Caledonia",
     "iso2": "NC",
     "population": "",
-    "weight": 0.16666666666666666,
-    "nationalRank": 6,
+    "weight": 0.14285714285714285,
+    "nationalRank": 7,
     "elevation": 0,
     "tz": "Pacific/Noumea"
   },
@@ -4746,7 +4746,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 149194,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 1,
     "elevation": 16,
     "tz": "Indian/Mauritius"
@@ -4758,7 +4758,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 78618,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 2,
     "elevation": 558,
     "tz": "Indian/Mauritius"
@@ -4770,7 +4770,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 77308,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 3,
     "elevation": 330,
     "tz": "Indian/Mauritius"
@@ -4782,7 +4782,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 22745,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 4,
     "elevation": 438,
     "tz": "Indian/Mauritius"
@@ -4794,7 +4794,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 20712,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 5,
     "elevation": 50,
     "tz": "Indian/Mauritius"
@@ -4806,7 +4806,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 18772,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 6,
     "elevation": 26,
     "tz": "Indian/Mauritius"
@@ -4818,7 +4818,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 17605,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 7,
     "elevation": 71,
     "tz": "Indian/Mauritius"
@@ -4830,7 +4830,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 15791,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 8,
     "elevation": 57,
     "tz": "Indian/Mauritius"
@@ -4842,7 +4842,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 15345,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 9,
     "elevation": 142,
     "tz": "Indian/Mauritius"
@@ -4854,7 +4854,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 15034,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 10,
     "elevation": 30,
     "tz": "Indian/Mauritius"
@@ -4866,7 +4866,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 14687,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 11,
     "elevation": 8,
     "tz": "Indian/Mauritius"
@@ -4878,7 +4878,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 12799,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 12,
     "elevation": 262,
     "tz": "Indian/Mauritius"
@@ -4890,7 +4890,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 11910,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 13,
     "elevation": 0,
     "tz": "Indian/Mauritius"
@@ -4902,7 +4902,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 11910,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 14,
     "elevation": 10,
     "tz": "Indian/Mauritius"
@@ -4914,7 +4914,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 10507,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 15,
     "elevation": 22,
     "tz": "Indian/Mauritius"
@@ -4926,7 +4926,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 10443,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 16,
     "elevation": 99,
     "tz": "Indian/Mauritius"
@@ -4938,7 +4938,7 @@
     "country": "Mauritius",
     "iso2": "MU",
     "population": 8846,
-    "weight": 0.058823529411764705,
+    "weight": 0.05555555555555555,
     "nationalRank": 17,
     "elevation": 329,
     "tz": "Indian/Mauritius"
@@ -24018,7 +24018,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 1470100,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 1,
     "elevation": 18,
     "tz": "Pacific/Auckland"
@@ -24030,7 +24030,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 383200,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 2,
     "elevation": 7,
     "tz": "Pacific/Auckland"
@@ -24042,7 +24042,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 216200,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 3,
     "elevation": 12,
     "tz": "Pacific/Auckland"
@@ -24054,7 +24054,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 205605,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 4,
     "elevation": 27,
     "tz": "Pacific/Auckland"
@@ -24066,7 +24066,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 176500,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 5,
     "elevation": 28,
     "tz": "Pacific/Auckland"
@@ -24078,7 +24078,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 151300,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 6,
     "elevation": 17,
     "tz": "Pacific/Auckland"
@@ -24090,7 +24090,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 103400,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 7,
     "elevation": 7,
     "tz": "Pacific/Auckland"
@@ -24102,7 +24102,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 76236,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 8,
     "elevation": 35,
     "tz": "Pacific/Auckland"
@@ -24114,7 +24114,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 62241,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 9,
     "elevation": 9,
     "tz": "Pacific/Auckland"
@@ -24126,7 +24126,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 57600,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 10,
     "elevation": 13,
     "tz": "Pacific/Auckland"
@@ -24138,7 +24138,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 55218,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 11,
     "elevation": 69,
     "tz": "Pacific/Auckland"
@@ -24150,7 +24150,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 54204,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 12,
     "elevation": 291,
     "tz": "Pacific/Auckland"
@@ -24162,7 +24162,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 50784,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 13,
     "elevation": 4,
     "tz": "Pacific/Auckland"
@@ -24174,7 +24174,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 47625,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 14,
     "elevation": 16,
     "tz": "Pacific/Auckland"
@@ -24186,7 +24186,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 46437,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 15,
     "elevation": 5,
     "tz": "Pacific/Auckland"
@@ -24198,7 +24198,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 41000,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 16,
     "elevation": 55,
     "tz": "Pacific/Auckland"
@@ -24210,7 +24210,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 39400,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 17,
     "elevation": 16,
     "tz": "Pacific/Auckland"
@@ -24222,7 +24222,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 36070,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 18,
     "elevation": 18,
     "tz": "Pacific/Auckland"
@@ -24234,7 +24234,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 34527,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 19,
     "elevation": 5,
     "tz": "Pacific/Auckland"
@@ -24246,7 +24246,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 28701,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 20,
     "elevation": 9,
     "tz": "Pacific/Auckland"
@@ -24258,7 +24258,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 27501,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 21,
     "elevation": 9,
     "tz": "Pacific/Auckland"
@@ -24270,7 +24270,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 26400,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 22,
     "elevation": 8,
     "tz": "Pacific/Auckland"
@@ -24282,7 +24282,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 23622,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 23,
     "elevation": 385,
     "tz": "Pacific/Auckland"
@@ -24294,7 +24294,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 19818,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 24,
     "elevation": 104,
     "tz": "Pacific/Auckland"
@@ -24306,7 +24306,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 18651,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 25,
     "elevation": 70,
     "tz": "Pacific/Auckland"
@@ -24318,7 +24318,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 17800,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 26,
     "elevation": 73,
     "tz": "Pacific/Auckland"
@@ -24330,7 +24330,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 17700,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 27,
     "elevation": 33,
     "tz": "Pacific/Auckland"
@@ -24342,7 +24342,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 17670,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 28,
     "elevation": 35,
     "tz": "Pacific/Auckland"
@@ -24354,7 +24354,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 16850,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 29,
     "elevation": 6,
     "tz": "Pacific/Auckland"
@@ -24366,7 +24366,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 16600,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 30,
     "elevation": 674,
     "tz": "Pacific/Auckland"
@@ -24378,7 +24378,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 16350,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 31,
     "elevation": 52,
     "tz": "Pacific/Auckland"
@@ -24390,7 +24390,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 15000,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 32,
     "elevation": 5,
     "tz": "Pacific/Auckland"
@@ -24402,7 +24402,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 13950,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 33,
     "elevation": 16,
     "tz": "Pacific/Auckland"
@@ -24414,7 +24414,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 13572,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 34,
     "elevation": 332,
     "tz": "Pacific/Auckland"
@@ -24426,7 +24426,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 13400,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 35,
     "elevation": 21,
     "tz": "Pacific/Auckland"
@@ -24438,7 +24438,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 12195,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 36,
     "elevation": 50,
     "tz": "Pacific/Auckland"
@@ -24450,7 +24450,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 12100,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 37,
     "elevation": 29,
     "tz": "Pacific/Auckland"
@@ -24462,7 +24462,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 9792,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 38,
     "elevation": 108,
     "tz": "Pacific/Auckland"
@@ -24474,7 +24474,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 9750,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 39,
     "elevation": 58,
     "tz": "Pacific/Auckland"
@@ -24486,7 +24486,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 9171,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 40,
     "elevation": 7,
     "tz": "Pacific/Auckland"
@@ -24498,7 +24498,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 9087,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 41,
     "elevation": 6,
     "tz": "Pacific/Auckland"
@@ -24510,7 +24510,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 8900,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 42,
     "elevation": 314,
     "tz": "Pacific/Auckland"
@@ -24522,7 +24522,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 7965,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 43,
     "elevation": 6,
     "tz": "Pacific/Auckland"
@@ -24534,7 +24534,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 7293,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 44,
     "elevation": 4,
     "tz": "Pacific/Auckland"
@@ -24546,7 +24546,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 6960,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 45,
     "elevation": 73,
     "tz": "Pacific/Auckland"
@@ -24558,7 +24558,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 5868,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 46,
     "elevation": 17,
     "tz": "Pacific/Auckland"
@@ -24570,7 +24570,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 5740,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 47,
     "elevation": 313,
     "tz": "Pacific/Auckland"
@@ -24582,7 +24582,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 4660,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 48,
     "elevation": 5,
     "tz": "Pacific/Auckland"
@@ -24594,7 +24594,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 3320,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 49,
     "elevation": 379,
     "tz": "Pacific/Auckland"
@@ -24606,7 +24606,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 2892,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 50,
     "elevation": 3,
     "tz": "Pacific/Auckland"
@@ -24618,7 +24618,7 @@
     "country": "New Zealand",
     "iso2": "NZ",
     "population": 1797,
-    "weight": 0.0196078431372549,
+    "weight": 0.019230769230769232,
     "nationalRank": 51,
     "elevation": 22,
     "tz": "Pacific/Auckland"
@@ -66786,7 +66786,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 5031195,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 1,
     "elevation": 18,
     "tz": "Australia/Melbourne"
@@ -66798,7 +66798,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 4840600,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 2,
     "elevation": 0,
     "tz": "Australia/Sydney"
@@ -66810,7 +66810,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 2706966,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 3,
     "elevation": 27,
     "tz": "Australia/Brisbane"
@@ -66822,7 +66822,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 2141834,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 4,
     "elevation": 24,
     "tz": "Australia/Perth"
@@ -66834,7 +66834,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 1387290,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 5,
     "elevation": 55,
     "tz": "Australia/Adelaide"
@@ -66846,7 +66846,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 607665,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 6,
     "elevation": 3,
     "tz": "Australia/Brisbane"
@@ -66858,7 +66858,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 460491,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 7,
     "elevation": 49,
     "tz": "Australia/Melbourne"
@@ -66870,7 +66870,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 381488,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 8,
     "elevation": 556,
     "tz": "Australia/Sydney"
@@ -66882,7 +66882,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 346596,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 9,
     "elevation": 295,
     "tz": "Australia/Sydney"
@@ -66894,7 +66894,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 261896,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 10,
     "elevation": 30,
     "tz": "Australia/Sydney"
@@ -66906,7 +66906,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 232930,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 11,
     "elevation": 29,
     "tz": "Australia/Brisbane"
@@ -66918,7 +66918,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 197451,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 12,
     "elevation": 19,
     "tz": "Australia/Hobart"
@@ -66930,7 +66930,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 180239,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 13,
     "elevation": 46,
     "tz": "Australia/Melbourne"
@@ -66942,7 +66942,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 173724,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 14,
     "elevation": 0,
     "tz": "Australia/Brisbane"
@@ -66954,7 +66954,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 152984,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 15,
     "elevation": 7,
     "tz": "Australia/Sydney"
@@ -66966,7 +66966,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 146778,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 16,
     "elevation": 8,
     "tz": "Australia/Brisbane"
@@ -66978,7 +66978,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 139902,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 17,
     "elevation": 25,
     "tz": "Australia/Darwin"
@@ -66990,7 +66990,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 116201,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 18,
     "elevation": 452,
     "tz": "Australia/Melbourne"
@@ -67002,7 +67002,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 108398,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 19,
     "elevation": 603,
     "tz": "Australia/Brisbane"
@@ -67014,7 +67014,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 103034,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 20,
     "elevation": 248,
     "tz": "Australia/Melbourne"
@@ -67026,7 +67026,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 90306,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 21,
     "elevation": 4,
     "tz": "Australia/Perth"
@@ -67038,7 +67038,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 80943,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 22,
     "elevation": 65,
     "tz": "Australia/Hobart"
@@ -67050,7 +67050,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 76346,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 23,
     "elevation": 137,
     "tz": "Australia/Melbourne"
@@ -67062,7 +67062,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 72900,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 24,
     "elevation": 11,
     "tz": "Australia/Brisbane"
@@ -67074,7 +67074,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 71090,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 25,
     "elevation": 7,
     "tz": "Australia/Perth"
@@ -67086,7 +67086,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 70540,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 26,
     "elevation": 16,
     "tz": "Australia/Brisbane"
@@ -67098,7 +67098,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 63673,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 27,
     "elevation": 5,
     "tz": "Australia/Brisbane"
@@ -67110,7 +67110,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 63151,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 28,
     "elevation": 15,
     "tz": "Australia/Brisbane"
@@ -67122,7 +67122,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 58956,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 29,
     "elevation": 144,
     "tz": "Australia/Brisbane"
@@ -67134,7 +67134,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 57722,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 30,
     "elevation": 23,
     "tz": "Australia/Brisbane"
@@ -67146,7 +67146,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 49686,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 31,
     "elevation": 184,
     "tz": "Australia/Sydney"
@@ -67158,7 +67158,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 46421,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 32,
     "elevation": 37,
     "tz": "Australia/Melbourne"
@@ -67170,7 +67170,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 44830,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 33,
     "elevation": 16,
     "tz": "Australia/Sydney"
@@ -67182,7 +67182,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 41293,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 34,
     "elevation": 14,
     "tz": "Australia/Brisbane"
@@ -67194,7 +67194,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 38783,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 35,
     "elevation": 265,
     "tz": "Australia/Sydney"
@@ -67206,7 +67206,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 38097,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 36,
     "elevation": 872,
     "tz": "Australia/Sydney"
@@ -67218,7 +67218,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 36097,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 37,
     "elevation": 0,
     "tz": "Australia/Melbourne"
@@ -67230,7 +67230,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 36084,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 38,
     "elevation": 245,
     "tz": "Australia/Melbourne"
@@ -67242,7 +67242,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 34703,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 39,
     "elevation": 29,
     "tz": "Australia/Brisbane"
@@ -67254,7 +67254,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 34565,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 40,
     "elevation": 54,
     "tz": "Australia/Melbourne"
@@ -67266,7 +67266,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 34303,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 41,
     "elevation": 679,
     "tz": "Australia/Sydney"
@@ -67278,7 +67278,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 33695,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 42,
     "elevation": 47,
     "tz": "Australia/Darwin"
@@ -67290,7 +67290,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 32717,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 43,
     "elevation": 7,
     "tz": "Australia/Perth"
@@ -67302,7 +67302,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 32067,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 44,
     "elevation": 116,
     "tz": "Australia/Melbourne"
@@ -67314,7 +67314,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 31908,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 45,
     "elevation": 16,
     "tz": "Australia/Brisbane"
@@ -67326,7 +67326,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 30841,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 46,
     "elevation": 372,
     "tz": "Australia/Perth"
@@ -67338,7 +67338,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 29906,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 47,
     "elevation": 37,
     "tz": "Australia/Melbourne"
@@ -67350,7 +67350,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 29661,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 48,
     "elevation": 29,
     "tz": "Australia/Melbourne"
@@ -67362,7 +67362,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 27080,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 49,
     "elevation": 25,
     "tz": "Australia/Sydney"
@@ -67374,7 +67374,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 26433,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 50,
     "elevation": 21,
     "tz": "Australia/Brisbane"
@@ -69798,7 +69798,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 33756000,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 1,
     "elevation": 4,
     "tz": "Asia/Jakarta"
@@ -69810,7 +69810,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 6556000,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 2,
     "elevation": 5,
     "tz": "Asia/Jakarta"
@@ -69822,7 +69822,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 3632000,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 3,
     "elevation": 24,
     "tz": "Asia/Jakarta"
@@ -69834,7 +69834,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 2795209,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 4,
     "elevation": 453,
     "tz": "Asia/Jakarta"
@@ -69846,7 +69846,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 2381053,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 5,
     "elevation": 19,
     "tz": "Asia/Jakarta"
@@ -69858,7 +69858,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 2330333,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 6,
     "elevation": 93,
     "tz": "Asia/Jakarta"
@@ -69870,7 +69870,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 2237006,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 7,
     "elevation": 14,
     "tz": "Asia/Jakarta"
@@ -69882,7 +69882,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1621384,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 8,
     "elevation": 9,
     "tz": "Asia/Jakarta"
@@ -69894,7 +69894,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1535952,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 9,
     "elevation": 9,
     "tz": "Asia/Jakarta"
@@ -69906,7 +69906,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1404785,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 10,
     "elevation": 40,
     "tz": "Asia/Jakarta"
@@ -69918,7 +69918,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1338663,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 11,
     "elevation": 14,
     "tz": "Asia/Makassar"
@@ -69930,7 +69930,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1256610,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 12,
     "elevation": 9,
     "tz": "Asia/Jakarta"
@@ -69942,7 +69942,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1240000,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 13,
     "elevation": 474,
     "tz": "Asia/Jakarta"
@@ -69954,7 +69954,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1196396,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 14,
     "elevation": 12,
     "tz": "Asia/Jakarta"
@@ -69966,7 +69966,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1174964,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 15,
     "elevation": 7,
     "tz": "Asia/Jakarta"
@@ -69978,7 +69978,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 1166761,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 16,
     "elevation": 9,
     "tz": "Asia/Jakarta"
@@ -69990,7 +69990,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 983356,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 17,
     "elevation": 18,
     "tz": "Asia/Jakarta"
@@ -70002,7 +70002,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 982469,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 18,
     "elevation": 261,
     "tz": "Asia/Jakarta"
@@ -70014,7 +70014,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 831460,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 19,
     "elevation": 7,
     "tz": "Asia/Makassar"
@@ -70026,7 +70026,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 680880,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 20,
     "elevation": 0,
     "tz": "Asia/Pontianak"
@@ -70038,7 +70038,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 678027,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 21,
     "elevation": 379,
     "tz": "Asia/Jakarta"
@@ -70050,7 +70050,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 670210,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 22,
     "elevation": 17,
     "tz": "Asia/Makassar"
@@ -70062,7 +70062,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 662230,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 23,
     "elevation": 3,
     "tz": "Asia/Makassar"
@@ -70074,7 +70074,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 613356,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 24,
     "elevation": 27,
     "tz": "Asia/Jakarta"
@@ -70086,7 +70086,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 612162,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 25,
     "elevation": 3,
     "tz": "Asia/Jakarta"
@@ -70098,7 +70098,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 598043,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 26,
     "elevation": 9,
     "tz": "Asia/Makassar"
@@ -70110,7 +70110,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 586580,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 27,
     "elevation": 783,
     "tz": "Asia/Jakarta"
@@ -70122,7 +70122,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 552118,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 28,
     "elevation": 94,
     "tz": "Asia/Jakarta"
@@ -70134,7 +70134,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 466632,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 29,
     "elevation": 92,
     "tz": "Asia/Makassar"
@@ -70146,7 +70146,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 461636,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 30,
     "elevation": 5,
     "tz": "Asia/Makassar"
@@ -70158,7 +70158,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 461636,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 31,
     "elevation": 11,
     "tz": "Asia/Makassar"
@@ -70170,7 +70170,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 441147,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 32,
     "elevation": 500,
     "tz": "Asia/Makassar"
@@ -70182,7 +70182,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 432557,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 33,
     "elevation": 720,
     "tz": "Asia/Jakarta"
@@ -70194,7 +70194,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 422732,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 34,
     "elevation": 110,
     "tz": "Asia/Jakarta"
@@ -70206,7 +70206,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 413283,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 35,
     "elevation": 47,
     "tz": "Asia/Jayapura"
@@ -70218,7 +70218,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 408900,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 36,
     "elevation": 23,
     "tz": "Asia/Makassar"
@@ -70230,7 +70230,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 387543,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 37,
     "elevation": 13,
     "tz": "Asia/Jakarta"
@@ -70242,7 +70242,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 372249,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 38,
     "elevation": 6,
     "tz": "Asia/Jayapura"
@@ -70254,7 +70254,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 365387,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 39,
     "elevation": 130,
     "tz": "Asia/Jakarta"
@@ -70266,7 +70266,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 360495,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 40,
     "elevation": 13,
     "tz": "Asia/Jakarta"
@@ -70278,7 +70278,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 359350,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 41,
     "elevation": 7,
     "tz": "Asia/Makassar"
@@ -70290,7 +70290,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 331013,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 42,
     "elevation": 23,
     "tz": "Asia/Makassar"
@@ -70302,7 +70302,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 320970,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 43,
     "elevation": 622,
     "tz": "Asia/Jakarta"
@@ -70314,7 +70314,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 307880,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 44,
     "elevation": 19,
     "tz": "Asia/Jakarta"
@@ -70326,7 +70326,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 298585,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 45,
     "elevation": 86,
     "tz": "Asia/Jakarta"
@@ -70338,7 +70338,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 298386,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 46,
     "elevation": 4,
     "tz": "Asia/Jakarta"
@@ -70350,7 +70350,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 296389,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 47,
     "elevation": 9,
     "tz": "Asia/Jakarta"
@@ -70362,7 +70362,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 295812,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 48,
     "elevation": 34,
     "tz": "Asia/Jakarta"
@@ -70374,7 +70374,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 295809,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 49,
     "elevation": 3,
     "tz": "Asia/Jayapura"
@@ -70386,7 +70386,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 278764,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 50,
     "elevation": 100,
     "tz": "Asia/Makassar"
@@ -70398,7 +70398,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 278055,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 51,
     "elevation": 405,
     "tz": "Asia/Jakarta"
@@ -70410,7 +70410,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 275789,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 52,
     "elevation": 5,
     "tz": "Asia/Jakarta"
@@ -70422,7 +70422,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 272377,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 53,
     "elevation": 9,
     "tz": "Asia/Makassar"
@@ -70434,7 +70434,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 269053,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 54,
     "elevation": 36,
     "tz": "Asia/Jakarta"
@@ -70446,7 +70446,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 264084,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 55,
     "elevation": 5,
     "tz": "Asia/Jakarta"
@@ -70458,7 +70458,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 255345,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 56,
     "elevation": 20,
     "tz": "Asia/Jakarta"
@@ -70470,7 +70470,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 252370,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 57,
     "elevation": 73,
     "tz": "Asia/Jakarta"
@@ -70482,7 +70482,7 @@
     "country": "Indonesia",
     "iso2": "ID",
     "population": 252000,
-    "weight": 0.017241379310344827,
+    "weight": 0.01694915254237288,
     "nationalRank": 58,
     "elevation": 69,
     "tz": "Asia/Jakarta"
@@ -74094,7 +74094,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 5647656,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 1,
     "elevation": 159,
     "tz": "America/Toronto"
@@ -74106,7 +74106,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 3675219,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 2,
     "elevation": 29,
     "tz": "America/Toronto"
@@ -74118,7 +74118,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 2426160,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 3,
     "elevation": 71,
     "tz": "America/Vancouver"
@@ -74130,7 +74130,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 1306784,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 4,
     "elevation": 1046,
     "tz": "America/Edmonton"
@@ -74142,7 +74142,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 1151635,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 5,
     "elevation": 626,
     "tz": "America/Edmonton"
@@ -74154,7 +74154,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 1068821,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 6,
     "elevation": 73,
     "tz": "America/Toronto"
@@ -74166,7 +74166,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 758515,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 7,
     "elevation": 241,
     "tz": "America/Winnipeg"
@@ -74178,7 +74178,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 733156,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 8,
     "elevation": 51,
     "tz": "America/Toronto"
@@ -74190,7 +74190,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 729560,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 9,
     "elevation": 100,
     "tz": "America/Toronto"
@@ -74202,7 +74202,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 717961,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 10,
     "elevation": 164,
     "tz": "America/Toronto"
@@ -74214,7 +74214,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 656480,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 11,
     "elevation": 223,
     "tz": "America/Toronto"
@@ -74226,7 +74226,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 568322,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 12,
     "elevation": 87,
     "tz": "America/Vancouver"
@@ -74238,7 +74238,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 522888,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 13,
     "elevation": 332,
     "tz": "America/Toronto"
@@ -74250,7 +74250,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 439819,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 14,
     "elevation": 47,
     "tz": "America/Halifax"
@@ -74262,7 +74262,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 438366,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 15,
     "elevation": 44,
     "tz": "America/Toronto"
@@ -74274,7 +74274,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 423369,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 16,
     "elevation": 254,
     "tz": "America/Toronto"
@@ -74286,7 +74286,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 363222,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 17,
     "elevation": 23,
     "tz": "America/Vancouver"
@@ -74298,7 +74298,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 338503,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 18,
     "elevation": 188,
     "tz": "America/Toronto"
@@ -74310,7 +74310,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 335949,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 19,
     "elevation": 108,
     "tz": "America/Toronto"
@@ -74322,7 +74322,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 323103,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 20,
     "elevation": 214,
     "tz": "America/Toronto"
@@ -74334,7 +74334,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 306519,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 21,
     "elevation": 185,
     "tz": "America/Toronto"
@@ -74346,7 +74346,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 291041,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 22,
     "elevation": 54,
     "tz": "America/Toronto"
@@ -74358,7 +74358,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 266141,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 23,
     "elevation": 504,
     "tz": "America/Regina"
@@ -74370,7 +74370,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 254483,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 24,
     "elevation": 16,
     "tz": "America/Toronto"
@@ -74382,7 +74382,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 249125,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 25,
     "elevation": 73,
     "tz": "America/Vancouver"
@@ -74394,7 +74394,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 242460,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 26,
     "elevation": 97,
     "tz": "America/Toronto"
@@ -74406,7 +74406,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 226404,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 27,
     "elevation": 580,
     "tz": "America/Regina"
@@ -74418,7 +74418,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 213759,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 28,
     "elevation": 82,
     "tz": "America/Toronto"
@@ -74430,7 +74430,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 209937,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 29,
     "elevation": 3,
     "tz": "America/Vancouver"
@@ -74442,7 +74442,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 202022,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 30,
     "elevation": 218,
     "tz": "America/Toronto"
@@ -74454,7 +74454,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 186948,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 31,
     "elevation": 74,
     "tz": "America/Toronto"
@@ -74466,7 +74466,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 185565,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 32,
     "elevation": 150,
     "tz": "America/St_Johns"
@@ -74478,7 +74478,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 181380,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 33,
     "elevation": 347,
     "tz": "America/Vancouver"
@@ -74490,7 +74490,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 172950,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 34,
     "elevation": 178,
     "tz": "America/Toronto"
@@ -74502,7 +74502,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 166004,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 35,
     "elevation": 285,
     "tz": "America/Toronto"
@@ -74514,7 +74514,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 154676,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 36,
     "elevation": 235,
     "tz": "America/Toronto"
@@ -74526,7 +74526,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 153524,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 37,
     "elevation": 65,
     "tz": "America/Vancouver"
@@ -74538,7 +74538,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 149683,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 38,
     "elevation": 68,
     "tz": "America/Toronto"
@@ -74550,7 +74550,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 148625,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 39,
     "elevation": 31,
     "tz": "America/Vancouver"
@@ -74562,7 +74562,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 144723,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 40,
     "elevation": 76,
     "tz": "America/Toronto"
@@ -74574,7 +74574,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 144356,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 41,
     "elevation": 330,
     "tz": "America/Toronto"
@@ -74586,7 +74586,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 139163,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 42,
     "elevation": 20,
     "tz": "America/Toronto"
@@ -74598,7 +74598,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 138501,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 43,
     "elevation": 94,
     "tz": "America/Toronto"
@@ -74610,7 +74610,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 138479,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 44,
     "elevation": 300,
     "tz": "America/Toronto"
@@ -74622,7 +74622,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 137118,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 45,
     "elevation": 91,
     "tz": "America/Toronto"
@@ -74634,7 +74634,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 132979,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 46,
     "elevation": 200,
     "tz": "America/Toronto"
@@ -74646,7 +74646,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 132485,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 47,
     "elevation": 100,
     "tz": "America/Toronto"
@@ -74658,7 +74658,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 126666,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 48,
     "elevation": 92,
     "tz": "America/Toronto"
@@ -74670,7 +74670,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 121436,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 49,
     "elevation": 323,
     "tz": "America/Toronto"
@@ -74682,7 +74682,7 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 119944,
-    "weight": 0.017241379310344827,
+    "weight": 0.01639344262295082,
     "nationalRank": 50,
     "elevation": 24,
     "tz": "America/Toronto"
@@ -93702,7 +93702,7 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 23086000,
-    "weight": 0.010416666666666666,
+    "weight": 0.010309278350515464,
     "nationalRank": 1,
     "elevation": 768,
     "tz": "America/Sao_Paulo"
@@ -93714,7 +93714,7 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 12592000,
-    "weight": 0.010416666666666666,
+    "weight": 0.010309278350515464,
     "nationalRank": 2,
     "elevation": 5,
     "tz": "America/Sao_Paulo"
@@ -93726,7 +93726,7 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 5328000,
-    "weight": 0.010416666666666666,
+    "weight": 0.010309278350515464,
     "nationalRank": 3,
     "elevation": 860,
     "tz": "America/Sao_Paulo"
@@ -93738,7 +93738,7 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 4167996,
-    "weight": 0.010416666666666666,
+    "weight": 0.010309278350515464,
     "nationalRank": 4,
     "elevation": 25,
     "tz": "America/Fortaleza"
@@ -93750,8 +93750,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 2417678,
-    "weight": 0.010416666666666666,
-    "nationalRank": 5,
+    "weight": 0.010309278350515464,
+    "nationalRank": 6,
     "elevation": 31,
     "tz": "America/Bahia"
   },
@@ -93762,8 +93762,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1773718,
-    "weight": 0.010416666666666666,
-    "nationalRank": 7,
+    "weight": 0.010309278350515464,
+    "nationalRank": 8,
     "elevation": 913,
     "tz": "America/Sao_Paulo"
   },
@@ -93774,8 +93774,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1488920,
-    "weight": 0.010416666666666666,
-    "nationalRank": 8,
+    "weight": 0.010309278350515464,
+    "nationalRank": 9,
     "elevation": 5,
     "tz": "America/Recife"
   },
@@ -93786,8 +93786,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1332845,
-    "weight": 0.010416666666666666,
-    "nationalRank": 9,
+    "weight": 0.010309278350515464,
+    "nationalRank": 10,
     "elevation": 38,
     "tz": "America/Sao_Paulo"
   },
@@ -93798,8 +93798,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1324781,
-    "weight": 0.010416666666666666,
-    "nationalRank": 10,
+    "weight": 0.010309278350515464,
+    "nationalRank": 11,
     "elevation": 767,
     "tz": "America/Sao_Paulo"
   },
@@ -93810,8 +93810,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1280614,
-    "weight": 0.010416666666666666,
-    "nationalRank": 11,
+    "weight": 0.010309278350515464,
+    "nationalRank": 12,
     "elevation": 12,
     "tz": "America/Belem"
   },
@@ -93822,8 +93822,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1213792,
-    "weight": 0.010416666666666666,
-    "nationalRank": 12,
+    "weight": 0.010309278350515464,
+    "nationalRank": 13,
     "elevation": 664,
     "tz": "America/Sao_Paulo"
   },
@@ -93834,8 +93834,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1093007,
-    "weight": 0.010416666666666666,
-    "nationalRank": 13,
+    "weight": 0.010309278350515464,
+    "nationalRank": 14,
     "elevation": 765,
     "tz": "America/Sao_Paulo"
   },
@@ -93846,8 +93846,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 1037775,
-    "weight": 0.010416666666666666,
-    "nationalRank": 14,
+    "weight": 0.010309278350515464,
+    "nationalRank": 15,
     "elevation": 25,
     "tz": "America/Fortaleza"
   },
@@ -93858,8 +93858,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 957916,
-    "weight": 0.010416666666666666,
-    "nationalRank": 15,
+    "weight": 0.010309278350515464,
+    "nationalRank": 16,
     "elevation": 24,
     "tz": "America/Maceio"
   },
@@ -93870,8 +93870,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 896744,
-    "weight": 0.010416666666666666,
-    "nationalRank": 16,
+    "weight": 0.010309278350515464,
+    "nationalRank": 17,
     "elevation": 22,
     "tz": "America/Sao_Paulo"
   },
@@ -93882,8 +93882,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 868075,
-    "weight": 0.010416666666666666,
-    "nationalRank": 17,
+    "weight": 0.010309278350515464,
+    "nationalRank": 18,
     "elevation": 74,
     "tz": "America/Fortaleza"
   },
@@ -93894,8 +93894,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 833932,
-    "weight": 0.010416666666666666,
-    "nationalRank": 18,
+    "weight": 0.010309278350515464,
+    "nationalRank": 19,
     "elevation": 28,
     "tz": "America/Fortaleza"
   },
@@ -93906,8 +93906,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 810729,
-    "weight": 0.010416666666666666,
-    "nationalRank": 19,
+    "weight": 0.010309278350515464,
+    "nationalRank": 20,
     "elevation": 786,
     "tz": "America/Sao_Paulo"
   },
@@ -93918,8 +93918,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 751300,
-    "weight": 0.010416666666666666,
-    "nationalRank": 20,
+    "weight": 0.010309278350515464,
+    "nationalRank": 21,
     "elevation": 28,
     "tz": "America/Fortaleza"
   },
@@ -93930,8 +93930,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 748919,
-    "weight": 0.010416666666666666,
-    "nationalRank": 21,
+    "weight": 0.010309278350515464,
+    "nationalRank": 22,
     "elevation": 747,
     "tz": "America/Sao_Paulo"
   },
@@ -93942,8 +93942,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 723574,
-    "weight": 0.010416666666666666,
-    "nationalRank": 22,
+    "weight": 0.010309278350515464,
+    "nationalRank": 23,
     "elevation": 595,
     "tz": "America/Sao_Paulo"
   },
@@ -93954,8 +93954,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 664908,
-    "weight": 0.010416666666666666,
-    "nationalRank": 23,
+    "weight": 0.010309278350515464,
+    "nationalRank": 24,
     "elevation": 10,
     "tz": "America/Maceio"
   },
@@ -93966,8 +93966,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 663621,
-    "weight": 0.010416666666666666,
-    "nationalRank": 24,
+    "weight": 0.010309278350515464,
+    "nationalRank": 25,
     "elevation": 535,
     "tz": "America/Campo_Grande"
   },
@@ -93978,8 +93978,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 652593,
-    "weight": 0.010416666666666666,
-    "nationalRank": 25,
+    "weight": 0.010309278350515464,
+    "nationalRank": 26,
     "elevation": 748,
     "tz": "America/Sao_Paulo"
   },
@@ -93990,8 +93990,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 581556,
-    "weight": 0.010416666666666666,
-    "nationalRank": 26,
+    "weight": 0.010309278350515464,
+    "nationalRank": 27,
     "elevation": 46,
     "tz": "America/Recife"
   },
@@ -94002,8 +94002,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 540756,
-    "weight": 0.010416666666666666,
-    "nationalRank": 27,
+    "weight": 0.010309278350515464,
+    "nationalRank": 28,
     "elevation": 712,
     "tz": "America/Sao_Paulo"
   },
@@ -94014,8 +94014,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 539313,
-    "weight": 0.010416666666666666,
-    "nationalRank": 28,
+    "weight": 0.010309278350515464,
+    "nationalRank": 29,
     "elevation": 586,
     "tz": "America/Sao_Paulo"
   },
@@ -94026,8 +94026,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 538017,
-    "weight": 0.010416666666666666,
-    "nationalRank": 29,
+    "weight": 0.010309278350515464,
+    "nationalRank": 30,
     "elevation": 940,
     "tz": "America/Sao_Paulo"
   },
@@ -94038,8 +94038,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 512902,
-    "weight": 0.010416666666666666,
-    "nationalRank": 30,
+    "weight": 0.010309278350515464,
+    "nationalRank": 31,
     "elevation": 5,
     "tz": "America/Belem"
   },
@@ -94050,8 +94050,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 511168,
-    "weight": 0.010416666666666666,
-    "nationalRank": 31,
+    "weight": 0.010309278350515464,
+    "nationalRank": 32,
     "elevation": 13,
     "tz": "America/Sao_Paulo"
   },
@@ -94062,8 +94062,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 504923,
-    "weight": 0.010416666666666666,
-    "nationalRank": 32,
+    "weight": 0.010309278350515464,
+    "nationalRank": 33,
     "elevation": 548,
     "tz": "America/Sao_Paulo"
   },
@@ -94074,8 +94074,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 501214,
-    "weight": 0.010416666666666666,
-    "nationalRank": 33,
+    "weight": 0.010309278350515464,
+    "nationalRank": 34,
     "elevation": 863,
     "tz": "America/Sao_Paulo"
   },
@@ -94086,8 +94086,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 496696,
-    "weight": 0.010416666666666666,
-    "nationalRank": 34,
+    "weight": 0.010309278350515464,
+    "nationalRank": 35,
     "elevation": 11,
     "tz": "America/Sao_Paulo"
   },
@@ -94098,8 +94098,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 483346,
-    "weight": 0.010416666666666666,
-    "nationalRank": 35,
+    "weight": 0.010309278350515464,
+    "nationalRank": 36,
     "elevation": 193,
     "tz": "America/Cuiaba"
   },
@@ -94110,8 +94110,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 480949,
-    "weight": 0.010416666666666666,
-    "nationalRank": 36,
+    "weight": 0.010309278350515464,
+    "nationalRank": 37,
     "elevation": 218,
     "tz": "America/Bahia"
   },
@@ -94122,8 +94122,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 478778,
-    "weight": 0.010416666666666666,
-    "nationalRank": 37,
+    "weight": 0.010309278350515464,
+    "nationalRank": 38,
     "elevation": 18,
     "tz": "America/Belem"
   },
@@ -94134,8 +94134,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 472762,
-    "weight": 0.010416666666666666,
-    "nationalRank": 38,
+    "weight": 0.010309278350515464,
+    "nationalRank": 39,
     "elevation": 10,
     "tz": "America/Sao_Paulo"
   },
@@ -94146,8 +94146,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 450785,
-    "weight": 0.010416666666666666,
-    "nationalRank": 39,
+    "weight": 0.010309278350515464,
+    "nationalRank": 40,
     "elevation": 751,
     "tz": "America/Sao_Paulo"
   },
@@ -94158,8 +94158,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 447065,
-    "weight": 0.010416666666666666,
-    "nationalRank": 40,
+    "weight": 0.010309278350515464,
+    "nationalRank": 41,
     "elevation": 594,
     "tz": "America/Sao_Paulo"
   },
@@ -94170,8 +94170,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 429604,
-    "weight": 0.010416666666666666,
-    "nationalRank": 41,
+    "weight": 0.010309278350515464,
+    "nationalRank": 42,
     "elevation": 8,
     "tz": "America/Sao_Paulo"
   },
@@ -94182,8 +94182,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 423323,
-    "weight": 0.010416666666666666,
-    "nationalRank": 42,
+    "weight": 0.010309278350515464,
+    "nationalRank": 43,
     "elevation": 527,
     "tz": "America/Sao_Paulo"
   },
@@ -94194,8 +94194,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 419379,
-    "weight": 0.010416666666666666,
-    "nationalRank": 43,
+    "weight": 0.010309278350515464,
+    "nationalRank": 44,
     "elevation": 510,
     "tz": "America/Fortaleza"
   },
@@ -94206,8 +94206,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 418608,
-    "weight": 0.010416666666666666,
-    "nationalRank": 44,
+    "weight": 0.010309278350515464,
+    "nationalRank": 45,
     "elevation": 6,
     "tz": "America/Sao_Paulo"
   },
@@ -94218,8 +94218,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 418261,
-    "weight": 0.010416666666666666,
-    "nationalRank": 45,
+    "weight": 0.010309278350515464,
+    "nationalRank": 46,
     "elevation": 769,
     "tz": "America/Sao_Paulo"
   },
@@ -94230,8 +94230,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 413486,
-    "weight": 0.010416666666666666,
-    "nationalRank": 46,
+    "weight": 0.010309278350515464,
+    "nationalRank": 47,
     "elevation": 83,
     "tz": "America/Boa_Vista"
   },
@@ -94242,8 +94242,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 409657,
-    "weight": 0.010416666666666666,
-    "nationalRank": 47,
+    "weight": 0.010309278350515464,
+    "nationalRank": 48,
     "elevation": 560,
     "tz": "America/Sao_Paulo"
   },
@@ -94254,8 +94254,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 401896,
-    "weight": 0.010416666666666666,
-    "nationalRank": 48,
+    "weight": 0.010309278350515464,
+    "nationalRank": 49,
     "elevation": 751,
     "tz": "America/Sao_Paulo"
   },
@@ -94266,8 +94266,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 393237,
-    "weight": 0.010416666666666666,
-    "nationalRank": 49,
+    "weight": 0.010309278350515464,
+    "nationalRank": 50,
     "elevation": 784,
     "tz": "America/Sao_Paulo"
   },
@@ -94278,8 +94278,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 375011,
-    "weight": 0.010416666666666666,
-    "nationalRank": 50,
+    "weight": 0.010309278350515464,
+    "nationalRank": 51,
     "elevation": 747,
     "tz": "America/Sao_Paulo"
   },
@@ -94290,8 +94290,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 366992,
-    "weight": 0.010416666666666666,
-    "nationalRank": 51,
+    "weight": 0.010309278350515464,
+    "nationalRank": 52,
     "elevation": 521,
     "tz": "America/Sao_Paulo"
   },
@@ -94302,8 +94302,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 364756,
-    "weight": 0.010416666666666666,
-    "nationalRank": 52,
+    "weight": 0.010309278350515464,
+    "nationalRank": 53,
     "elevation": 123,
     "tz": "America/Rio_Branco"
   },
@@ -94314,8 +94314,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 361261,
-    "weight": 0.010416666666666666,
-    "nationalRank": 53,
+    "weight": 0.010309278350515464,
+    "nationalRank": 54,
     "elevation": 7,
     "tz": "America/Sao_Paulo"
   },
@@ -94326,8 +94326,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 360419,
-    "weight": 0.010416666666666666,
-    "nationalRank": 54,
+    "weight": 0.010309278350515464,
+    "nationalRank": 55,
     "elevation": 788,
     "tz": "America/Sao_Paulo"
   },
@@ -94338,8 +94338,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 358523,
-    "weight": 0.010416666666666666,
-    "nationalRank": 55,
+    "weight": 0.010309278350515464,
+    "nationalRank": 56,
     "elevation": 505,
     "tz": "America/Sao_Paulo"
   },
@@ -94350,8 +94350,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 355679,
-    "weight": 0.010416666666666666,
-    "nationalRank": 56,
+    "weight": 0.010309278350515464,
+    "nationalRank": 57,
     "elevation": 30,
     "tz": "America/Fortaleza"
   },
@@ -94362,8 +94362,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 349976,
-    "weight": 0.010416666666666666,
-    "nationalRank": 57,
+    "weight": 0.010309278350515464,
+    "nationalRank": 58,
     "elevation": 42,
     "tz": "America/Recife"
   },
@@ -94374,8 +94374,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 349935,
-    "weight": 0.010416666666666666,
-    "nationalRank": 58,
+    "weight": 0.010309278350515464,
+    "nationalRank": 59,
     "elevation": 6,
     "tz": "America/Sao_Paulo"
   },
@@ -94386,8 +94386,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 348051,
-    "weight": 0.010416666666666666,
-    "nationalRank": 59,
+    "weight": 0.010309278350515464,
+    "nationalRank": 60,
     "elevation": 781,
     "tz": "America/Sao_Paulo"
   },
@@ -94398,8 +94398,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 347657,
-    "weight": 0.010416666666666666,
-    "nationalRank": 60,
+    "weight": 0.010309278350515464,
+    "nationalRank": 61,
     "elevation": 22,
     "tz": "America/Sao_Paulo"
   },
@@ -94410,8 +94410,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 344596,
-    "weight": 0.010416666666666666,
-    "nationalRank": 61,
+    "weight": 0.010309278350515464,
+    "nationalRank": 62,
     "elevation": 766,
     "tz": "America/Sao_Paulo"
   },
@@ -94422,8 +94422,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 342315,
-    "weight": 0.010416666666666666,
-    "nationalRank": 62,
+    "weight": 0.010309278350515464,
+    "nationalRank": 63,
     "elevation": 21,
     "tz": "America/Sao_Paulo"
   },
@@ -94434,8 +94434,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 342167,
-    "weight": 0.010416666666666666,
-    "nationalRank": 63,
+    "weight": 0.010309278350515464,
+    "nationalRank": 64,
     "elevation": 15,
     "tz": "America/Recife"
   },
@@ -94446,8 +94446,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 341128,
-    "weight": 0.010416666666666666,
-    "nationalRank": 64,
+    "weight": 0.010309278350515464,
+    "nationalRank": 65,
     "elevation": 876,
     "tz": "America/Bahia"
   },
@@ -94458,8 +94458,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 334661,
-    "weight": 0.010416666666666666,
-    "nationalRank": 65,
+    "weight": 0.010309278350515464,
+    "nationalRank": 66,
     "elevation": 90,
     "tz": "America/Porto_Velho"
   },
@@ -94470,8 +94470,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 331937,
-    "weight": 0.010416666666666666,
-    "nationalRank": 66,
+    "weight": 0.010309278350515464,
+    "nationalRank": 67,
     "elevation": 50,
     "tz": "America/Santarem"
   },
@@ -94482,8 +94482,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 329794,
-    "weight": 0.010416666666666666,
-    "nationalRank": 67,
+    "weight": 0.010309278350515464,
+    "nationalRank": 68,
     "elevation": 800,
     "tz": "America/Sao_Paulo"
   },
@@ -94494,8 +94494,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 324285,
-    "weight": 0.010416666666666666,
-    "nationalRank": 68,
+    "weight": 0.010309278350515464,
+    "nationalRank": 69,
     "elevation": 72,
     "tz": "America/Sao_Paulo"
   },
@@ -94506,8 +94506,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 323158,
-    "weight": 0.010416666666666666,
-    "nationalRank": 69,
+    "weight": 0.010309278350515464,
+    "nationalRank": 70,
     "elevation": 12,
     "tz": "America/Sao_Paulo"
   },
@@ -94518,8 +94518,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 322869,
-    "weight": 0.010416666666666666,
-    "nationalRank": 70,
+    "weight": 0.010309278350515464,
+    "nationalRank": 71,
     "elevation": 4,
     "tz": "America/Sao_Paulo"
   },
@@ -94530,8 +94530,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 321181,
-    "weight": 0.010416666666666666,
-    "nationalRank": 71,
+    "weight": 0.010309278350515464,
+    "nationalRank": 72,
     "elevation": 62,
     "tz": "America/Sao_Paulo"
   },
@@ -94542,8 +94542,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 317915,
-    "weight": 0.010416666666666666,
-    "nationalRank": 72,
+    "weight": 0.010309278350515464,
+    "nationalRank": 73,
     "elevation": 609,
     "tz": "America/Sao_Paulo"
   },
@@ -94554,8 +94554,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 316473,
-    "weight": 0.010416666666666666,
-    "nationalRank": 73,
+    "weight": 0.010309278350515464,
+    "nationalRank": 74,
     "elevation": 723,
     "tz": "America/Sao_Paulo"
   },
@@ -94566,8 +94566,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 311230,
-    "weight": 0.010416666666666666,
-    "nationalRank": 74,
+    "weight": 0.010309278350515464,
+    "nationalRank": 75,
     "elevation": 9,
     "tz": "America/Sao_Paulo"
   },
@@ -94578,8 +94578,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 306947,
-    "weight": 0.010416666666666666,
-    "nationalRank": 75,
+    "weight": 0.010309278350515464,
+    "nationalRank": 76,
     "elevation": 670,
     "tz": "America/Sao_Paulo"
   },
@@ -94590,8 +94590,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 306675,
-    "weight": 0.010416666666666666,
-    "nationalRank": 76,
+    "weight": 0.010309278350515464,
+    "nationalRank": 77,
     "elevation": 831,
     "tz": "America/Sao_Paulo"
   },
@@ -94602,8 +94602,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 303551,
-    "weight": 0.010416666666666666,
-    "nationalRank": 77,
+    "weight": 0.010309278350515464,
+    "nationalRank": 78,
     "elevation": 13,
     "tz": "America/Sao_Paulo"
   },
@@ -94614,8 +94614,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 302692,
-    "weight": 0.010416666666666666,
-    "nationalRank": 78,
+    "weight": 0.010309278350515464,
+    "nationalRank": 79,
     "elevation": 251,
     "tz": "America/Araguaina"
   },
@@ -94626,8 +94626,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 300078,
-    "weight": 0.010416666666666666,
-    "nationalRank": 79,
+    "weight": 0.010309278350515464,
+    "nationalRank": 80,
     "elevation": 192,
     "tz": "America/Cuiaba"
   },
@@ -94638,8 +94638,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 288085,
-    "weight": 0.010416666666666666,
-    "nationalRank": 80,
+    "weight": 0.010309278350515464,
+    "nationalRank": 81,
     "elevation": 1008,
     "tz": "America/Sao_Paulo"
   },
@@ -94650,8 +94650,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 287737,
-    "weight": 0.010416666666666666,
-    "nationalRank": 81,
+    "weight": 0.010309278350515464,
+    "nationalRank": 82,
     "elevation": 1000,
     "tz": "America/Sao_Paulo"
   },
@@ -94662,8 +94662,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 286120,
-    "weight": 0.010416666666666666,
-    "nationalRank": 82,
+    "weight": 0.010309278350515464,
+    "nationalRank": 83,
     "elevation": 410,
     "tz": "America/Fortaleza"
   },
@@ -94674,8 +94674,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 285415,
-    "weight": 0.010416666666666666,
-    "nationalRank": 83,
+    "weight": 0.010309278350515464,
+    "nationalRank": 84,
     "elevation": 179,
     "tz": "America/Sao_Paulo"
   },
@@ -94686,8 +94686,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 278881,
-    "weight": 0.010416666666666666,
-    "nationalRank": 84,
+    "weight": 0.010309278350515464,
+    "nationalRank": 85,
     "elevation": 831,
     "tz": "America/Sao_Paulo"
   },
@@ -94698,8 +94698,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 273616,
-    "weight": 0.010416666666666666,
-    "nationalRank": 85,
+    "weight": 0.010309278350515464,
+    "nationalRank": 86,
     "elevation": 954,
     "tz": "America/Sao_Paulo"
   },
@@ -94710,8 +94710,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 273542,
-    "weight": 0.010416666666666666,
-    "nationalRank": 86,
+    "weight": 0.010309278350515464,
+    "nationalRank": 87,
     "elevation": 747,
     "tz": "America/Sao_Paulo"
   },
@@ -94722,8 +94722,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 273110,
-    "weight": 0.010416666666666666,
-    "nationalRank": 87,
+    "weight": 0.010309278350515464,
+    "nationalRank": 88,
     "elevation": 135,
     "tz": "America/Fortaleza"
   },
@@ -94734,8 +94734,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 265955,
-    "weight": 0.010416666666666666,
-    "nationalRank": 88,
+    "weight": 0.010309278350515464,
+    "nationalRank": 89,
     "elevation": 572,
     "tz": "America/Sao_Paulo"
   },
@@ -94746,8 +94746,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 264577,
-    "weight": 0.010416666666666666,
-    "nationalRank": 89,
+    "weight": 0.010309278350515464,
+    "nationalRank": 90,
     "elevation": 22,
     "tz": "America/Fortaleza"
   },
@@ -94758,8 +94758,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 264054,
-    "weight": 0.010416666666666666,
-    "nationalRank": 90,
+    "weight": 0.010309278350515464,
+    "nationalRank": 91,
     "elevation": 5,
     "tz": "America/Sao_Paulo"
   },
@@ -94770,8 +94770,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 256223,
-    "weight": 0.010416666666666666,
-    "nationalRank": 91,
+    "weight": 0.010309278350515464,
+    "nationalRank": 92,
     "elevation": 621,
     "tz": "America/Sao_Paulo"
   },
@@ -94782,8 +94782,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 254484,
-    "weight": 0.010416666666666666,
-    "nationalRank": 92,
+    "weight": 0.010309278350515464,
+    "nationalRank": 93,
     "elevation": 832,
     "tz": "America/Sao_Paulo"
   },
@@ -94794,8 +94794,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 253634,
-    "weight": 0.010416666666666666,
-    "nationalRank": 93,
+    "weight": 0.010309278350515464,
+    "nationalRank": 94,
     "elevation": 559,
     "tz": "America/Recife"
   },
@@ -94806,8 +94806,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 252716,
-    "weight": 0.010416666666666666,
-    "nationalRank": 94,
+    "weight": 0.010309278350515464,
+    "nationalRank": 95,
     "elevation": 53,
     "tz": "America/Fortaleza"
   },
@@ -94818,8 +94818,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 252051,
-    "weight": 0.010416666666666666,
-    "nationalRank": 95,
+    "weight": 0.010309278350515464,
+    "nationalRank": 96,
     "elevation": 767,
     "tz": "America/Sao_Paulo"
   },
@@ -94830,7 +94830,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 18832416,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 1,
     "elevation": 19,
     "tz": "America/New_York"
@@ -94842,7 +94842,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 11885717,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 2,
     "elevation": 354,
     "tz": "America/Los_Angeles"
@@ -94854,7 +94854,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 8489066,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 3,
     "elevation": 184,
     "tz": "America/Chicago"
@@ -94866,7 +94866,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 6113982,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 4,
     "elevation": 4,
     "tz": "America/New_York"
@@ -94878,7 +94878,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 6046392,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 5,
     "elevation": 19,
     "tz": "America/Chicago"
@@ -94890,7 +94890,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 5843632,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 6,
     "elevation": 150,
     "tz": "America/Chicago"
@@ -94902,7 +94902,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 5696588,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 7,
     "elevation": 31,
     "tz": "America/New_York"
@@ -94914,7 +94914,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 5211164,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 8,
     "elevation": 295,
     "tz": "America/New_York"
@@ -94926,7 +94926,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 5146120,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 9,
     "elevation": 24,
     "tz": "America/New_York"
@@ -94938,7 +94938,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 4355184,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 10,
     "elevation": 26,
     "tz": "America/New_York"
@@ -94950,7 +94950,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 4065338,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 11,
     "elevation": 379,
     "tz": "America/Phoenix"
@@ -94962,7 +94962,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 3716929,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 12,
     "elevation": 197,
     "tz": "America/Detroit"
@@ -94974,7 +94974,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 3555253,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 13,
     "elevation": 87,
     "tz": "America/Los_Angeles"
@@ -94986,7 +94986,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 3364862,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 14,
     "elevation": 209,
     "tz": "America/Los_Angeles"
@@ -94998,7 +94998,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 3057778,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 15,
     "elevation": 125,
     "tz": "America/Los_Angeles"
@@ -95010,7 +95010,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2906807,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 16,
     "elevation": 263,
     "tz": "America/Chicago"
@@ -95022,7 +95022,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2906035,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 17,
     "elevation": 18,
     "tz": "America/New_York"
@@ -95034,7 +95034,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2736074,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 18,
     "elevation": 19,
     "tz": "America/New_York"
@@ -95046,7 +95046,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2691349,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 19,
     "elevation": 1607,
     "tz": "America/Denver"
@@ -95058,7 +95058,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2405464,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 20,
     "elevation": 15,
     "tz": "America/New_York"
@@ -95070,7 +95070,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2288508,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 21,
     "elevation": 271,
     "tz": "America/Los_Angeles"
@@ -95082,7 +95082,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2256509,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 22,
     "elevation": 719,
     "tz": "America/Los_Angeles"
@@ -95094,7 +95094,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2189589,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 23,
     "elevation": 22,
     "tz": "America/New_York"
@@ -95106,7 +95106,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2127843,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 24,
     "elevation": 146,
     "tz": "America/Chicago"
@@ -95118,7 +95118,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2084045,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 25,
     "elevation": 50,
     "tz": "America/Los_Angeles"
@@ -95130,7 +95130,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 2069843,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 26,
     "elevation": 225,
     "tz": "America/Chicago"
@@ -95142,7 +95142,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1962998,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 27,
     "elevation": 12,
     "tz": "America/Los_Angeles"
@@ -95154,7 +95154,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1915031,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 28,
     "elevation": 191,
     "tz": "America/Chicago"
@@ -95166,7 +95166,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1913597,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 29,
     "elevation": 30,
     "tz": "America/New_York"
@@ -95178,7 +95178,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1771563,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 30,
     "elevation": 39,
     "tz": "America/Los_Angeles"
@@ -95190,7 +95190,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1740984,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 31,
     "elevation": 221,
     "tz": "America/Indiana/Indianapolis"
@@ -95202,7 +95202,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1712828,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 32,
     "elevation": 298,
     "tz": "America/New_York"
@@ -95214,7 +95214,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1704916,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 33,
     "elevation": 227,
     "tz": "America/New_York"
@@ -95226,7 +95226,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1694263,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 34,
     "elevation": 45,
     "tz": "America/New_York"
@@ -95238,7 +95238,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1686807,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 35,
     "elevation": 227,
     "tz": "America/Chicago"
@@ -95250,7 +95250,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1679247,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 36,
     "elevation": 200,
     "tz": "America/New_York"
@@ -95262,7 +95262,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1578153,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 37,
     "elevation": 243,
     "tz": "America/New_York"
@@ -95274,7 +95274,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1472654,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 38,
     "elevation": 20,
     "tz": "America/New_York"
@@ -95286,7 +95286,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1436613,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 39,
     "elevation": 209,
     "tz": "America/New_York"
@@ -95298,7 +95298,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1431821,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 40,
     "elevation": 2,
     "tz": "America/New_York"
@@ -95310,7 +95310,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1303156,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 41,
     "elevation": 12,
     "tz": "America/New_York"
@@ -95322,7 +95322,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1290221,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 42,
     "elevation": 221,
     "tz": "America/Chicago"
@@ -95334,7 +95334,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1270529,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 43,
     "elevation": 12,
     "tz": "America/New_York"
@@ -95346,7 +95346,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1178679,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 44,
     "elevation": 130,
     "tz": "America/Chicago"
@@ -95358,7 +95358,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1169033,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 45,
     "elevation": 1288,
     "tz": "America/Denver"
@@ -95370,7 +95370,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1150010,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 46,
     "elevation": 101,
     "tz": "America/New_York"
@@ -95382,7 +95382,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1081248,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 47,
     "elevation": 17,
     "tz": "America/New_York"
@@ -95394,7 +95394,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1033394,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 48,
     "elevation": 95,
     "tz": "America/Chicago"
@@ -95406,7 +95406,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 1000207,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 49,
     "elevation": 368,
     "tz": "America/Chicago"
@@ -95418,7 +95418,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 969171,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 50,
     "elevation": 17,
     "tz": "America/New_York"
@@ -95430,7 +95430,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 965005,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 51,
     "elevation": 174,
     "tz": "America/Kentucky/Louisville"
@@ -95442,7 +95442,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 949547,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 52,
     "elevation": 199,
     "tz": "America/New_York"
@@ -95454,7 +95454,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 941311,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 53,
     "elevation": 168,
     "tz": "America/Chicago"
@@ -95466,7 +95466,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 921660,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 54,
     "elevation": 11,
     "tz": "America/New_York"
@@ -95478,7 +95478,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 918752,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 55,
     "elevation": 2,
     "tz": "America/Chicago"
@@ -95490,7 +95490,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 879871,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 56,
     "elevation": 815,
     "tz": "America/Phoenix"
@@ -95502,7 +95502,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 862494,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 57,
     "elevation": 1186,
     "tz": "America/Denver"
@@ -95514,7 +95514,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 826161,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 58,
     "elevation": 356,
     "tz": "America/Chicago"
@@ -95526,7 +95526,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 810034,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 59,
     "elevation": 38,
     "tz": "America/Chicago"
@@ -95538,7 +95538,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 789177,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 60,
     "elevation": 9,
     "tz": "America/New_York"
@@ -95550,7 +95550,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 778756,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 61,
     "elevation": 185,
     "tz": "America/Chicago"
@@ -95562,7 +95562,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 767499,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 62,
     "elevation": 1518,
     "tz": "America/Denver"
@@ -95574,7 +95574,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 740620,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 63,
     "elevation": 219,
     "tz": "America/Chicago"
@@ -95586,7 +95586,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 726389,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 64,
     "elevation": 0,
     "tz": "America/New_York"
@@ -95598,7 +95598,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 724547,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 65,
     "elevation": 96,
     "tz": "America/Los_Angeles"
@@ -95610,7 +95610,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 694707,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 66,
     "elevation": 152,
     "tz": "America/New_York"
@@ -95622,7 +95622,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 667936,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 67,
     "elevation": 225,
     "tz": "America/New_York"
@@ -95634,7 +95634,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 656464,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 68,
     "elevation": 4,
     "tz": "America/New_York"
@@ -95646,7 +95646,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 639820,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 69,
     "elevation": 1407,
     "tz": "America/Denver"
@@ -95658,7 +95658,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 638421,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 70,
     "elevation": 1932,
     "tz": "America/Denver"
@@ -95670,7 +95670,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 634674,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 71,
     "elevation": 184,
     "tz": "America/Los_Angeles"
@@ -95682,7 +95682,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 632175,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 72,
     "elevation": 78,
     "tz": "America/New_York"
@@ -95694,7 +95694,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 630063,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 73,
     "elevation": 20,
     "tz": "America/Chicago"
@@ -95706,7 +95706,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 623688,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 74,
     "elevation": 1324,
     "tz": "America/Denver"
@@ -95718,7 +95718,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 618226,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 75,
     "elevation": 271,
     "tz": "America/New_York"
@@ -95730,7 +95730,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 611480,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 76,
     "elevation": 223,
     "tz": "America/Detroit"
@@ -95742,7 +95742,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 605083,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 77,
     "elevation": 97,
     "tz": "America/New_York"
@@ -95754,7 +95754,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 602242,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 78,
     "elevation": 74,
     "tz": "America/New_York"
@@ -95766,7 +95766,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 578542,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 79,
     "elevation": 118,
     "tz": "America/Los_Angeles"
@@ -95778,7 +95778,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 565056,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 80,
     "elevation": 17,
     "tz": "America/New_York"
@@ -95790,7 +95790,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 560170,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 81,
     "elevation": 244,
     "tz": "America/Chicago"
@@ -95802,7 +95802,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 547659,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 82,
     "elevation": 11,
     "tz": "America/New_York"
@@ -95814,7 +95814,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 538659,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 83,
     "elevation": 294,
     "tz": "America/New_York"
@@ -95826,7 +95826,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 525233,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 84,
     "elevation": 49,
     "tz": "America/Los_Angeles"
@@ -95838,7 +95838,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 507478,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 85,
     "elevation": 403,
     "tz": "America/Phoenix"
@@ -95850,7 +95850,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 501760,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 86,
     "elevation": 396,
     "tz": "America/Chicago"
@@ -95862,7 +95862,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 499494,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 87,
     "elevation": 101,
     "tz": "America/New_York"
@@ -95874,7 +95874,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 495747,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 88,
     "elevation": 50,
     "tz": "America/New_York"
@@ -95886,7 +95886,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 492076,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 89,
     "elevation": 186,
     "tz": "America/New_York"
@@ -95898,7 +95898,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 487817,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 90,
     "elevation": 43,
     "tz": "America/New_York"
@@ -95910,7 +95910,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 487014,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 91,
     "elevation": 152,
     "tz": "America/New_York"
@@ -95922,7 +95922,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 473733,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 92,
     "elevation": 9,
     "tz": "America/New_York"
@@ -95934,7 +95934,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 467846,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 93,
     "elevation": 96,
     "tz": "America/Chicago"
@@ -95946,7 +95946,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 460255,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 94,
     "elevation": 256,
     "tz": "America/Chicago"
@@ -95958,7 +95958,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 458988,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 95,
     "elevation": 580,
     "tz": "America/Los_Angeles"
@@ -95970,7 +95970,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 458491,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 96,
     "elevation": 53,
     "tz": "America/Los_Angeles"
@@ -95982,7 +95982,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 455152,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 97,
     "elevation": 203,
     "tz": "America/Chicago"
@@ -95994,7 +95994,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 454814,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 98,
     "elevation": 1492,
     "tz": "America/Los_Angeles"
@@ -96006,7 +96006,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 449428,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 99,
     "elevation": 836,
     "tz": "America/Boise"
@@ -96018,7 +96018,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 445500,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 100,
     "elevation": 6,
     "tz": "America/New_York"
@@ -96030,7 +96030,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 442790,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 101,
     "elevation": 23,
     "tz": "America/New_York"
@@ -96042,7 +96042,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 439361,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 102,
     "elevation": 107,
     "tz": "America/New_York"
@@ -96054,7 +96054,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 438889,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 103,
     "elevation": 56,
     "tz": "America/New_York"
@@ -96066,7 +96066,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 438072,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 104,
     "elevation": 50,
     "tz": "America/Los_Angeles"
@@ -96078,7 +96078,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 434231,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 105,
     "elevation": 251,
     "tz": "America/New_York"
@@ -96090,7 +96090,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 416005,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 106,
     "elevation": 5,
     "tz": "America/Los_Angeles"
@@ -96102,7 +96102,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 411362,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 107,
     "elevation": 121,
     "tz": "America/New_York"
@@ -96114,7 +96114,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 410795,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 108,
     "elevation": 210,
     "tz": "America/New_York"
@@ -96126,7 +96126,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 408626,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 109,
     "elevation": 292,
     "tz": "America/New_York"
@@ -96138,7 +96138,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 408023,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 110,
     "elevation": 117,
     "tz": "America/New_York"
@@ -96150,7 +96150,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 407625,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 111,
     "elevation": 124,
     "tz": "America/New_York"
@@ -96162,7 +96162,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 405556,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 112,
     "elevation": 420,
     "tz": "America/Chicago"
@@ -96174,7 +96174,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 401535,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 113,
     "elevation": 15,
     "tz": "America/Chicago"
@@ -96186,7 +96186,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 394769,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 114,
     "elevation": 201,
     "tz": "America/Chicago"
@@ -96198,7 +96198,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 390201,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 115,
     "elevation": 1693,
     "tz": "America/Denver"
@@ -96210,7 +96210,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 375462,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 116,
     "elevation": 230,
     "tz": "America/New_York"
@@ -96222,7 +96222,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 373423,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 117,
     "elevation": 16,
     "tz": "America/Los_Angeles"
@@ -96234,7 +96234,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 371926,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 118,
     "elevation": 0,
     "tz": "America/Los_Angeles"
@@ -96246,7 +96246,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 363596,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 119,
     "elevation": 899,
     "tz": "America/Los_Angeles"
@@ -96258,7 +96258,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 362501,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 120,
     "elevation": 18,
     "tz": "America/New_York"
@@ -96270,7 +96270,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 359389,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 121,
     "elevation": 200,
     "tz": "America/Chicago"
@@ -96282,7 +96282,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 355686,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 122,
     "elevation": 29,
     "tz": "America/Los_Angeles"
@@ -96294,7 +96294,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 346323,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 123,
     "elevation": 76,
     "tz": "Pacific/Honolulu"
@@ -96306,7 +96306,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 345858,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 124,
     "elevation": 256,
     "tz": "America/New_York"
@@ -96318,7 +96318,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 345279,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 125,
     "elevation": 234,
     "tz": "America/Indiana/Indianapolis"
@@ -96330,7 +96330,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 344553,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 126,
     "elevation": 68,
     "tz": "America/Los_Angeles"
@@ -96342,7 +96342,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 339432,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 127,
     "elevation": 8,
     "tz": "America/Chicago"
@@ -96354,7 +96354,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 339256,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 128,
     "elevation": 1524,
     "tz": "America/Denver"
@@ -96366,7 +96366,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 338784,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 129,
     "elevation": 9,
     "tz": "America/New_York"
@@ -96378,7 +96378,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 333347,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 130,
     "elevation": 69,
     "tz": "America/Los_Angeles"
@@ -96390,7 +96390,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 331332,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 131,
     "elevation": 112,
     "tz": "America/Chicago"
@@ -96402,7 +96402,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 326821,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 132,
     "elevation": 71,
     "tz": "America/New_York"
@@ -96414,7 +96414,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 325829,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 133,
     "elevation": 15,
     "tz": "America/New_York"
@@ -96426,7 +96426,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 324523,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 134,
     "elevation": 697,
     "tz": "America/Los_Angeles"
@@ -96438,7 +96438,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 324067,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 135,
     "elevation": 11,
     "tz": "America/Chicago"
@@ -96450,7 +96450,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 321122,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 136,
     "elevation": 321,
     "tz": "America/New_York"
@@ -96462,7 +96462,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 318001,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 137,
     "elevation": 263,
     "tz": "America/Detroit"
@@ -96474,7 +96474,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 316446,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 138,
     "elevation": 9,
     "tz": "America/New_York"
@@ -96486,7 +96486,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 315751,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 139,
     "elevation": 264,
     "tz": "America/New_York"
@@ -96498,7 +96498,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 314647,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 140,
     "elevation": 272,
     "tz": "America/Detroit"
@@ -96510,7 +96510,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 311639,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 141,
     "elevation": 25,
     "tz": "America/Los_Angeles"
@@ -96522,7 +96522,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 308160,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 142,
     "elevation": 44,
     "tz": "America/Los_Angeles"
@@ -96534,7 +96534,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 307762,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 143,
     "elevation": 254,
     "tz": "America/Chicago"
@@ -96546,7 +96546,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 307738,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 144,
     "elevation": 67,
     "tz": "America/New_York"
@@ -96558,7 +96558,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 307188,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 145,
     "elevation": 4,
     "tz": "America/New_York"
@@ -96570,7 +96570,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 299986,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 146,
     "elevation": 57,
     "tz": "America/Los_Angeles"
@@ -96582,7 +96582,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 299519,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 147,
     "elevation": 54,
     "tz": "America/New_York"
@@ -96594,7 +96594,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 297379,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 148,
     "elevation": 200,
     "tz": "America/New_York"
@@ -96606,7 +96606,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 296830,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 149,
     "elevation": 45,
     "tz": "America/New_York"
@@ -96618,7 +96618,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 295040,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 150,
     "elevation": 650,
     "tz": "America/New_York"
@@ -96630,7 +96630,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 293657,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 151,
     "elevation": 329,
     "tz": "America/New_York"
@@ -96642,7 +96642,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 293055,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 152,
     "elevation": 374,
     "tz": "America/Chicago"
@@ -96654,7 +96654,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 291688,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 153,
     "elevation": 223,
     "tz": "America/Detroit"
@@ -96666,7 +96666,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 290762,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 154,
     "elevation": 66,
     "tz": "America/New_York"
@@ -96678,7 +96678,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 289691,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 155,
     "elevation": 21,
     "tz": "America/New_York"
@@ -96690,7 +96690,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 289069,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 156,
     "elevation": 238,
     "tz": "America/Anchorage"
@@ -96702,7 +96702,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 289041,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 157,
     "elevation": 396,
     "tz": "America/Chicago"
@@ -96714,7 +96714,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 287339,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 158,
     "elevation": 221,
     "tz": "America/Chicago"
@@ -96726,7 +96726,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 283024,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 159,
     "elevation": 985,
     "tz": "America/Chicago"
@@ -96738,7 +96738,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 282356,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 160,
     "elevation": 201,
     "tz": "America/Chicago"
@@ -96750,7 +96750,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 280030,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 161,
     "elevation": 80,
     "tz": "America/New_York"
@@ -96762,7 +96762,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 278269,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 162,
     "elevation": 73,
     "tz": "America/Chicago"
@@ -96774,7 +96774,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 278123,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 163,
     "elevation": 370,
     "tz": "America/Phoenix"
@@ -96786,7 +96786,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 275725,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 164,
     "elevation": 220,
     "tz": "America/Indiana/Indianapolis"
@@ -96798,7 +96798,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 275128,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 165,
     "elevation": 14,
     "tz": "America/New_York"
@@ -96810,7 +96810,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 275030,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 166,
     "elevation": 139,
     "tz": "America/Los_Angeles"
@@ -96822,7 +96822,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 274256,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 167,
     "elevation": 222,
     "tz": "America/Chicago"
@@ -96834,7 +96834,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 272737,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 168,
     "elevation": 126,
     "tz": "America/Los_Angeles"
@@ -96846,7 +96846,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 272331,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 169,
     "elevation": 57,
     "tz": "America/Los_Angeles"
@@ -96858,7 +96858,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 271118,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 170,
     "elevation": 389,
     "tz": "America/Phoenix"
@@ -96870,7 +96870,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 270773,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 171,
     "elevation": 638,
     "tz": "America/Los_Angeles"
@@ -96882,7 +96882,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 265529,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 172,
     "elevation": 401,
     "tz": "America/Los_Angeles"
@@ -96894,7 +96894,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 262461,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 173,
     "elevation": 220,
     "tz": "America/Chicago"
@@ -96906,7 +96906,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 261271,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 174,
     "elevation": 49,
     "tz": "America/New_York"
@@ -96918,7 +96918,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 261099,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 175,
     "elevation": 265,
     "tz": "America/Chicago"
@@ -96930,7 +96930,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 260646,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 176,
     "elevation": 17,
     "tz": "America/New_York"
@@ -96942,7 +96942,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 260091,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 177,
     "elevation": 169,
     "tz": "America/Los_Angeles"
@@ -96954,7 +96954,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 257578,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 178,
     "elevation": 100,
     "tz": "America/New_York"
@@ -96966,7 +96966,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 255949,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 179,
     "elevation": 154,
     "tz": "America/Chicago"
@@ -96978,7 +96978,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 255036,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 180,
     "elevation": 174,
     "tz": "America/Chicago"
@@ -96990,7 +96990,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 252224,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 181,
     "elevation": 247,
     "tz": "America/Chicago"
@@ -97002,7 +97002,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 251545,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 182,
     "elevation": 83,
     "tz": "America/Chicago"
@@ -97014,7 +97014,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 251153,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 183,
     "elevation": 4,
     "tz": "America/New_York"
@@ -97026,7 +97026,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 250193,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 184,
     "elevation": 348,
     "tz": "America/Phoenix"
@@ -97038,8 +97038,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 4927,
-    "weight": 0.005025125628140704,
-    "nationalRank": 195,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 201,
     "elevation": 7,
     "tz": "America/Anchorage"
   },
@@ -100110,8 +100110,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 1311,
-    "weight": 0.017241379310344827,
-    "nationalRank": 56,
+    "weight": 0.01639344262295082,
+    "nationalRank": 59,
     "elevation": 263,
     "tz": "America/Toronto"
   },
@@ -100122,8 +100122,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 62,
-    "weight": 0.017241379310344827,
-    "nationalRank": 58,
+    "weight": 0.01639344262295082,
+    "nationalRank": 61,
     "elevation": 68,
     "tz": "America/Iqaluit"
   },
@@ -100134,8 +100134,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 8305,
-    "weight": 0.017241379310344827,
-    "nationalRank": 53,
+    "weight": 0.01639344262295082,
+    "nationalRank": 56,
     "elevation": 1389,
     "tz": "America/Edmonton"
   },
@@ -100146,8 +100146,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 7429,
-    "weight": 0.017241379310344827,
-    "nationalRank": 54,
+    "weight": 0.01639344262295082,
+    "nationalRank": 57,
     "elevation": 17,
     "tz": "America/Iqaluit"
   },
@@ -100158,8 +100158,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 1382,
-    "weight": 0.017241379310344827,
-    "nationalRank": 55,
+    "weight": 0.01639344262295082,
+    "nationalRank": 58,
     "elevation": 16,
     "tz": "America/Cambridge_Bay"
   },
@@ -100170,8 +100170,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 937,
-    "weight": 0.017241379310344827,
-    "nationalRank": 57,
+    "weight": 0.01639344262295082,
+    "nationalRank": 60,
     "elevation": 3,
     "tz": "America/Inuvik"
   },
@@ -100182,8 +100182,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 20340,
-    "weight": 0.017241379310344827,
-    "nationalRank": 52,
+    "weight": 0.01639344262295082,
+    "nationalRank": 54,
     "elevation": 192,
     "tz": "America/Edmonton"
   },
@@ -100194,8 +100194,8 @@
     "country": "Canada",
     "iso2": "CA",
     "population": 28201,
-    "weight": 0.017241379310344827,
-    "nationalRank": 51,
+    "weight": 0.01639344262295082,
+    "nationalRank": 53,
     "elevation": 639,
     "tz": "America/Whitehorse"
   },
@@ -100206,8 +100206,8 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 1566,
-    "weight": 0.018867924528301886,
-    "nationalRank": 53,
+    "weight": 0.01818181818181818,
+    "nationalRank": 54,
     "elevation": 224,
     "tz": "Australia/Adelaide"
   },
@@ -100218,7 +100218,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 25912,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 51,
     "elevation": 581,
     "tz": "Australia/Darwin"
@@ -100230,7 +100230,7 @@
     "country": "Australia",
     "iso2": "AU",
     "population": 14660,
-    "weight": 0.018867924528301886,
+    "weight": 0.01818181818181818,
     "nationalRank": 52,
     "elevation": 13,
     "tz": "Australia/Perth"
@@ -100242,8 +100242,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 272,
-    "weight": 0.005025125628140704,
-    "nationalRank": 197,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 204,
     "elevation": 13,
     "tz": "America/Anchorage"
   },
@@ -100254,8 +100254,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 6052,
-    "weight": 0.005025125628140704,
-    "nationalRank": 193,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 199,
     "elevation": 1294,
     "tz": "America/Denver"
   },
@@ -100266,8 +100266,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 83,
-    "weight": 0.005025125628140704,
-    "nationalRank": 199,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 206,
     "elevation": 0,
     "tz": "America/Nome"
   },
@@ -100278,8 +100278,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 5581,
-    "weight": 0.005025125628140704,
-    "nationalRank": 194,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 200,
     "elevation": 12,
     "tz": "America/Anchorage"
   },
@@ -100290,8 +100290,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 171,
-    "weight": 0.005025125628140704,
-    "nationalRank": 198,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 205,
     "elevation": 24,
     "tz": "America/Adak"
   },
@@ -100302,8 +100302,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 10028,
-    "weight": 0.005025125628140704,
-    "nationalRank": 192,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 197,
     "elevation": 1523,
     "tz": "America/Denver"
   },
@@ -100314,8 +100314,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 73489,
-    "weight": 0.005025125628140704,
-    "nationalRank": 187,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 188,
     "elevation": 978,
     "tz": "America/Denver"
   },
@@ -100326,7 +100326,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 125990,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 186,
     "elevation": 277,
     "tz": "America/Chicago"
@@ -100338,8 +100338,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 48864,
-    "weight": 0.005025125628140704,
-    "nationalRank": 189,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 191,
     "elevation": 191,
     "tz": "America/New_York"
   },
@@ -100350,8 +100350,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 10760,
-    "weight": 0.005025125628140704,
-    "nationalRank": 191,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 196,
     "elevation": 1903,
     "tz": "America/Denver"
   },
@@ -100362,7 +100362,7 @@
     "country": "United States",
     "iso2": "US",
     "population": 192517,
-    "weight": 0.005025125628140704,
+    "weight": 0.0048543689320388345,
     "nationalRank": 185,
     "elevation": 446,
     "tz": "America/Chicago"
@@ -100374,8 +100374,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 68408,
-    "weight": 0.005025125628140704,
-    "nationalRank": 188,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 190,
     "elevation": 29,
     "tz": "America/New_York"
   },
@@ -100386,8 +100386,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 4484,
-    "weight": 0.005025125628140704,
-    "nationalRank": 196,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 202,
     "elevation": 270,
     "tz": "America/New_York"
   },
@@ -100398,8 +100398,8 @@
     "country": "United States",
     "iso2": "US",
     "population": 26444,
-    "weight": 0.005025125628140704,
-    "nationalRank": 190,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 194,
     "elevation": 3,
     "tz": "America/New_York"
   },
@@ -100506,8 +100506,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 3167,
-    "weight": 0.010416666666666666,
-    "nationalRank": 96,
+    "weight": 0.010309278350515464,
+    "nationalRank": 97,
     "elevation": 24,
     "tz": "America/Noronha"
   },
@@ -100518,8 +100518,8 @@
     "country": "Brazil",
     "iso2": "BR",
     "population": 2063547,
-    "weight": 0.010416666666666666,
-    "nationalRank": 6,
+    "weight": 0.010309278350515464,
+    "nationalRank": 7,
     "elevation": 47,
     "tz": "America/Manaus"
   },
@@ -100630,5 +100630,233 @@
     "nationalRank": 204,
     "elevation": 613,
     "tz": "Asia/Shanghai"
+  },
+  {
+    "city_ascii": "Wilmington",
+    "lat": 39.7447,
+    "lng": -75.5484,
+    "country": "United States",
+    "iso2": "US",
+    "population": 70898,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 189,
+    "elevation": 40,
+    "tz": "America/New_York"
+  },
+  {
+    "city_ascii": "Brasília",
+    "lat": -15.7939,
+    "lng": -47.8828,
+    "country": "Brazil",
+    "iso2": "BR",
+    "population": 2817381,
+    "weight": 0.010309278350515464,
+    "nationalRank": 5,
+    "elevation": 1092,
+    "tz": "America/Sao_Paulo"
+  },
+  {
+    "city_ascii": "Manchester",
+    "lat": 42.9956,
+    "lng": -71.4548,
+    "country": "United States",
+    "iso2": "US",
+    "population": 115644,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 187,
+    "elevation": 80,
+    "tz": "America/New_York"
+  },
+  {
+    "city_ascii": "Thunder Bay",
+    "lat": 48.3809,
+    "lng": -89.2477,
+    "country": "Canada",
+    "iso2": "CA",
+    "population": 108843,
+    "weight": 0.01639344262295082,
+    "nationalRank": 51,
+    "elevation": 188,
+    "tz": "America/Toronto"
+  },
+  {
+    "city_ascii": "Lebanon",
+    "lat": 43.6423,
+    "lng": -72.2518,
+    "country": "United States",
+    "iso2": "US",
+    "population": 14282,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 195,
+    "elevation": 180,
+    "tz": "America/New_York"
+  },
+  {
+    "city_ascii": "Berlin",
+    "lat": 44.4687,
+    "lng": -71.1851,
+    "country": "United States",
+    "iso2": "US",
+    "population": 9425,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 198,
+    "elevation": 312,
+    "tz": "America/New_York"
+  },
+  {
+    "city_ascii": "Bangor",
+    "lat": 44.8012,
+    "lng": -68.7778,
+    "country": "United States",
+    "iso2": "US",
+    "population": 31753,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 193,
+    "elevation": 40,
+    "tz": "America/New_York"
+  },
+  {
+    "city_ascii": "Thursday Island",
+    "lat": -10.5833,
+    "lng": 142.2167,
+    "country": "Australia",
+    "iso2": "AU",
+    "population": 2938,
+    "weight": 0.01818181818181818,
+    "nationalRank": 53,
+    "elevation": 20,
+    "tz": "Australia/Brisbane"
+  },
+  {
+    "city_ascii": "Lord Howe Island",
+    "lat": -31.5553,
+    "lng": 159.0821,
+    "country": "Australia",
+    "iso2": "AU",
+    "population": 445,
+    "weight": 0.01818181818181818,
+    "nationalRank": 55,
+    "elevation": 69,
+    "tz": "Australia/Lord_Howe"
+  },
+  {
+    "city_ascii": "Maumere",
+    "lat": -8.6199,
+    "lng": 122.2121,
+    "country": "Indonesia",
+    "iso2": "ID",
+    "population": 87720,
+    "weight": 0.01694915254237288,
+    "nationalRank": 59,
+    "elevation": 14,
+    "tz": "Asia/Makassar"
+  },
+  {
+    "city_ascii": "Vao",
+    "lat": -22.6694,
+    "lng": 167.4833,
+    "country": "New Caledonia",
+    "iso2": "NC",
+    "population": 2037,
+    "weight": 0.14285714285714285,
+    "nationalRank": 6,
+    "elevation": 86,
+    "tz": "Pacific/Noumea"
+  },
+  {
+    "city_ascii": "Waitangi",
+    "lat": -43.9514,
+    "lng": -176.5611,
+    "country": "New Zealand",
+    "iso2": "NZ",
+    "population": 177,
+    "weight": 0.019230769230769232,
+    "nationalRank": 52,
+    "elevation": 14,
+    "tz": "Pacific/Chatham"
+  },
+  {
+    "city_ascii": "Volcano",
+    "lat": 19.4317,
+    "lng": -155.2356,
+    "country": "United States",
+    "iso2": "US",
+    "population": 2150,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 203,
+    "elevation": 1141,
+    "tz": "Pacific/Honolulu"
+  },
+  {
+    "city_ascii": "Paelau",
+    "lat": 3.857,
+    "lng": -159.3616,
+    "country": "Kiribati",
+    "iso2": "KI",
+    "population": 250,
+    "weight": 0.25,
+    "nationalRank": 3,
+    "elevation": 10,
+    "tz": "Pacific/Kiritimati"
+  },
+  {
+    "city_ascii": "Port Mathurin",
+    "lat": -19.6833,
+    "lng": 63.4167,
+    "country": "Mauritius",
+    "iso2": "MU",
+    "population": 7000,
+    "weight": 0.05555555555555555,
+    "nationalRank": 18,
+    "elevation": 34,
+    "tz": "Indian/Mauritius"
+  },
+  {
+    "city_ascii": "Kamloops",
+    "lat": 50.6745,
+    "lng": -120.3273,
+    "country": "Canada",
+    "iso2": "CA",
+    "population": 97902,
+    "weight": 0.01639344262295082,
+    "nationalRank": 52,
+    "elevation": 366,
+    "tz": "America/Vancouver"
+  },
+  {
+    "city_ascii": "Terrace",
+    "lat": 54.5163,
+    "lng": -128.5997,
+    "country": "Canada",
+    "iso2": "CA",
+    "population": 12017,
+    "weight": 0.01639344262295082,
+    "nationalRank": 55,
+    "elevation": 70,
+    "tz": "America/Vancouver"
+  },
+  {
+    "city_ascii": "Juneau",
+    "lat": 58.3019,
+    "lng": -134.4197,
+    "country": "United States",
+    "iso2": "US",
+    "population": 32255,
+    "weight": 0.0048543689320388345,
+    "nationalRank": 192,
+    "elevation": 11,
+    "tz": "America/Juneau"
+  },
+  {
+    "city_ascii": "Tebaronga",
+    "lat": -2.7765,
+    "lng": -171.7178,
+    "country": "Kiribati",
+    "iso2": "KI",
+    "population": 41,
+    "weight": 0.25,
+    "nationalRank": 4,
+    "elevation": 4,
+    "tz": "Pacific/Kanton"
   }
 ]
