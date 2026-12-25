@@ -4,6 +4,7 @@ import {
     loadBadgesManifest,
     markBadgesSeen,
     onBadgesChanged,
+    setTrackedBadge,
     syncBadgesOnStartup
 } from "./badges.js";
 
@@ -521,7 +522,7 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
         const fragment = document.createDocumentFragment();
 
         entries.forEach((entry, idx) => {
-            const { badge, description, unlocked, unlockDate, progressRatio, progressText, missingCountries } = entry;
+            const { badge, description, unlocked, unlockDate, isTracked, progressRatio, progressText, missingCountries } = entry;
             const isNew = Boolean(entry.new || openedNewIds.has(badge.id));
             const segment = document.createElement("div");
             segment.className = `badge-segment ${unlocked ? "is-unlocked" : "is-locked"}`;
@@ -632,6 +633,22 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
 
                 footer.appendChild(barTrack);
                 footer.appendChild(progressLabel);
+
+                const trackBtn = document.createElement("button");
+                trackBtn.type = "button";
+                trackBtn.className = `badge-track-btn${isTracked ? " is-tracking" : ""}`;
+                trackBtn.textContent = isTracked ? "Tracking" : "Track";
+                trackBtn.setAttribute("aria-pressed", String(Boolean(isTracked)));
+                trackBtn.setAttribute(
+                    "aria-label",
+                    isTracked ? `Stop tracking ${badge.name}` : `Track ${badge.name} during gameplay`
+                );
+                trackBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setTrackedBadge(isTracked ? null : badge.id);
+                    renderBadgeSegments();
+                });
+                footer.appendChild(trackBtn);
             }
 
             if (Array.isArray(missingCountries) && missingCountries.length > 0) {
@@ -922,7 +939,7 @@ function initBadgeDrawerModal(reducedMotionQuery, getTemperatureUnit, onModalClo
  * Initializes all `.badge-drawer` instances (Landing & Game Over screens)
  * with organic cursor-proximity excitement shaking and smooth 3D hover slide-open.
  */
-export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit }) {
+export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit, onDrawerHover, onDrawerClick }) {
     const buttons = Array.from(document.querySelectorAll(".badge-drawer"));
     if (buttons.length === 0) return { refresh: () => {} };
 
@@ -1177,6 +1194,7 @@ export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit }) 
             if (e.pointerType === "touch") return;
             inst.isHovered = true;
             inst.btn.setAttribute("aria-expanded", "true");
+            onDrawerHover?.();
             ensureLoop();
         });
 
@@ -1210,6 +1228,7 @@ export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit }) 
         });
 
         inst.btn.addEventListener("click", (e) => {
+            onDrawerClick?.();
             const pType = e.pointerType || inst.lastPointerType;
             inst.lastPointerType = "";
             const isMobileTap =

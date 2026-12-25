@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "events": {
+    "buttonHover": {
+      "file": "/audio/hover.mp3",
+      "fallback": "click",
+      "cooldownMs": 50,
+      "startOffsetMs": 25,
+      "volume": 0.18,
+      "pitchJitter": 0.05,
+      "volJitter": 0.08,
+      "placeholder": false
+    },
+    "buttonClick": {
+      "file": "/audio/button.mp3",
+      "fallback": "clickPress",
+      "cooldownMs": 35,
+      "startOffsetMs": 33,
+      "volume": 0.5,
+      "pitchJitter": 0.04,
+      "volJitter": 0.07,
+      "placeholder": false
+    },
+    "unitToggle": {
+      "file": "/audio/whoosh.mp3",
+      "fallback": "whoosh",
+      "cooldownMs": 60,
+      "startOffsetMs": 140,
+      "volume": 0.46,
+      "pitchJitter": 0.05,
+      "volJitter": 0.06,
+      "placeholder": false
+    },
+    "correctGuess": {
+      "file": "/audio/success.mp3",
+      "fallback": "chime",
+      "cooldownMs": 0,
+      "startOffsetMs": 20,
+      "volume": 0.4,
+      "pitchJitter": 0.025,
+      "volJitter": 0.06,
+      "placeholder": false
+    },
+    "badgeUnlock": {
+      "file": "/audio/unlock_badge.mp3",
+      "fallback": "glockenspiel",
+      "startOffsetMs": 10,
+      "cooldownMs": 0,
+      "volume": 0.46,
+      "pitchJitter": 0.015,
+      "volJitter": 0.05,
+      "placeholder": false
+    },
+    "closeCall": {
+      "file": "/audio/glass_breaking.mp3",
+      "fallback": "crack",
+      "cooldownMs": 0,
+      "startOffsetMs": 265,
+      "volume": 0.36,
+      "pitchJitter": 0.06,
+      "volJitter": 0.08,
+      "placeholder": false
+    },
+    "failThud": {
+      "file": "/audio/loss.mp3",
+      "fallback": "thud",
+      "cooldownMs": 0,
+      "startOffsetMs": 21,
+      "volume": 0.25,
+      "pitchJitter": 0.04,
+      "volJitter": 0.06,
+      "placeholder": false
+    },
+    "failCrowd": {
+      "file": "/audio/fail_trumpet.mp3",
+      "fallback": "crowdAww",
+      "cooldownMs": 0,
+      "startOffsetMs": 75,
+      "volume": 0.075,
+      "pitchJitter": 0.03,
+      "volJitter": 0.08,
+      "placeholder": true
+    },
+    "drawerHover": {
+      "file": "/audio/drawer_click.mp3",
+      "fallback": "woodLight",
+      "cooldownMs": 50,
+      "startOffsetMs": 15,
+      "maxDurationMs": 480,
+      "volume": 0.65,
+      "pitchJitter": 0.04,
+      "volJitter": 0.08,
+      "placeholder": true
+    },
+    "drawerClick": {
+      "file": "/audio/drawer_click.mp3",
+      "fallback": "woodDeep",
+      "startOffsetMs": 460,
+      "maxDurationMs": 500,
+      "cooldownMs": 80,
+      "volume": 0.9,
+      "pitchJitter": 0.03,
+      "volJitter": 0.07,
+      "placeholder": true
+    }
+  }
+}

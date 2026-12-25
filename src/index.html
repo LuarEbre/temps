@@ -34,10 +34,22 @@
         Elevation data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo API</a>
         </div>
     </div>
-    <div class="github-link">
-        <a href="https://github.com/LuarEbre" target="_blank" rel="noopener noreferrer">
-            <img id="github-logo" src="/Images/SVGs/github.svg" alt="GitHub Repository">
-        </a>
+    <div class="top-right-controls">
+        <button type="button" id="landing-stats-button" class="top-icon-button other-stats-button" aria-label="Other stats" title="Other stats">
+            <svg class="top-icon-button-img stats-bars-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="stats-bar stats-bar-1" d="M5 20v-7"/>
+                <path class="stats-bar stats-bar-2" d="M12 20V5"/>
+                <path class="stats-bar stats-bar-3" d="M19 20v-10"/>
+            </svg>
+        </button>
+        <button type="button" id="landing-settings-button" class="top-icon-button settings-button" aria-label="Settings" title="Settings">
+            <img src="/Images/SVGs/settings.svg" class="top-icon-button-img settings-button-icon" alt="">
+        </button>
+        <div class="github-link">
+            <a href="https://github.com/LuarEbre" target="_blank" rel="noopener noreferrer">
+                <img id="github-logo" src="/Images/SVGs/github.svg" alt="GitHub Repository">
+            </a>
+        </div>
     </div>
     <div class="landing-logo"></div>
     
@@ -45,6 +57,7 @@
         <div class="button-column">
             <div id="next-daily-label" class="timer-label">Next Daily available in <span id="next-daily">23:59:59</span></div>
             <button id="daily-button" class="landing-button">Daily Mode</button>
+            <div id="daily-streak-label" class="timer-label daily-streak-label" hidden>Daily Streak: <span id="daily-streak-count">0</span></div>
             <div id="today-daily-score-label" class="timer-label today-score-label" hidden>Today's Score: <span id="today-daily-score">0</span></div>
         </div>
         <div class="button-column">
@@ -91,11 +104,21 @@
     </button>
 
     <div class="split-side split-right">
+        <div id="weather-overlay-right" class="weather-overlay weather-overlay-right" hidden></div>
         <div id="color-popup-right" class="color-popup"></div>
     </div>
     <div class="split-side split-left">
+        <div id="weather-overlay-left" class="weather-overlay weather-overlay-left" hidden></div>
         <div id="color-popup-left" class="color-popup"></div>
     </div>
+
+    <aside id="tracked-badge-hud" class="tracked-badge-hud" aria-label="Tracked badge progress" hidden>
+        <div id="tracked-badge-progress" class="tracked-badge-progress"></div>
+        <div class="tracked-badge-track" aria-hidden="true">
+            <div id="tracked-badge-fill" class="tracked-badge-fill"></div>
+        </div>
+        <div id="tracked-badge-name" class="tracked-badge-name"></div>
+    </aside>
 
     <div class="copyright-right">
         <div class="image-copyright" id="copyright-right">Image: <a href="" target="_blank" rel="noopener noreferrer"></a></div>
@@ -204,9 +227,21 @@
 </div>
 
 <div class="game-over">
-    <button type="button" id="gameover-home-button" class="home-button gameover-home-button" aria-label="Return to main menu">
-        <img src="/Images/SVGs/home.svg" class="home-button-icon" alt="">
-    </button>
+    <div class="top-right-controls gameover-top-right-controls">
+        <button type="button" id="gameover-stats-button" class="top-icon-button other-stats-button" aria-label="Other stats" title="Other stats">
+            <svg class="top-icon-button-img stats-bars-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="stats-bar stats-bar-1" d="M5 20v-7"/>
+                <path class="stats-bar stats-bar-2" d="M12 20V5"/>
+                <path class="stats-bar stats-bar-3" d="M19 20v-10"/>
+            </svg>
+        </button>
+        <button type="button" id="gameover-settings-button" class="top-icon-button settings-button" aria-label="Settings" title="Settings">
+            <img src="/Images/SVGs/settings.svg" class="top-icon-button-img settings-button-icon" alt="">
+        </button>
+        <button type="button" id="gameover-home-button" class="home-button gameover-home-button" aria-label="Return to main menu">
+            <img src="/Images/SVGs/home.svg" class="home-button-icon" alt="">
+        </button>
+    </div>
     <img src="/Images/Logo/temps.png" class="game-over-logo" alt="temps logo">
     <h1>GAME OVER!</h1>
     <h2>Final Score<br><span id="final-score">0</span></h2>
@@ -260,6 +295,57 @@
     <div id="badge-missing-popover" class="badge-missing-popover" role="tooltip" hidden></div>
 </dialog>
 
+<dialog id="settings-dialog" class="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="settings-dialog-shell">
+        <div class="settings-dialog-header">
+            <h1 id="settings-dialog-title" class="settings-dialog-title">Settings</h1>
+            <button type="button" id="settings-dialog-close" class="modal-close-button" aria-label="Close settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" />
+                </svg>
+            </button>
+        </div>
+        <div class="settings-dialog-body">
+            <div class="settings-row">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Sound Effects</span>
+                    <span class="settings-row-sub">Chimes, clicks, drawer foley &amp; feedback</span>
+                </div>
+                <button type="button" id="setting-sound-toggle" class="settings-toggle-pill" data-state="on" aria-pressed="true" aria-label="Toggle sound effects">
+                    <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                    <span class="settings-toggle-opt">Off</span>
+                    <span class="settings-toggle-opt">On</span>
+                </button>
+            </div>
+            <div class="settings-row">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Weather Overlays</span>
+                    <span class="settings-row-sub">Animated sun, clouds, wind, rain &amp; snow</span>
+                </div>
+                <button type="button" id="setting-overlays-toggle" class="settings-toggle-pill" data-state="on" aria-pressed="true" aria-label="Toggle weather overlays">
+                    <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                    <span class="settings-toggle-opt">Off</span>
+                    <span class="settings-toggle-opt">On</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="stats-dialog" class="stats-dialog" closedby="any" aria-labelledby="stats-dialog-title">
+    <div class="stats-dialog-shell">
+        <div class="stats-dialog-header">
+            <h1 id="stats-dialog-title" class="stats-dialog-title">Other Stats</h1>
+            <button type="button" id="stats-dialog-close" class="modal-close-button" aria-label="Close stats">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" />
+                </svg>
+            </button>
+        </div>
+        <div id="stats-dialog-body" class="stats-dialog-body" tabindex="0"></div>
+    </div>
+</dialog>
+
 <dialog id="legal-dialog" class="legal-dialog" closedby="any" aria-labelledby="legal-dialog-title">
     <h1 id="legal-dialog-title">Legal Notice &amp; Privacy (EU)</h1>
 
@@ -287,9 +373,9 @@
     </p>
     <p>
         <strong>No Cookies or Tracking (Art. 5(3) ePrivacy Directive):</strong> No cookies, analytics, or tracking scripts
-        are used. Unit preferences (<code>°C/°F</code>, <code>m/ft</code>), highscores, active game session progress,
-        and the daily-mode date lock are stored solely on your device in browser <code>localStorage</code> as strictly
-        necessary for user-requested game functionality and never leave your browser.
+        are used. Unit preferences (<code>°C/°F</code>, <code>m/ft</code>), highscores, gameplay stats, daily streak,
+        badges, settings, active game session progress, and the daily-mode date lock are stored solely on your device in
+        browser <code>localStorage</code> as strictly necessary for user-requested game functionality and never leave your browser.
     </p>
     <p>
         <strong>Your Rights:</strong> Under Arts. 15–21 &amp; 77 GDPR (Regulation (EU) 2016/679), you have the rights of

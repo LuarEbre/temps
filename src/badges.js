@@ -20,7 +20,8 @@ function createEmptyState() {
         maxTempDiffC: null,
         sameTerritoryWins: 0,
         unlocked: {},
-        unseen: []
+        unseen: [],
+        trackedBadgeId: null
     };
 }
 
@@ -202,11 +203,18 @@ function sanitizeLoadedState(raw) {
     if (Array.isArray(raw.unseen)) {
         const unseenSet = new Set();
         for (const id of raw.unseen) {
-            if (typeof id === "string" && state.unlocked[id]) {
+            if (typeof id === "string" && Object.prototype.hasOwnProperty.call(state.unlocked, id)) {
                 unseenSet.add(id);
             }
         }
         state.unseen = Array.from(unseenSet);
+    }
+    if (
+        typeof raw.trackedBadgeId === "string" &&
+        raw.trackedBadgeId.trim() &&
+        !Object.prototype.hasOwnProperty.call(state.unlocked, raw.trackedBadgeId.trim())
+    ) {
+        state.trackedBadgeId = raw.trackedBadgeId.trim();
     }
 
     return state;
@@ -345,12 +353,15 @@ export function evaluateBadgeProgress(badge, state) {
 function evaluateAndUnlock(state, { markUnseen = true, now = Date.now() } = {}) {
     const newlyUnlocked = [];
     for (const badge of badgeManifest) {
-        if (state.unlocked[badge.id]) continue;
+        if (Object.prototype.hasOwnProperty.call(state.unlocked, badge.id)) continue;
         const progress = evaluateBadgeProgress(badge, state);
         if (progress.isMet) {
             state.unlocked[badge.id] = now;
             if (markUnseen && !state.unseen.includes(badge.id)) {
                 state.unseen.push(badge.id);
+            }
+            if (state.trackedBadgeId === badge.id) {
+                state.trackedBadgeId = null;
             }
             newlyUnlocked.push(badge);
         }
@@ -440,6 +451,46 @@ export function getUnseenBadgeCount(storage = getDefaultStorage()) {
     return state.unseen.length;
 }
 
+export function getTrackedBadgeId(storage = getDefaultStorage()) {
+    const state = loadBadgeState(storage);
+    if (!state.trackedBadgeId) return null;
+    if (Object.prototype.hasOwnProperty.call(state.unlocked, state.trackedBadgeId)) {
+        return null;
+    }
+    return state.trackedBadgeId;
+}
+
+export function setTrackedBadge(badgeId, storage = getDefaultStorage()) {
+    const state = loadBadgeState(storage);
+    if (badgeId === null || badgeId === "") {
+        if (state.trackedBadgeId === null) return null;
+        state.trackedBadgeId = null;
+        saveBadgeState(storage, state);
+        notifyChange([]);
+        return null;
+    }
+    if (typeof badgeId !== "string") return state.trackedBadgeId;
+    const cleanId = badgeId.trim();
+    if (!cleanId) return state.trackedBadgeId;
+    if (Object.prototype.hasOwnProperty.call(state.unlocked, cleanId)) {
+        return state.trackedBadgeId;
+    }
+    if (badgeManifest.length > 0 && !badgeManifest.some((b) => b.id === cleanId)) {
+        return state.trackedBadgeId;
+    }
+    state.trackedBadgeId = cleanId;
+    saveBadgeState(storage, state);
+    notifyChange([]);
+    return cleanId;
+}
+
+export function getTrackedBadgeDisplayState(unit, storage = getDefaultStorage()) {
+    const trackedId = getTrackedBadgeId(storage);
+    if (!trackedId) return null;
+    const all = getBadgeDisplayStates(unit, storage);
+    return all.find((entry) => entry.badge.id === trackedId && !entry.unlocked) || null;
+}
+
 export function formatUnlockDate(unlockedAt, locale = undefined) {
     if (typeof unlockedAt !== "number" || !Number.isFinite(unlockedAt)) return "";
     const date = new Date(unlockedAt);
@@ -520,6 +571,7 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
             territoryCatalog.length > 0 &&
             badge.target === territoryCatalog.length;
         const isNew = unseenSet.has(badge.id);
+        const isTracked = !unlocked && state.trackedBadgeId === badge.id;
 
         return {
             badge,
@@ -529,6 +581,7 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
             unlockDate,
             new: isNew,
             isUnseen: isNew,
+            isTracked,
             progressRatio: unlocked ? 1 : progress.ratio,
             progressText,
             missingCountries: isFullWorldBadge ? missingCountries : null

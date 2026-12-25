@@ -1,10 +1,11 @@
-const WEATHER_TTL_MS = 300_000; // 5 minutes
+const WEATHER_TTL_MS = 1_200_000; // 20 minutes
 const MAX_WEATHER_CACHE = 2000;
 const MAX_ELEVATION_CACHE = 5000;
 const MAX_BATCH_COORDS = 12;
 
 const weatherCache = new Map();
 const elevationCache = new Map();
+const weatherInFlight = new Map();
 
 function getHeader(headers, name) {
     if (!headers || typeof headers !== "object") return undefined;
@@ -73,9 +74,26 @@ function jsonResponse(statusCode, payload, extraHeaders = {}) {
 }
 
 const CACHE_HEADERS = {
-    "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=60",
-    "Netlify-CDN-Cache-Control": "public, durable, max-age=300, stale-while-revalidate=60"
+    "Cache-Control": "public, max-age=1200, s-maxage=1200, stale-while-revalidate=300",
+    "Netlify-CDN-Cache-Control": "public, durable, max-age=1200, stale-while-revalidate=300"
 };
+
+function isTruthyFlag(value) {
+    return value === "1" || value === "true";
+}
+
+function normalizeCondition(weatherData) {
+    const primary = Array.isArray(weatherData?.weather) ? weatherData.weather[0] : null;
+    const id = typeof primary?.id === "number" && Number.isFinite(primary.id) ? primary.id : null;
+    const main = typeof primary?.main === "string" && primary.main.trim() ? primary.main.trim() : null;
+    const clouds = typeof weatherData?.clouds?.all === "number" && Number.isFinite(weatherData.clouds.all)
+        ? Math.max(0, Math.min(100, Math.round(weatherData.clouds.all)))
+        : null;
+    const windSpeed = typeof weatherData?.wind?.speed === "number" && Number.isFinite(weatherData.wind.speed)
+        ? +weatherData.wind.speed.toFixed(2)
+        : null;
+    return { id, main, clouds, windSpeed };
+}
 
 async function fetchElevationsBatch(items) {
     const elevMap = new Map();
@@ -136,7 +154,26 @@ async function fetchWeatherSingle(latKey, lonKey, apiKey) {
     const weatherData = await weatherResponse.json();
     const temperature = typeof weatherData?.main?.temp === "number" ? weatherData.main.temp : null;
     const timezone = typeof weatherData?.timezone === "number" ? weatherData.timezone : null;
-    return { temperature, timezone };
+    const condition = normalizeCondition(weatherData);
+    return { temperature, timezone, condition };
+}
+
+function fetchWeatherCoalesced(coordKey, latKey, lonKey, apiKey) {
+    if (weatherInFlight.has(coordKey)) {
+        return weatherInFlight.get(coordKey);
+    }
+    const promise = fetchWeatherSingle(latKey, lonKey, apiKey)
+        .then((data) => {
+            if (data && typeof data.temperature === "number") {
+                setBounded(weatherCache, coordKey, { timestamp: Date.now(), data }, MAX_WEATHER_CACHE);
+            }
+            return data;
+        })
+        .finally(() => {
+            weatherInFlight.delete(coordKey);
+        });
+    weatherInFlight.set(coordKey, promise);
+    return promise;
 }
 
 function parseCoordsBatch(rawCoords) {
@@ -172,6 +209,7 @@ function parseCoordsBatch(rawCoords) {
 exports._clearCachesForTests = function _clearCachesForTests() {
     weatherCache.clear();
     elevationCache.clear();
+    weatherInFlight.clear();
 };
 
 exports.handler = async function handler(event = {}) {
@@ -185,6 +223,7 @@ exports.handler = async function handler(event = {}) {
 
     const params = event.queryStringParameters || {};
     const apiKey = process.env.OPEN_WEATHER_KEY;
+    const skipElevation = isTruthyFlag(params.noElev);
     const now = Date.now();
 
     if (params.coords !== undefined) {
@@ -197,24 +236,25 @@ exports.handler = async function handler(event = {}) {
         }
 
         const results = {};
-        const missing = [];
+        const missingWeather = [];
+        const cachedWeatherItems = [];
 
         for (const item of parsedBatch) {
             const cached = weatherCache.get(item.coordKey);
             if (cached && (now - cached.timestamp) < WEATHER_TTL_MS) {
-                results[item.coordKey] = cached.data;
+                cachedWeatherItems.push({ item, data: cached.data });
             } else {
-                missing.push(item);
+                missingWeather.push(item);
             }
         }
 
-        if (missing.length === 0) {
-            return jsonResponse(200, { results }, CACHE_HEADERS);
-        }
+        const itemsNeedingElev = skipElevation ? [] : parsedBatch;
+        const elevPromise = itemsNeedingElev.length > 0
+            ? fetchElevationsBatch(itemsNeedingElev)
+            : Promise.resolve(new Map());
 
-        const elevPromise = fetchElevationsBatch(missing);
-        const weatherPromises = missing.map((item) =>
-            fetchWeatherSingle(item.latKey, item.lonKey, apiKey)
+        const weatherPromises = missingWeather.map((item) =>
+            fetchWeatherCoalesced(item.coordKey, item.latKey, item.lonKey, apiKey)
                 .then((data) => ({ item, ok: true, data }))
                 .catch(() => ({ item, ok: false, data: null }))
         );
@@ -224,19 +264,28 @@ exports.handler = async function handler(event = {}) {
             Promise.all(weatherPromises)
         ]);
 
-        let successCount = Object.keys(results).length;
+        let successCount = 0;
+        for (const { item, data } of cachedWeatherItems) {
+            results[item.coordKey] = {
+                temperature: data.temperature,
+                timezone: data.timezone,
+                elevation: skipElevation ? null : (elevMap.get(item.coordKey) ?? null),
+                condition: data.condition || null
+            };
+            successCount++;
+        }
+
         for (const entry of weatherEntries) {
             if (!entry.ok || !entry.data || typeof entry.data.temperature !== "number") {
                 results[entry.item.coordKey] = null;
                 continue;
             }
-            const cleanData = {
+            results[entry.item.coordKey] = {
                 temperature: entry.data.temperature,
                 timezone: entry.data.timezone,
-                elevation: elevMap.get(entry.item.coordKey) ?? null
+                elevation: skipElevation ? null : (elevMap.get(entry.item.coordKey) ?? null),
+                condition: entry.data.condition || null
             };
-            setBounded(weatherCache, entry.item.coordKey, { timestamp: Date.now(), data: cleanData }, MAX_WEATHER_CACHE);
-            results[entry.item.coordKey] = cleanData;
             successCount++;
         }
 
@@ -263,23 +312,20 @@ exports.handler = async function handler(event = {}) {
     const coordKey = `${latKey},${lonKey}`;
 
     const cachedWeather = weatherCache.get(coordKey);
-    if (cachedWeather && (now - cachedWeather.timestamp) < WEATHER_TTL_MS) {
-        return jsonResponse(200, cachedWeather.data, CACHE_HEADERS);
-    }
+    const weatherReady = cachedWeather && (now - cachedWeather.timestamp) < WEATHER_TTL_MS;
 
     try {
         const [weatherData, elevMap] = await Promise.all([
-            fetchWeatherSingle(latKey, lonKey, apiKey),
-            fetchElevationsBatch([{ coordKey, latKey, lonKey }])
+            weatherReady ? Promise.resolve(cachedWeather.data) : fetchWeatherCoalesced(coordKey, latKey, lonKey, apiKey),
+            skipElevation ? Promise.resolve(new Map()) : fetchElevationsBatch([{ coordKey, latKey, lonKey }])
         ]);
 
         const cleanData = {
             temperature: weatherData.temperature,
             timezone: weatherData.timezone,
-            elevation: elevMap.get(coordKey) ?? null
+            elevation: skipElevation ? null : (elevMap.get(coordKey) ?? null),
+            condition: weatherData.condition || null
         };
-
-        setBounded(weatherCache, coordKey, { timestamp: now, data: cleanData }, MAX_WEATHER_CACHE);
 
         return jsonResponse(200, cleanData, CACHE_HEADERS);
     } catch {

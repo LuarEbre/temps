@@ -8,6 +8,7 @@
   excludedPath = [
     "/.netlify/*",
     "/Images/*",
+    "/audio/*",
     "/vendor/*",
     "/*.css",
     "/*.js",
@@ -43,6 +44,11 @@
   for = "/worldcities_filtered.json"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
 
 [[headers]]
   for = "/vendor/*"
