@@ -55,7 +55,8 @@ export function initStatsModal({ getTemperatureUnit, getTerritoryCatalog }) {
 
             const grid = document.createElement("div");
             const isSingle = section.items.length === 1;
-            grid.className = `stats-grid${isSingle ? " stats-grid-single" : ""}`;
+            const isTwoCol = section.gridCols === 2;
+            grid.className = `stats-grid${isSingle ? " stats-grid-single" : isTwoCol ? " stats-grid-two" : ""}`;
 
             for (const item of section.items) {
                 const cell = document.createElement("div");

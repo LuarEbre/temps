@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Name Inside a Name badge icon">
+  <defs>
+    <linearGradient id="ni-outer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="50%" stop-color="#26473C" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="ni-cavity" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="68%" stop-color="#D3FBEE" />
+      <stop offset="100%" stop-color="#AADCCB" />
+    </linearGradient>
+    <linearGradient id="ni-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="52%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="ni-stroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer bold dark-mint pitched silhouette -->
+  <path d="M 22 76 L 22 42 Q 22 38.5 25.0 36.5 L 46.6 22.0 Q 50 19.7 53.4 22.0 L 75.0 36.5 Q 78 38.5 78 42 L 78 76 Z"
+        fill="url(#ni-outer)" stroke="url(#ni-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+
+  <!-- Subtle top bevel highlight along outer roof -->
+  <path d="M 26.2 39.2 L 49.0 24.0 Q 50 23.3 51.0 24.0 L 73.8 39.2"
+        fill="none" stroke="#EEFFF9" stroke-width="1.4" stroke-linecap="round" opacity="0.44" />
+
+  <!-- Clean pale-mint negative-space cutout -->
+  <path d="M 32.5 76 L 32.5 49.0 Q 32.5 46.2 34.9 44.6 L 47.4 36.2 Q 50 34.5 52.6 36.2 L 65.1 44.6 Q 67.5 46.2 67.5 49.0 L 67.5 76 Z"
+        fill="url(#ni-cavity)" stroke="#162E26" stroke-width="2.2" stroke-linejoin="round" />
+
+  <!-- Solid nested inner mini-silhouette (pure & bold, zero clutter) -->
+  <path d="M 41.2 76 L 41.2 56.4 Q 41.2 54.4 42.9 53.3 L 48.2 49.8 Q 50 48.6 51.8 49.8 L 57.1 53.3 Q 58.8 54.4 58.8 56.4 L 58.8 76 Z"
+        fill="url(#ni-inner)" stroke="url(#ni-stroke)" stroke-width="2.1" stroke-linejoin="round" />
+
+  <!-- Subtle inner roof gleam -->
+  <path d="M 43.4 55.2 L 49.3 51.3 Q 50 50.8 50.7 51.3 L 56.6 55.2"
+        fill="none" stroke="#EEFFF9" stroke-width="1.15" stroke-linecap="round" opacity="0.42" />
+
+  <!-- Crisp ground horizon -->
+  <line x1="16" y1="76" x2="84" y2="76" stroke="#13231D" stroke-width="2.8" stroke-linecap="round" />
+</svg>

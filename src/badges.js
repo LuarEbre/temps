@@ -19,6 +19,13 @@ function createEmptyState() {
         minTempC: null,
         maxTempDiffC: null,
         sameTerritoryWins: 0,
+        twinCityWins: 0,
+        identityCrisisWins: 0,
+        nameInsideWins: 0,
+        newVsOldWins: 0,
+        saintOffWins: 0,
+        aToZWins: 0,
+        playedHours: [],
         unlocked: {},
         unseen: [],
         trackedBadgeId: null
@@ -64,6 +71,79 @@ export function normalizeTerritoryKey(city) {
     const country = city.country.trim().toLowerCase();
     if (!iso || !country) return "";
     return `${iso}:${country}`;
+}
+
+export function normalizeCityName(city) {
+    if (!city || typeof city.city_ascii !== "string") {
+        return "";
+    }
+    return city.city_ascii.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+const NEW_PREFIX_RE = /^(?:new|nova|novo|nuevo|nueva|neu|nouvelle|nouveau)\s+(.+)$/i;
+const SAINT_PREFIX_RE = /^(?:san|santa|santo|saint|sainte|st\.?|sao|são|sankt)[\s-]+/i;
+
+function normalizeCountryName(city) {
+    if (!city || typeof city.country !== "string") {
+        return "";
+    }
+    return city.country.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function getFirstAsciiLetter(name) {
+    const m = name.match(/[a-z]/i);
+    return m ? m[0].toLowerCase() : "";
+}
+
+export function isIdentityCrisisMatch(leftCity, rightCity) {
+    const leftKey = normalizeTerritoryKey(leftCity);
+    const rightKey = normalizeTerritoryKey(rightCity);
+    if (!leftKey || !rightKey || leftKey === rightKey) return false;
+    const leftName = normalizeCityName(leftCity);
+    const rightName = normalizeCityName(rightCity);
+    const leftCountry = normalizeCountryName(leftCity);
+    const rightCountry = normalizeCountryName(rightCity);
+    return Boolean(
+        (leftName && rightCountry && leftName === rightCountry) ||
+        (rightName && leftCountry && rightName === leftCountry)
+    );
+}
+
+export function isNameInsideMatch(leftCity, rightCity) {
+    const leftName = normalizeCityName(leftCity);
+    const rightName = normalizeCityName(rightCity);
+    if (!leftName || !rightName || leftName === rightName) return false;
+    const shorter = leftName.length < rightName.length ? leftName : rightName;
+    const longer = leftName.length < rightName.length ? rightName : leftName;
+    if (shorter.length < 3) return false;
+    return longer.includes(shorter);
+}
+
+export function isNewVsOldMatch(leftCity, rightCity) {
+    const leftName = normalizeCityName(leftCity);
+    const rightName = normalizeCityName(rightCity);
+    if (!leftName || !rightName || leftName === rightName) return false;
+    const leftMatch = leftName.match(NEW_PREFIX_RE);
+    const rightMatch = rightName.match(NEW_PREFIX_RE);
+    return Boolean(
+        (leftMatch && leftMatch[1].trim() === rightName) ||
+        (rightMatch && rightMatch[1].trim() === leftName)
+    );
+}
+
+export function isSaintCity(city) {
+    const name = normalizeCityName(city);
+    return Boolean(name && SAINT_PREFIX_RE.test(name));
+}
+
+export function isSaintOffMatch(leftCity, rightCity) {
+    return isSaintCity(leftCity) && isSaintCity(rightCity);
+}
+
+export function isAToZMatch(leftCity, rightCity) {
+    const firstA = getFirstAsciiLetter(normalizeCityName(leftCity));
+    const firstB = getFirstAsciiLetter(normalizeCityName(rightCity));
+    return (firstA === "a" && firstB === "z") || (firstA === "z" && firstB === "a");
 }
 
 /**
@@ -193,6 +273,33 @@ function sanitizeLoadedState(raw) {
     if (typeof raw.sameTerritoryWins === "number" && Number.isFinite(raw.sameTerritoryWins) && raw.sameTerritoryWins >= 0) {
         state.sameTerritoryWins = Math.floor(raw.sameTerritoryWins);
     }
+    if (typeof raw.twinCityWins === "number" && Number.isFinite(raw.twinCityWins) && raw.twinCityWins >= 0) {
+        state.twinCityWins = Math.floor(raw.twinCityWins);
+    }
+    if (typeof raw.identityCrisisWins === "number" && Number.isFinite(raw.identityCrisisWins) && raw.identityCrisisWins >= 0) {
+        state.identityCrisisWins = Math.floor(raw.identityCrisisWins);
+    }
+    if (typeof raw.nameInsideWins === "number" && Number.isFinite(raw.nameInsideWins) && raw.nameInsideWins >= 0) {
+        state.nameInsideWins = Math.floor(raw.nameInsideWins);
+    }
+    if (typeof raw.newVsOldWins === "number" && Number.isFinite(raw.newVsOldWins) && raw.newVsOldWins >= 0) {
+        state.newVsOldWins = Math.floor(raw.newVsOldWins);
+    }
+    if (typeof raw.saintOffWins === "number" && Number.isFinite(raw.saintOffWins) && raw.saintOffWins >= 0) {
+        state.saintOffWins = Math.floor(raw.saintOffWins);
+    }
+    if (typeof raw.aToZWins === "number" && Number.isFinite(raw.aToZWins) && raw.aToZWins >= 0) {
+        state.aToZWins = Math.floor(raw.aToZWins);
+    }
+    if (Array.isArray(raw.playedHours)) {
+        const hourSet = new Set();
+        for (const h of raw.playedHours) {
+            if (Number.isInteger(h) && h >= 0 && h <= 23) {
+                hourSet.add(h);
+            }
+        }
+        state.playedHours = Array.from(hourSet).sort((a, b) => a - b);
+    }
     if (raw.unlocked && typeof raw.unlocked === "object" && !Array.isArray(raw.unlocked)) {
         for (const [id, ts] of Object.entries(raw.unlocked)) {
             if (typeof id === "string" && typeof ts === "number" && Number.isFinite(ts)) {
@@ -264,11 +371,34 @@ export function loadBadgeState(storage = getDefaultStorage(), { forceReload = fa
     const hadBackfill = backfillStreak > state.bestStreak;
     state.bestStreak = backfillStreak;
 
+    // Backfill playedHours from temps_stats_v1 hourly correct guesses (no circular import)
+    let hadHourBackfill = false;
+    const rawStatsJson = safeReadStorage(storage, "temps_stats_v1");
+    if (rawStatsJson) {
+        try {
+            const parsedStats = JSON.parse(rawStatsJson);
+            if (Array.isArray(parsedStats?.hourly)) {
+                const hourSet = new Set(state.playedHours);
+                const beforeSize = hourSet.size;
+                for (let h = 0; h < Math.min(24, parsedStats.hourly.length); h++) {
+                    const correct = Number(parsedStats.hourly[h]?.correct) || 0;
+                    if (correct > 0) hourSet.add(h);
+                }
+                if (hourSet.size > beforeSize) {
+                    state.playedHours = Array.from(hourSet).sort((a, b) => a - b);
+                    hadHourBackfill = true;
+                }
+            }
+        } catch {
+            // Ignore malformed stats payload
+        }
+    }
+
     cachedState = state;
 
-    if (hadBackfill || !rawJson) {
+    if (hadBackfill || hadHourBackfill || !rawJson) {
         const unlockedNow = evaluateAndUnlock(state, { markUnseen: false });
-        if (hadBackfill || unlockedNow.length > 0) {
+        if (hadBackfill || hadHourBackfill || unlockedNow.length > 0) {
             saveBadgeState(storage, state);
         }
     }
@@ -345,6 +475,69 @@ export function evaluateBadgeProgress(badge, state) {
                 isMet: current >= badge.target
             };
         }
+        case "twinCityWins": {
+            const current = state.twinCityWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "identityCrisisWins": {
+            const current = state.identityCrisisWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "nameInsideWins": {
+            const current = state.nameInsideWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "newVsOldWins": {
+            const current = state.newVsOldWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "saintOffWins": {
+            const current = state.saintOffWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "aToZWins": {
+            const current = state.aToZWins || 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
+        case "playedHoursCount": {
+            const current = Array.isArray(state.playedHours) ? state.playedHours.length : 0;
+            return {
+                current,
+                target: badge.target,
+                ratio: badge.target > 0 ? Math.min(1, current / badge.target) : 1,
+                isMet: current >= badge.target
+            };
+        }
         default:
             return { current: 0, target: badge.target, ratio: 0, isMet: false };
     }
@@ -388,7 +581,7 @@ export function syncBadgesOnStartup(storage = getDefaultStorage()) {
  * Returns the array of newly unlocked badge definitions (if any).
  */
 export function recordCorrectGuess(
-    { leftCity, rightCity, leftTempC, rightTempC, score },
+    { leftCity, rightCity, leftTempC, rightTempC, score, now = new Date() },
     storage = getDefaultStorage()
 ) {
     const state = loadBadgeState(storage);
@@ -430,6 +623,33 @@ export function recordCorrectGuess(
 
     if (leftKey && rightKey && leftKey === rightKey) {
         state.sameTerritoryWins += 1;
+    }
+
+    const leftName = normalizeCityName(leftCity);
+    const rightName = normalizeCityName(rightCity);
+    if (leftName && rightName && leftName === rightName && leftKey && rightKey && leftKey !== rightKey) {
+        state.twinCityWins += 1;
+    }
+
+    if (isIdentityCrisisMatch(leftCity, rightCity)) {
+        state.identityCrisisWins += 1;
+    }
+    if (isNameInsideMatch(leftCity, rightCity)) {
+        state.nameInsideWins += 1;
+    }
+    if (isNewVsOldMatch(leftCity, rightCity)) {
+        state.newVsOldWins += 1;
+    }
+    if (isSaintOffMatch(leftCity, rightCity)) {
+        state.saintOffWins += 1;
+    }
+    if (isAToZMatch(leftCity, rightCity)) {
+        state.aToZWins += 1;
+    }
+
+    const hour = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getHours() : new Date().getHours();
+    if (Number.isInteger(hour) && hour >= 0 && hour <= 23 && !state.playedHours.includes(hour)) {
+        state.playedHours = [...state.playedHours, hour].sort((a, b) => a - b);
     }
 
     const newlyUnlocked = evaluateAndUnlock(state, { markUnseen: true });

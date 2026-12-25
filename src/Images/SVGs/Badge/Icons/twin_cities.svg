@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Twin Cities badge icon">
+  <defs>
+    <linearGradient id="tc-tower-dark-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="48%" stop-color="#294D41" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="tc-tower-mid-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#385E52" />
+      <stop offset="52%" stop-color="#223B33" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="tc-tower-outer-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="55%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="tc-tower-dark-r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="48%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="tc-tower-mid-r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="52%" stop-color="#26473C" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="tc-tower-outer-r" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#528273" />
+      <stop offset="55%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="tc-stroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <linearGradient id="tc-divider" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#76B19E" stop-opacity="0.18" />
+      <stop offset="20%" stop-color="#385E52" />
+      <stop offset="50%" stop-color="#162E26" />
+      <stop offset="80%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#76B19E" stop-opacity="0.18" />
+    </linearGradient>
+    <linearGradient id="tc-window" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="100%" stop-color="#B4E6D5" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle negative-space halo framing the central y-axis mirror line -->
+  <line x1="50" y1="15" x2="50" y2="83" stroke="#EEFFF9" stroke-width="4.4" stroke-linecap="round" opacity="0.65" />
+
+  <!-- Hair-thin y-axis mirror symmetry line -->
+  <line x1="50" y1="15" x2="50" y2="83" stroke="url(#tc-divider)" stroke-width="2.0" stroke-linecap="round" stroke-dasharray="4.5 3.6" />
+
+  <!-- Left city skyline -->
+  <g stroke-linejoin="round">
+    <!-- Tall inner skyscraper spire -->
+    <line x1="41.5" y1="19" x2="41.5" y2="28" stroke="#162E26" stroke-width="2.3" stroke-linecap="round" />
+
+    <!-- Mid-rise stepped tower (behind inner skyscraper & outer block) -->
+    <path d="M 24.5 72 L 24.5 41.5 Q 24.5 39.8 26.2 39.8 L 27.6 39.8 L 27.6 36.8 Q 27.6 35.4 29 35.4 L 31.4 35.4 Q 32.8 35.4 32.8 36.8 L 32.8 39.8 L 34.8 39.8 L 34.8 72 Z"
+          fill="url(#tc-tower-mid-l)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <!-- Tall inner signature skyscraper with diagonal roofline facing the mirror axis -->
+    <path d="M 33.4 72 L 33.4 33.6 Q 33.4 32.2 34.6 31.5 L 43.3 26.4 Q 45.2 25.3 45.2 27.5 L 45.2 72 Z"
+          fill="url(#tc-tower-dark-l)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <!-- Outer sloped foreground block -->
+    <path d="M 16.5 72 L 16.5 55.2 Q 16.5 53.7 17.9 53.2 L 24.5 50.6 Q 26.0 50.0 26.0 51.6 L 26.0 72 Z"
+          fill="url(#tc-tower-outer-l)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <!-- Crisp bevel highlights along sunlit edges -->
+    <path d="M 35.2 33.0 L 43.3 28.4 L 43.3 68.5"
+          fill="none" stroke="#EEFFF9" stroke-width="1.25" stroke-linecap="round" opacity="0.42" />
+    <path d="M 18.2 55.0 L 24.1 52.6"
+          fill="none" stroke="#EEFFF9" stroke-width="1.15" stroke-linecap="round" opacity="0.42" />
+
+    <!-- Bold pale-mint window cutouts for crisp readability at small badge sizes -->
+    <g fill="url(#tc-window)" opacity="0.9">
+      <!-- Inner skyscraper windows -->
+      <rect x="36.3" y="37.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="35.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="45.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="43.8" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="53.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="52.4" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="61.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="61.0" width="2.5" height="4.4" rx="0.8" />
+      <!-- Mid-rise tower windows -->
+      <rect x="27.8" y="44.2" width="3.0" height="3.2" rx="0.7" />
+      <rect x="27.8" y="50.8" width="3.0" height="3.2" rx="0.7" />
+      <rect x="27.8" y="57.4" width="3.0" height="3.2" rx="0.7" />
+      <!-- Outer block windows -->
+      <rect x="19.6" y="57.5" width="3.2" height="3.2" rx="0.7" />
+      <rect x="19.6" y="63.4" width="3.2" height="3.2" rx="0.7" />
+    </g>
+
+    <!-- Crisp ground horizon & subtle mirrored base echo -->
+    <line x1="14.5" y1="72" x2="46.5" y2="72" stroke="#162E26" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="21.0" y1="76.5" x2="44.5" y2="76.5" stroke="#4C8573" stroke-width="1.9" stroke-linecap="round" opacity="0.6" />
+    <line x1="29.0" y1="80.5" x2="42.5" y2="80.5" stroke="#6BA190" stroke-width="1.6" stroke-linecap="round" opacity="0.42" />
+  </g>
+
+  <!-- Right city skyline: exact y-axis mirror image of the left city across x = 50 -->
+  <g transform="translate(100 0) scale(-1 1)" stroke-linejoin="round">
+    <line x1="41.5" y1="19" x2="41.5" y2="28" stroke="#162E26" stroke-width="2.3" stroke-linecap="round" />
+
+    <path d="M 24.5 72 L 24.5 41.5 Q 24.5 39.8 26.2 39.8 L 27.6 39.8 L 27.6 36.8 Q 27.6 35.4 29 35.4 L 31.4 35.4 Q 32.8 35.4 32.8 36.8 L 32.8 39.8 L 34.8 39.8 L 34.8 72 Z"
+          fill="url(#tc-tower-mid-r)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <path d="M 33.4 72 L 33.4 33.6 Q 33.4 32.2 34.6 31.5 L 43.3 26.4 Q 45.2 25.3 45.2 27.5 L 45.2 72 Z"
+          fill="url(#tc-tower-dark-r)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <path d="M 16.5 72 L 16.5 55.2 Q 16.5 53.7 17.9 53.2 L 24.5 50.6 Q 26.0 50.0 26.0 51.6 L 26.0 72 Z"
+          fill="url(#tc-tower-outer-r)" stroke="url(#tc-stroke)" stroke-width="2.0" />
+
+    <path d="M 35.2 33.0 L 43.3 28.4 L 43.3 68.5"
+          fill="none" stroke="#EEFFF9" stroke-width="1.25" stroke-linecap="round" opacity="0.46" />
+    <path d="M 18.2 55.0 L 24.1 52.6"
+          fill="none" stroke="#EEFFF9" stroke-width="1.15" stroke-linecap="round" opacity="0.46" />
+
+    <g fill="url(#tc-window)" opacity="0.9">
+      <rect x="36.3" y="37.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="35.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="45.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="43.8" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="53.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="52.4" width="2.5" height="4.4" rx="0.8" />
+      <rect x="36.3" y="61.2" width="2.5" height="4.4" rx="0.8" />
+      <rect x="40.2" y="61.0" width="2.5" height="4.4" rx="0.8" />
+      <rect x="27.8" y="44.2" width="3.0" height="3.2" rx="0.7" />
+      <rect x="27.8" y="50.8" width="3.0" height="3.2" rx="0.7" />
+      <rect x="27.8" y="57.4" width="3.0" height="3.2" rx="0.7" />
+      <rect x="19.6" y="57.5" width="3.2" height="3.2" rx="0.7" />
+      <rect x="19.6" y="63.4" width="3.2" height="3.2" rx="0.7" />
+    </g>
+
+    <line x1="14.5" y1="72" x2="46.5" y2="72" stroke="#162E26" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="21.0" y1="76.5" x2="44.5" y2="76.5" stroke="#4C8573" stroke-width="1.9" stroke-linecap="round" opacity="0.6" />
+    <line x1="29.0" y1="80.5" x2="42.5" y2="80.5" stroke="#6BA190" stroke-width="1.6" stroke-linecap="round" opacity="0.42" />
+  </g>
+</svg>
