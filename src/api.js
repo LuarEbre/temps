@@ -1,8 +1,11 @@
 import { safeHttpsUrl } from "./security.js";
+import { resolveFlagCode } from "./flags.js";
 
 const WEATHER_TTL_MS = 1_200_000; // 20 minutes
 const PEXELS_CLIENT_TTL_MS = 604_800_000; // 7 days
 const PEXELS_STORAGE_KEY = "temps_pexels_cache_v1";
+const FALLBACK_MANIFEST_URL = "/fallbacks.json";
+const FALLBACK_IMAGES_BASE = "/Images/Fallbacks";
 const MAX_PEXELS_MEMORY = 300;
 const MAX_WEATHER_MEMORY = 500;
 const MAX_PINNED_IMAGES = 36;
@@ -20,6 +23,9 @@ const pinnedImages = new Map();
 let storageLoaded = false;
 let weatherFlushScheduled = false;
 let pexelsFlushScheduled = false;
+let fallbackManifest = null;
+let fallbackManifestPromise = null;
+let fallbackIndexByCode = null;
 
 export function _clearClientCachesForTests() {
     pexelsQueryCache.clear();
@@ -32,6 +38,96 @@ export function _clearClientCachesForTests() {
     storageLoaded = false;
     weatherFlushScheduled = false;
     pexelsFlushScheduled = false;
+    fallbackManifest = null;
+    fallbackManifestPromise = null;
+    fallbackIndexByCode = null;
+}
+
+export function _setFallbackManifestForTests(manifest) {
+    fallbackManifest = manifest && typeof manifest === "object" ? manifest : null;
+    fallbackManifestPromise = null;
+    fallbackIndexByCode = null;
+}
+
+function getFallbackCandidates(manifest, code) {
+    if (!fallbackIndexByCode) {
+        fallbackIndexByCode = new Map();
+        for (const [key, entry] of Object.entries(manifest)) {
+            if (!entry || typeof entry !== "object") continue;
+            const variantMatch = key.match(/^(.+)_(\d+)$/);
+            const baseCode = variantMatch ? variantMatch[1] : key;
+            let list = fallbackIndexByCode.get(baseCode);
+            if (!list) {
+                list = [];
+                fallbackIndexByCode.set(baseCode, list);
+            }
+            list.push({ key, entry });
+        }
+    }
+    return fallbackIndexByCode.get(code) || [];
+}
+
+async function loadFallbackManifest() {
+    if (fallbackManifest) return fallbackManifest;
+    if (fallbackManifestPromise) return fallbackManifestPromise;
+    if (typeof fetch !== "function") return null;
+
+    fallbackManifestPromise = fetch(FALLBACK_MANIFEST_URL)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+            if (data && typeof data === "object") {
+                fallbackManifest = data;
+                fallbackIndexByCode = null;
+                return data;
+            }
+            return null;
+        })
+        .catch(() => null)
+        .finally(() => {
+            fallbackManifestPromise = null;
+        });
+    return fallbackManifestPromise;
+}
+
+async function getTerritoryFallbackImage(city, priority = "auto") {
+    const code = resolveFlagCode(city);
+    if (!code) return null;
+    const manifest = await loadFallbackManifest();
+    if (!manifest) return null;
+
+    const candidates = getFallbackCandidates(manifest, code);
+    if (candidates.length === 0) return null;
+
+    // Pick randomly when multiple variants exist (e.g., DE, DE_1, DE_2, ...), rotating on decode failure
+    const startIdx = candidates.length > 1 ? Math.floor(Math.random() * candidates.length) : 0;
+    for (let offset = 0; offset < candidates.length; offset++) {
+        const { key, entry } = candidates[(startIdx + offset) % candidates.length];
+        const fileName = typeof entry.file === "string" && /^[A-Za-z0-9_.-]+$/.test(entry.file)
+            ? entry.file
+            : `${key}.webp`;
+        const url = `${FALLBACK_IMAGES_BASE}/${encodeURIComponent(fileName)}`;
+
+        if (typeof Image !== "undefined") {
+            const loaded = await preloadImage(url, priority);
+            if (!loaded) continue;
+        }
+
+        const provider = entry.source === "Wikimedia Commons" ? "Wikimedia Commons" : "Pexels";
+        const defaultLink = provider === "Wikimedia Commons"
+            ? "https://commons.wikimedia.org"
+            : "https://www.pexels.com";
+
+        return [{
+            url,
+            photographer: typeof entry.photographer === "string" && entry.photographer.trim()
+                ? entry.photographer.trim()
+                : provider,
+            photographerLink: safeHttpsUrl(entry.pageUrl, ALLOWED_PROFILE_HOSTS) || defaultLink,
+            provider
+        }];
+    }
+
+    return null;
 }
 
 function setBounded(map, key, value, maxSize) {
@@ -277,58 +373,56 @@ export async function fetchCityImage(city, { priority = "auto" } = {}) {
 
     try {
         const photos = await fetchPexelsPhotos(searchQuery, count);
-        if (!photos || photos.length === 0) {
-            return null;
-        }
+        if (photos && photos.length > 0) {
+            const startIdx = isObscure ? Math.floor(Math.random() * photos.length) : 0;
+            const canPreloadInBrowser = typeof Image !== "undefined";
+            const maxAttempts = canPreloadInBrowser ? Math.min(photos.length, 6) : 1;
+            const useLarge2x = shouldUseLarge2x();
 
-        const startIdx = isObscure ? Math.floor(Math.random() * photos.length) : 0;
-        const canPreloadInBrowser = typeof Image !== "undefined";
-        const maxAttempts = canPreloadInBrowser ? Math.min(photos.length, 6) : 1;
-        const useLarge2x = shouldUseLarge2x();
+            for (let offset = 0; offset < maxAttempts; offset++) {
+                const selected = photos[(startIdx + offset) % photos.length];
+                const rawCandidates = useLarge2x
+                    ? [selected.large2x, selected.url]
+                    : [selected.url, selected.large2x];
 
-        for (let offset = 0; offset < maxAttempts; offset++) {
-            const selected = photos[(startIdx + offset) % photos.length];
-            const rawCandidates = useLarge2x
-                ? [selected.large2x, selected.url]
-                : [selected.url, selected.large2x];
+                const seenUrls = new Set();
+                for (const rawCandidate of rawCandidates) {
+                    const chosenUrl = safeHttpsUrl(rawCandidate, ALLOWED_IMAGE_HOSTS);
+                    if (!chosenUrl || seenUrls.has(chosenUrl)) continue;
+                    seenUrls.add(chosenUrl);
 
-            const seenUrls = new Set();
-            for (const rawCandidate of rawCandidates) {
-                const chosenUrl = safeHttpsUrl(rawCandidate, ALLOWED_IMAGE_HOSTS);
-                if (!chosenUrl || seenUrls.has(chosenUrl)) continue;
-                seenUrls.add(chosenUrl);
+                    const isWikimedia = chosenUrl.includes("wikimedia.org");
+                    const resolvedUrl = (canPreloadInBrowser && isWikimedia)
+                        ? `/.netlify/functions/pexels?image=${encodeURIComponent(chosenUrl)}`
+                        : chosenUrl;
 
-                const isWikimedia = chosenUrl.includes("wikimedia.org");
-                const resolvedUrl = (canPreloadInBrowser && isWikimedia)
-                    ? `/.netlify/functions/pexels?image=${encodeURIComponent(chosenUrl)}`
-                    : chosenUrl;
+                    if (canPreloadInBrowser) {
+                        const loadedUrl = await preloadImage(resolvedUrl, priority);
+                        if (!loadedUrl) continue;
+                    }
 
-                if (canPreloadInBrowser) {
-                    const loadedUrl = await preloadImage(resolvedUrl, priority);
-                    if (!loadedUrl) continue;
+                    const provider = typeof selected.provider === "string" && selected.provider
+                        ? selected.provider
+                        : (isWikimedia ? "Wikimedia Commons" : "Pexels");
+
+                    return [{
+                        url: resolvedUrl,
+                        photographer: typeof selected.photographer === "string" ? selected.photographer : provider,
+                        photographerLink: safeHttpsUrl(
+                            selected.photographerLink,
+                            ALLOWED_PROFILE_HOSTS
+                        ) || (provider === "Wikimedia Commons" ? "https://commons.wikimedia.org" : "https://www.pexels.com"),
+                        provider
+                    }];
                 }
-
-                const provider = typeof selected.provider === "string" && selected.provider
-                    ? selected.provider
-                    : (isWikimedia ? "Wikimedia Commons" : "Pexels");
-
-                return [{
-                    url: resolvedUrl,
-                    photographer: typeof selected.photographer === "string" ? selected.photographer : provider,
-                    photographerLink: safeHttpsUrl(
-                        selected.photographerLink,
-                        ALLOWED_PROFILE_HOSTS
-                    ) || (provider === "Wikimedia Commons" ? "https://commons.wikimedia.org" : "https://www.pexels.com"),
-                    provider
-                }];
             }
         }
-
-        return null;
     } catch (error) {
-        console.error(`Pexels API error: displaying placeholder image for ${city.city_ascii}`, error);
-        return null;
+        console.error(`Pexels API error: trying territory fallback for ${city.city_ascii}`, error);
     }
+
+    // Guaranteed local 1080p WebP territory fallback with persistent attribution
+    return getTerritoryFallbackImage(city, priority);
 }
 
 /**
