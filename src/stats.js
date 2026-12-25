@@ -102,6 +102,7 @@ function createEmptyStats() {
         hottestTemp: null,
         pbRunKiller: null,
         longestSameDir: 0,
+        mostCloseCallsInRun: 0,
         dailyPlayed: 0,
         lastDailyDate: null,
         dailyScoreSum: 0,
@@ -276,6 +277,7 @@ function sanitizeStats(raw) {
     stats.hottestTemp = sanitizeTempRecord(raw.hottestTemp);
     stats.pbRunKiller = sanitizePbRunKiller(raw.pbRunKiller);
     stats.longestSameDir = nonNegInt(raw.longestSameDir);
+    stats.mostCloseCallsInRun = nonNegInt(raw.mostCloseCallsInRun);
     stats.dailyPlayed = nonNegInt(raw.dailyPlayed);
     stats.lastDailyDate = sanitizeUtcDateString(raw.lastDailyDate);
     stats.dailyScoreSum = nonNegInt(raw.dailyScoreSum);
@@ -601,6 +603,7 @@ export function recordGameOver(
     {
         finalStreak = 0,
         runStartBest = 0,
+        runCloseCalls = 0,
         cityA,
         cityB,
         tempAC,
@@ -619,6 +622,11 @@ export function recordGameOver(
 
     stats.totalRuns += 1;
     stats.runScoreSum += safeStreak;
+
+    const safeRunCloseCalls = nonNegInt(runCloseCalls);
+    if (safeRunCloseCalls > stats.mostCloseCallsInRun) {
+        stats.mostCloseCallsInRun = safeRunCloseCalls;
+    }
 
     if (safeStreak > stats.bestStreak) {
         stats.bestStreak = safeStreak;
@@ -865,19 +873,52 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
         sections: [
             {
                 title: "Overview",
+                rows: [
+                    {
+                        cols: 2,
+                        items: [
+                            {
+                                label: "Highest Streak",
+                                value: String(stats.bestStreak),
+                                sub: stats.bestStreakDate || ""
+                            },
+                            { label: "Average Streak", value: avgStreak }
+                        ]
+                    },
+                    {
+                        cols: 2,
+                        items: [
+                            {
+                                label: "Total Guesses",
+                                value: `${totalGuesses} (${stats.correctGuesses} ✓ / ${stats.incorrectGuesses} ✗)`,
+                                sub: `Accuracy: ${accuracy}`
+                            },
+                            { label: "Total Runs", value: String(stats.totalRuns) }
+                        ]
+                    },
+                    {
+                        cols: 3,
+                        items: [
+                            { label: "Most Close Calls in a Single Run", value: String(stats.mostCloseCallsInRun) },
+                            { label: "Exact Ties", value: String(stats.exactTies) },
+                            { label: "Longest Same-Button Streak", value: String(stats.longestSameDir) }
+                        ]
+                    }
+                ],
                 items: [
                     {
                         label: "Highest Streak",
                         value: String(stats.bestStreak),
                         sub: stats.bestStreakDate || ""
                     },
+                    { label: "Average Streak", value: avgStreak },
                     {
                         label: "Total Guesses",
                         value: `${totalGuesses} (${stats.correctGuesses} ✓ / ${stats.incorrectGuesses} ✗)`,
                         sub: `Accuracy: ${accuracy}`
                     },
-                    { label: "Average Streak", value: avgStreak },
                     { label: "Total Runs", value: String(stats.totalRuns) },
+                    { label: "Most Close Calls in a Single Run", value: String(stats.mostCloseCallsInRun) },
                     { label: "Exact Ties", value: String(stats.exactTies) },
                     { label: "Longest Same-Button Streak", value: String(stats.longestSameDir) }
                 ]

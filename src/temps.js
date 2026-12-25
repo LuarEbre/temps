@@ -143,6 +143,7 @@ let runStats = {
     runStartBest: 0,
     lastDir: null,
     currentDirStreak: 0,
+    currentRunCloseCalls: 0,
     countedRunStartCity: false,
     isCustomSeed: false
 };
@@ -408,6 +409,7 @@ function resetRunStats(isCustomSeed = false) {
         runStartBest: loadStats().bestStreak,
         lastDir: null,
         currentDirStreak: 0,
+        currentRunCloseCalls: 0,
         countedRunStartCity: false,
         isCustomSeed: Boolean(isCustomSeed)
     };
@@ -434,6 +436,7 @@ function persistCurrentSession(status = "active", lossMatchup = null) {
         runStartBest: runStats.runStartBest,
         lastDir: runStats.lastDir,
         currentDirStreak: runStats.currentDirStreak,
+        currentRunCloseCalls: runStats.currentRunCloseCalls,
         countedRunStartCity: runStats.countedRunStartCity,
         isCustomSeed: runStats.isCustomSeed
     });
@@ -1193,11 +1196,14 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
         currentDirStreak: runStats.currentDirStreak,
         mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
     });
+    const isCloseCall = Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
+    if (isCloseCall) {
+        runStats.currentRunCloseCalls += 1;
+    }
     runStats.lastDir = dirState.lastDir;
     runStats.currentDirStreak = dirState.currentDirStreak;
     persistCurrentSession("active");
 
-    const isCloseCall = Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
     audioManager.playCorrectGuess({ streak: gameStates.score, isCloseCall });
 
     const prevTrackedId = lastTrackedBadgeId;
@@ -1274,11 +1280,14 @@ function handleClick(choice) {
             mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
         });
         const runStartBest = runStats.runStartBest;
+        const runCloseCalls = runStats.currentRunCloseCalls;
         runStats.lastDir = null;
         runStats.currentDirStreak = 0;
+        runStats.currentRunCloseCalls = 0;
         recordGameOver({
             finalStreak: gameStates.score,
             runStartBest,
+            runCloseCalls,
             cityA: leftSlot.city,
             cityB: rightSlot.city,
             tempAC: leftTemp,
@@ -1527,6 +1536,7 @@ function handleRouting() {
                 runStartBest: savedSession.runStartBest || 0,
                 lastDir: savedSession.lastDir || null,
                 currentDirStreak: savedSession.currentDirStreak || 0,
+                currentRunCloseCalls: savedSession.currentRunCloseCalls || 0,
                 countedRunStartCity: Boolean(savedSession.countedRunStartCity),
                 isCustomSeed: Boolean(savedSession.isCustomSeed)
             };
@@ -1544,6 +1554,7 @@ function handleRouting() {
                 runStartBest: savedSession.runStartBest || 0,
                 lastDir: savedSession.lastDir || null,
                 currentDirStreak: savedSession.currentDirStreak || 0,
+                currentRunCloseCalls: savedSession.currentRunCloseCalls || 0,
                 countedRunStartCity: Boolean(savedSession.countedRunStartCity),
                 isCustomSeed: false
             };
@@ -1584,6 +1595,7 @@ function handleRouting() {
                 runStartBest: savedSession.runStartBest || 0,
                 lastDir: savedSession.lastDir || null,
                 currentDirStreak: savedSession.currentDirStreak || 0,
+                currentRunCloseCalls: savedSession.currentRunCloseCalls || 0,
                 countedRunStartCity: Boolean(savedSession.countedRunStartCity),
                 isCustomSeed: Boolean(savedSession.isCustomSeed)
             };
