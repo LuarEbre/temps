@@ -1724,7 +1724,7 @@ dialog.settings-dialog::backdrop {
     );
 }
 
-.color-popup.red-filter, .color-popup.blue-filter {
+.color-popup.red-filter, .color-popup.blue-filter, .color-popup.grey-filter {
     opacity: 1;
 
     transition-duration: 50ms; 
@@ -1737,6 +1737,10 @@ dialog.settings-dialog::backdrop {
 
 .color-popup.blue-filter {
     background-color: #07c1ce50;
+}
+
+.color-popup.grey-filter {
+    background-color: #9aa8a350;
 }
 
 .split-left {

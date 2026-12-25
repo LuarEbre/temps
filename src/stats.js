@@ -1,4 +1,4 @@
-import { BADGES_STORAGE_KEY, normalizeTerritoryKey } from "./badges.js";
+import { BADGES_STORAGE_KEY, TIE_EPSILON_DECIMALS, isExactTie as isExactTieTemp, normalizeTerritoryKey } from "./badges.js";
 
 export const STATS_STORAGE_KEY = "temps_stats_v1";
 export const STATS_SCHEMA_VERSION = 3;
@@ -6,7 +6,7 @@ export const MIN_COUNTRY_GAMES = 3;
 export const MIN_HOUR_GAMES = 1;
 
 export const STATS_CONFIG = Object.freeze({
-    TIE_EPSILON_DECIMALS: 1,
+    TIE_EPSILON_DECIMALS,
     EXACT_TIE_EXCLUDED_FROM_CLOSEST_WIN: true,
     EXACT_TIE_EXCLUDED_FROM_CLOSEST_LOSS: true,
     COUNT_CUSTOM_SEEDS_IN_STATS: true,
@@ -436,10 +436,7 @@ export function recordResolvedRound(
         Number.isFinite(tempAC) &&
         typeof tempBC === "number" &&
         Number.isFinite(tempBC);
-    const scale = 10 ** STATS_CONFIG.TIE_EPSILON_DECIMALS;
-    const isExactTie =
-        Boolean(isTie) ||
-        (hasTemps && Math.round(tempAC * scale) === Math.round(tempBC * scale));
+    const isExactTie = Boolean(isTie) || (hasTemps && isExactTieTemp(tempAC, tempBC));
 
     if (isWin) {
         stats.correctGuesses += 1;
@@ -694,14 +691,14 @@ export function recordGameOver(
 
 function formatTemp(tempC, unit) {
     if (typeof tempC !== "number" || !Number.isFinite(tempC)) return "—";
-    if (unit === "F") return `${((tempC * 9) / 5 + 32).toFixed(1)}°F`;
-    return `${tempC.toFixed(1)}°C`;
+    if (unit === "F") return `${((tempC * 9) / 5 + 32).toFixed(2)}°F`;
+    return `${tempC.toFixed(2)}°C`;
 }
 
 function formatDelta(diffC, unit) {
     if (typeof diffC !== "number" || !Number.isFinite(diffC)) return "—";
-    if (unit === "F") return `Δ ${(diffC * 1.8).toFixed(1)}°F`;
-    return `Δ ${diffC.toFixed(1)}°C`;
+    if (unit === "F") return `Δ ${(diffC * 1.8).toFixed(2)}°F`;
+    return `Δ ${diffC.toFixed(2)}°C`;
 }
 
 function formatPct(num, den) {

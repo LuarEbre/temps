@@ -1,5 +1,19 @@
 export const BADGES_STORAGE_KEY = "temps_badges_v1";
 export const CLOSE_CALL_THRESHOLD_C = 0.5;
+export const TIE_EPSILON_DECIMALS = 2;
+
+export function isExactTie(tempAC, tempBC) {
+    if (
+        typeof tempAC !== "number" ||
+        !Number.isFinite(tempAC) ||
+        typeof tempBC !== "number" ||
+        !Number.isFinite(tempBC)
+    ) {
+        return false;
+    }
+    const scale = 10 ** TIE_EPSILON_DECIMALS;
+    return Math.round(tempAC * scale) === Math.round(tempBC * scale);
+}
 
 const SAFE_SVG_PATH_RE = /^\/Images\/SVGs\/[A-Za-z0-9/_\-.]+\.svg$/;
 
@@ -597,7 +611,8 @@ export function recordCorrectGuess(
         Number.isFinite(rightTempC)
     ) {
         const diff = Math.abs(leftTempC - rightTempC);
-        if (diff <= CLOSE_CALL_THRESHOLD_C + 1e-9) {
+        const exactTie = isExactTie(leftTempC, rightTempC);
+        if (!exactTie && diff <= CLOSE_CALL_THRESHOLD_C + 1e-9) {
             state.closeCalls += 1;
         }
 
@@ -733,16 +748,16 @@ export function getStoredTemperatureUnit(storage = getDefaultStorage()) {
 
 function formatTempForUnit(tempC, unit) {
     if (unit === "F") {
-        return `${((tempC * 9) / 5 + 32).toFixed(1)}°F`;
+        return `${((tempC * 9) / 5 + 32).toFixed(2)}°F`;
     }
-    return `${tempC.toFixed(1)}°C`;
+    return `${tempC.toFixed(2)}°C`;
 }
 
 function formatTempDeltaForUnit(diffC, unit) {
     if (unit === "F") {
-        return `${((diffC * 9) / 5).toFixed(1)}°F`;
+        return `${((diffC * 9) / 5).toFixed(2)}°F`;
     }
-    return `${diffC.toFixed(1)}°C`;
+    return `${diffC.toFixed(2)}°C`;
 }
 
 export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {

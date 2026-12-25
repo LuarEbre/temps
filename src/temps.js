@@ -7,6 +7,7 @@ import { initBadgeDrawers } from "./badgeDrawer.js";
 import {
     CLOSE_CALL_THRESHOLD_C,
     getTrackedBadgeDisplayState,
+    isExactTie,
     onBadgesChanged,
     recordCorrectGuess,
     registerTerritoryCatalog
@@ -1196,7 +1197,8 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
         currentDirStreak: runStats.currentDirStreak,
         mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
     });
-    const isCloseCall = Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
+    const isCloseCall = !isTie && !isExactTie(leftSlot.weather.temperature, rightSlot.weather.temperature) &&
+        Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
     if (isCloseCall) {
         runStats.currentRunCloseCalls += 1;
     }
@@ -1236,9 +1238,9 @@ function handleClick(choice) {
     const leftTemp = leftSlot.weather.temperature;
     const rightTemp = rightSlot.weather.temperature;
 
-    // If both temperatures are equal, both buttons advance the game.
-    if (leftTemp === rightTemp) {
-        handleWinningRound(choice === "higher" ? "red" : "blue", leftSlot, rightSlot, choice, true);
+    // If both temperatures match at 2-decimal display precision, both buttons advance the game.
+    if (isExactTie(leftTemp, rightTemp)) {
+        handleWinningRound("grey", leftSlot, rightSlot, choice, true);
         return;
     }
 
@@ -1333,7 +1335,7 @@ function handleClick(choice) {
 }
 
 function flashFilter(color) {
-    if (color !== "red" && color !== "blue") return;
+    if (color !== "red" && color !== "blue" && color !== "grey") return;
     DOM.popUpLeft.classList.add(`${color}-filter`);
     DOM.popUpRight.classList.add(`${color}-filter`);
 
