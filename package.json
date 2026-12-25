@@ -5,7 +5,9 @@
   "main": "src/temps.js",
   "scripts": {
     "test": "node --test tests/security-and-perf.test.js",
-    "netlify:dev": "netlify dev"
+    "netlify:dev": "netlify dev",
+    "curate:r2": "node r2-curator/server.cjs",
+    "explore:assets": "node asset-explorer/server.cjs"
   },
   "repository": {
     "type": "git",
