@@ -948,7 +948,7 @@
     "tz": "Asia/Kuwait"
   },
   {
-    "city_ascii": "Al Jahra'",
+    "city_ascii": "Al Jahra",
     "lat": 29.35,
     "lng": 47.6833,
     "country": "Kuwait",
@@ -2820,7 +2820,7 @@
     "tz": "Asia/Dubai"
   },
   {
-    "city_ascii": "`Ajman",
+    "city_ascii": "Ajman",
     "lat": 25.4136,
     "lng": 55.4456,
     "country": "United Arab Emirates",
@@ -2832,7 +2832,7 @@
     "tz": "Asia/Dubai"
   },
   {
-    "city_ascii": "Ra's al Khaymah",
+    "city_ascii": "Ras al Khaymah",
     "lat": 25.7667,
     "lng": 55.95,
     "country": "United Arab Emirates",
@@ -3000,7 +3000,7 @@
     "tz": "Asia/Qatar"
   },
   {
-    "city_ascii": "Nu'ayjah",
+    "city_ascii": "Nuayjah",
     "lat": 25.2525,
     "lng": 51.5592,
     "country": "Qatar",
@@ -3024,7 +3024,7 @@
     "tz": "Asia/Qatar"
   },
   {
-    "city_ascii": "Az Za'ayin",
+    "city_ascii": "Az Zaayin",
     "lat": 25.5669,
     "lng": 51.4847,
     "country": "Qatar",
@@ -3036,7 +3036,7 @@
     "tz": "Asia/Qatar"
   },
   {
-    "city_ascii": "Umm Salal 'Ali",
+    "city_ascii": "Umm Salal Ali",
     "lat": 25.4697,
     "lng": 51.3975,
     "country": "Qatar",
@@ -4284,7 +4284,7 @@
     "tz": "Africa/Asmara"
   },
   {
-    "city_ascii": "Ghinda'e",
+    "city_ascii": "Ghindae",
     "lat": 15.45,
     "lng": 39.0833,
     "country": "Eritrea",
@@ -4308,7 +4308,7 @@
     "tz": "Africa/Asmara"
   },
   {
-    "city_ascii": "Dek'emhare",
+    "city_ascii": "Dekemhare",
     "lat": 15.0667,
     "lng": 39.0333,
     "country": "Eritrea",
@@ -4320,7 +4320,7 @@
     "tz": "Africa/Asmara"
   },
   {
-    "city_ascii": "Ak'ordat",
+    "city_ascii": "Akordat",
     "lat": 15.55,
     "lng": 37.8833,
     "country": "Eritrea",
@@ -5112,7 +5112,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "Ya`bad",
+    "city_ascii": "Yabad",
     "lat": 32.4457,
     "lng": 35.1682,
     "country": "West Bank",
@@ -8964,7 +8964,7 @@
     "tz": "Asia/Tbilisi"
   },
   {
-    "city_ascii": "Zest'aponi",
+    "city_ascii": "Zestaponi",
     "lat": 42.1092,
     "lng": 43.036,
     "country": "Georgia",
@@ -11496,7 +11496,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Bahla'",
+    "city_ascii": "Bahla",
     "lat": 22.9789,
     "lng": 57.3047,
     "country": "Oman",
@@ -11520,7 +11520,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Sama'il",
+    "city_ascii": "Samail",
     "lat": 23.2984,
     "lng": 57.9531,
     "country": "Oman",
@@ -11532,7 +11532,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Al `Amirat",
+    "city_ascii": "Al Amirat",
     "lat": 23.5224,
     "lng": 58.4987,
     "country": "Oman",
@@ -11568,7 +11568,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Al Madrah Sama'il",
+    "city_ascii": "Al Madrah Samail",
     "lat": 23.3103,
     "lng": 57.9455,
     "country": "Oman",
@@ -11604,7 +11604,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Ibra'",
+    "city_ascii": "Ibra",
     "lat": 22.6906,
     "lng": 58.5334,
     "country": "Oman",
@@ -11664,7 +11664,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Fanja'",
+    "city_ascii": "Fanja",
     "lat": 23.4579,
     "lng": 58.0986,
     "country": "Oman",
@@ -11712,7 +11712,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "Hayma'",
+    "city_ascii": "Hayma",
     "lat": 19.9333,
     "lng": 56.3167,
     "country": "Oman",
@@ -11736,7 +11736,7 @@
     "tz": "Asia/Muscat"
   },
   {
-    "city_ascii": "`Ibri",
+    "city_ascii": "Ibri",
     "lat": 23.2325,
     "lng": 56.4973,
     "country": "Oman",
@@ -14808,7 +14808,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Az Zarqa'",
+    "city_ascii": "Az Zarqa",
     "lat": 32.0833,
     "lng": 36.1,
     "country": "Jordan",
@@ -14868,7 +14868,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "`Ajlun",
+    "city_ascii": "Ajlun",
     "lat": 32.3325,
     "lng": 35.7517,
     "country": "Jordan",
@@ -14880,7 +14880,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Al `Aqabah",
+    "city_ascii": "Al Aqabah",
     "lat": 29.5322,
     "lng": 35.0061,
     "country": "Jordan",
@@ -14940,7 +14940,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Ma`an",
+    "city_ascii": "Maan",
     "lat": 30.1962,
     "lng": 35.7341,
     "country": "Jordan",
@@ -14976,7 +14976,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Dayr Abu Sa`id",
+    "city_ascii": "Dayr Abu Said",
     "lat": 32.5025,
     "lng": 35.6922,
     "country": "Jordan",
@@ -15000,7 +15000,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Mu'tah",
+    "city_ascii": "Mutah",
     "lat": 31.1,
     "lng": 35.7,
     "country": "Jordan",
@@ -15072,7 +15072,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Kafr al Ma'",
+    "city_ascii": "Kafr al Ma",
     "lat": 32.4839,
     "lng": 35.6969,
     "country": "Jordan",
@@ -15120,7 +15120,7 @@
     "tz": "Asia/Amman"
   },
   {
-    "city_ascii": "Kafr `Awan",
+    "city_ascii": "Kafr Awan",
     "lat": 32.4167,
     "lng": 35.6833,
     "country": "Jordan",
@@ -15216,7 +15216,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Ch'ongjin",
+    "city_ascii": "Chongjin",
     "lat": 41.7833,
     "lng": 129.7667,
     "country": "North Korea",
@@ -15228,7 +15228,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Sunch'on",
+    "city_ascii": "Sunchon",
     "lat": 39.4167,
     "lng": 125.9333,
     "country": "North Korea",
@@ -15264,7 +15264,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Tanch'on",
+    "city_ascii": "Tanchon",
     "lat": 40.458,
     "lng": 128.911,
     "country": "North Korea",
@@ -15276,7 +15276,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Kaech'on",
+    "city_ascii": "Kaechon",
     "lat": 39.6986,
     "lng": 125.9061,
     "country": "North Korea",
@@ -15336,7 +15336,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "P'yongsong-si",
+    "city_ascii": "Pyongsong-si",
     "lat": 39.2605,
     "lng": 125.8618,
     "country": "North Korea",
@@ -15408,7 +15408,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Huich'on",
+    "city_ascii": "Huichon",
     "lat": 40.1707,
     "lng": 126.2761,
     "country": "North Korea",
@@ -15456,7 +15456,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Munch'on",
+    "city_ascii": "Munchon",
     "lat": 39.259,
     "lng": 127.356,
     "country": "North Korea",
@@ -15528,7 +15528,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "Ch'osan-up",
+    "city_ascii": "Chosan-up",
     "lat": 40.8255,
     "lng": 125.8008,
     "country": "North Korea",
@@ -15540,7 +15540,7 @@
     "tz": "Asia/Pyongyang"
   },
   {
-    "city_ascii": "P'ungsan",
+    "city_ascii": "Pungsan",
     "lat": 40.8175,
     "lng": 128.1553,
     "country": "North Korea",
@@ -16392,7 +16392,7 @@
     "tz": "Asia/Yerevan"
   },
   {
-    "city_ascii": "Nerk'in Getashen",
+    "city_ascii": "Nerkin Getashen",
     "lat": 40.1458,
     "lng": 45.2639,
     "country": "Armenia",
@@ -20988,7 +20988,7 @@
     "tz": "Africa/Khartoum"
   },
   {
-    "city_ascii": "Wadi Halfa'",
+    "city_ascii": "Wadi Halfa",
     "lat": 21.8,
     "lng": 31.35,
     "country": "Sudan",
@@ -21684,7 +21684,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Ta`izz",
+    "city_ascii": "Taizz",
     "lat": 13.5789,
     "lng": 44.0219,
     "country": "Yemen",
@@ -21768,7 +21768,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Ash Shaykh `Uthman",
+    "city_ascii": "Ash Shaykh Uthman",
     "lat": 12.8864,
     "lng": 45.0156,
     "country": "Yemen",
@@ -21780,7 +21780,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Say'un",
+    "city_ascii": "Sayun",
     "lat": 15.943,
     "lng": 48.7873,
     "country": "Yemen",
@@ -21840,7 +21840,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Sa`dah",
+    "city_ascii": "Sadah",
     "lat": 16.94,
     "lng": 43.7592,
     "country": "Yemen",
@@ -21864,7 +21864,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Al Ma`alla'",
+    "city_ascii": "Al Maalla",
     "lat": 12.7897,
     "lng": 45.0064,
     "country": "Yemen",
@@ -21900,7 +21900,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Rada`",
+    "city_ascii": "Rada",
     "lat": 14.4151,
     "lng": 44.8371,
     "country": "Yemen",
@@ -21924,7 +21924,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Al Qa`idah",
+    "city_ascii": "Al Qaidah",
     "lat": 13.7555,
     "lng": 44.132,
     "country": "Yemen",
@@ -21936,7 +21936,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Al Bayda'",
+    "city_ascii": "Al Bayda",
     "lat": 13.979,
     "lng": 45.574,
     "country": "Yemen",
@@ -21984,7 +21984,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Ja`ar",
+    "city_ascii": "Jaar",
     "lat": 13.2231,
     "lng": 45.3056,
     "country": "Yemen",
@@ -21996,7 +21996,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Ma`bar",
+    "city_ascii": "Mabar",
     "lat": 14.794,
     "lng": 44.2935,
     "country": "Yemen",
@@ -22020,7 +22020,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "Ad Dali`",
+    "city_ascii": "Ad Dali",
     "lat": 13.6957,
     "lng": 44.7314,
     "country": "Yemen",
@@ -22188,7 +22188,7 @@
     "tz": "Asia/Aden"
   },
   {
-    "city_ascii": "`Amran",
+    "city_ascii": "Amran",
     "lat": 15.6594,
     "lng": 43.9439,
     "country": "Yemen",
@@ -25872,7 +25872,7 @@
     "tz": "Africa/Tripoli"
   },
   {
-    "city_ascii": "Al Bayda'",
+    "city_ascii": "Al Bayda",
     "lat": 32.7628,
     "lng": 21.755,
     "country": "Libya",
@@ -26076,7 +26076,7 @@
     "tz": "Africa/Tripoli"
   },
   {
-    "city_ascii": "Tajura'",
+    "city_ascii": "Tajura",
     "lat": 32.8818,
     "lng": 13.3399,
     "country": "Libya",
@@ -26172,7 +26172,7 @@
     "tz": "Africa/Tripoli"
   },
   {
-    "city_ascii": "Al `Aziziyah",
+    "city_ascii": "Al Aziziyah",
     "lat": 32.5308,
     "lng": 13.0211,
     "country": "Libya",
@@ -26244,7 +26244,7 @@
     "tz": "Africa/Tripoli"
   },
   {
-    "city_ascii": "Qaryat al Qi`an",
+    "city_ascii": "Qaryat al Qian",
     "lat": 32.0167,
     "lng": 11.5,
     "country": "Libya",
@@ -30336,7 +30336,7 @@
     "tz": "Asia/Kabul"
   },
   {
-    "city_ascii": "Qal`ah-ye Now",
+    "city_ascii": "Qalah-ye Now",
     "lat": 34.9867,
     "lng": 63.1292,
     "country": "Afghanistan",
@@ -30444,7 +30444,7 @@
     "tz": "Asia/Kabul"
   },
   {
-    "city_ascii": "Kotah-ye `Ashro",
+    "city_ascii": "Kotah-ye Ashro",
     "lat": 34.4492,
     "lng": 68.7939,
     "country": "Afghanistan",
@@ -30552,7 +30552,7 @@
     "tz": "Asia/Kabul"
   },
   {
-    "city_ascii": "Pul-e `Alam",
+    "city_ascii": "Pul-e Alam",
     "lat": 33.9808,
     "lng": 69.035,
     "country": "Afghanistan",
@@ -30588,7 +30588,7 @@
     "tz": "Asia/Kabul"
   },
   {
-    "city_ascii": "Qal`ah-ye Zal",
+    "city_ascii": "Qalah-ye Zal",
     "lat": 37.015,
     "lng": 68.4672,
     "country": "Afghanistan",
@@ -31320,7 +31320,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "At Ta'if",
+    "city_ascii": "At Taif",
     "lat": 21.2667,
     "lng": 40.4167,
     "country": "Saudi Arabia",
@@ -31368,7 +31368,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Yanbu`",
+    "city_ascii": "Yanbu",
     "lat": 24.0523,
     "lng": 38.1503,
     "country": "Saudi Arabia",
@@ -31380,7 +31380,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Ha'il",
+    "city_ascii": "Hail",
     "lat": 27.5167,
     "lng": 41.6833,
     "country": "Saudi Arabia",
@@ -31476,7 +31476,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Qal`at Bishah",
+    "city_ascii": "Qalat Bishah",
     "lat": 20.0087,
     "lng": 42.5987,
     "country": "Saudi Arabia",
@@ -31488,7 +31488,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "`Unayzah",
+    "city_ascii": "Unayzah",
     "lat": 26.086,
     "lng": 43.997,
     "country": "Saudi Arabia",
@@ -31644,7 +31644,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Ra's al Khafji",
+    "city_ascii": "Ras al Khafji",
     "lat": 28.4237,
     "lng": 48.5091,
     "country": "Saudi Arabia",
@@ -31764,7 +31764,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Al Majma`ah",
+    "city_ascii": "Al Majmaah",
     "lat": 25.9039,
     "lng": 45.3456,
     "country": "Saudi Arabia",
@@ -31812,7 +31812,7 @@
     "tz": "Asia/Riyadh"
   },
   {
-    "city_ascii": "Al `Aqiq",
+    "city_ascii": "Al Aqiq",
     "lat": 20.2736,
     "lng": 41.6643,
     "country": "Saudi Arabia",
@@ -32052,7 +32052,7 @@
     "tz": "Africa/Mogadishu"
   },
   {
-    "city_ascii": "Bu'aale",
+    "city_ascii": "Buaale",
     "lat": 1.0833,
     "lng": 42.5833,
     "country": "Somalia",
@@ -36216,7 +36216,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "Modi`in Makkabbim Re`ut",
+    "city_ascii": "Modiin Makkabbim Reut",
     "lat": 31.9339,
     "lng": 34.9856,
     "country": "Israel",
@@ -36288,7 +36288,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "Ra`ananna",
+    "city_ascii": "Raananna",
     "lat": 32.1833,
     "lng": 34.8667,
     "country": "Israel",
@@ -36372,7 +36372,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "Rosh Ha`Ayin",
+    "city_ascii": "Rosh HaAyin",
     "lat": 32.0833,
     "lng": 34.95,
     "country": "Israel",
@@ -36432,7 +36432,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "`Akko",
+    "city_ascii": "Akko",
     "lat": 32.9278,
     "lng": 35.0817,
     "country": "Israel",
@@ -36444,7 +36444,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "El`ad",
+    "city_ascii": "Elad",
     "lat": 32.0523,
     "lng": 34.9512,
     "country": "Israel",
@@ -36552,7 +36552,7 @@
     "tz": "Asia/Jerusalem"
   },
   {
-    "city_ascii": "Shefar`am",
+    "city_ascii": "Shefaram",
     "lat": 32.8056,
     "lng": 35.1694,
     "country": "Israel",
@@ -36900,7 +36900,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Piest'any",
+    "city_ascii": "Piestany",
     "lat": 48.5842,
     "lng": 17.8336,
     "country": "Slovakia",
@@ -36924,7 +36924,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Topol'cany",
+    "city_ascii": "Topolcany",
     "lat": 48.55,
     "lng": 18.1833,
     "country": "Slovakia",
@@ -37020,7 +37020,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Sal'a",
+    "city_ascii": "Sala",
     "lat": 48.15,
     "lng": 17.8833,
     "country": "Slovakia",
@@ -37032,7 +37032,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Vranov nad Topl'ou",
+    "city_ascii": "Vranov nad Toplou",
     "lat": 48.8806,
     "lng": 21.6731,
     "country": "Slovakia",
@@ -37200,7 +37200,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Sered'",
+    "city_ascii": "Sered",
     "lat": 48.2833,
     "lng": 17.7333,
     "country": "Slovakia",
@@ -37212,7 +37212,7 @@
     "tz": "Europe/Bratislava"
   },
   {
-    "city_ascii": "Stara L'ubovna",
+    "city_ascii": "Stara Lubovna",
     "lat": 49.3167,
     "lng": 20.6833,
     "country": "Slovakia",
@@ -39636,7 +39636,7 @@
     "tz": "Europe/Minsk"
   },
   {
-    "city_ascii": "Homyel'",
+    "city_ascii": "Homyel",
     "lat": 52.4453,
     "lng": 30.9842,
     "country": "Belarus",
@@ -40056,7 +40056,7 @@
     "tz": "Europe/Minsk"
   },
   {
-    "city_ascii": "Mar''ina Horka",
+    "city_ascii": "Marina Horka",
     "lat": 53.5072,
     "lng": 28.1522,
     "country": "Belarus",
@@ -40092,7 +40092,7 @@
     "tz": "Europe/Minsk"
   },
   {
-    "city_ascii": "Fanipal'",
+    "city_ascii": "Fanipal",
     "lat": 53.75,
     "lng": 27.3333,
     "country": "Belarus",
@@ -42216,7 +42216,7 @@
     "tz": "Asia/Seoul"
   },
   {
-    "city_ascii": "Ch'onan",
+    "city_ascii": "Chonan",
     "lat": 36.81,
     "lng": 127.1475,
     "country": "South Korea",
@@ -42492,7 +42492,7 @@
     "tz": "Asia/Seoul"
   },
   {
-    "city_ascii": "Kunp'o",
+    "city_ascii": "Kunpo",
     "lat": 37.35,
     "lng": 126.95,
     "country": "South Korea",
@@ -42588,7 +42588,7 @@
     "tz": "Asia/Seoul"
   },
   {
-    "city_ascii": "Ich'on",
+    "city_ascii": "Ichon",
     "lat": 37.2667,
     "lng": 127.4333,
     "country": "South Korea",
@@ -44520,7 +44520,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Karbala'",
+    "city_ascii": "Karbala",
     "lat": 32.6167,
     "lng": 44.0333,
     "country": "Iraq",
@@ -44556,7 +44556,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Al `Amarah",
+    "city_ascii": "Al Amarah",
     "lat": 31.8333,
     "lng": 47.15,
     "country": "Iraq",
@@ -44568,7 +44568,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Ba`qubah",
+    "city_ascii": "Baqubah",
     "lat": 33.7447,
     "lng": 44.6436,
     "country": "Iraq",
@@ -44688,7 +44688,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Sab` al Bur",
+    "city_ascii": "Sab al Bur",
     "lat": 33.4617,
     "lng": 44.1557,
     "country": "Iraq",
@@ -44748,7 +44748,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "`Aqrah",
+    "city_ascii": "Aqrah",
     "lat": 36.7604,
     "lng": 43.8943,
     "country": "Iraq",
@@ -44820,7 +44820,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Samarra'",
+    "city_ascii": "Samarra",
     "lat": 34.1959,
     "lng": 43.8857,
     "country": "Iraq",
@@ -44844,7 +44844,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Nahiyat Khan Bani Sa`d",
+    "city_ascii": "Nahiyat Khan Bani Sad",
     "lat": 33.5656,
     "lng": 44.5435,
     "country": "Iraq",
@@ -44892,7 +44892,7 @@
     "tz": "Asia/Baghdad"
   },
   {
-    "city_ascii": "Qal`at Sukkar",
+    "city_ascii": "Qalat Sukkar",
     "lat": 31.8632,
     "lng": 46.0732,
     "country": "Iraq",
@@ -46812,7 +46812,7 @@
     "tz": "Asia/Dushanbe"
   },
   {
-    "city_ascii": "Qal'acha",
+    "city_ascii": "Qalacha",
     "lat": 40.1333,
     "lng": 69.6833,
     "country": "Tajikistan",
@@ -51780,7 +51780,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "K'ebri Beyah",
+    "city_ascii": "Kebri Beyah",
     "lat": 9.0833,
     "lng": 43.0833,
     "country": "Ethiopia",
@@ -51792,7 +51792,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "K'ebri Dehar",
+    "city_ascii": "Kebri Dehar",
     "lat": 6.7333,
     "lng": 44.2667,
     "country": "Ethiopia",
@@ -52140,7 +52140,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "Nek'emte",
+    "city_ascii": "Nekemte",
     "lat": 9.0833,
     "lng": 36.55,
     "country": "Ethiopia",
@@ -52152,7 +52152,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "Arba Minch'",
+    "city_ascii": "Arba Minch",
     "lat": 6.0333,
     "lng": 37.55,
     "country": "Ethiopia",
@@ -52164,7 +52164,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "Togoch'ale",
+    "city_ascii": "Togochale",
     "lat": 9.6014,
     "lng": 43.3361,
     "country": "Ethiopia",
@@ -52176,7 +52176,7 @@
     "tz": "Africa/Mogadishu"
   },
   {
-    "city_ascii": "Hosa'ina",
+    "city_ascii": "Hosaina",
     "lat": 7.55,
     "lng": 37.85,
     "country": "Ethiopia",
@@ -52236,7 +52236,7 @@
     "tz": "Africa/Addis_Ababa"
   },
   {
-    "city_ascii": "Debre Mark'os",
+    "city_ascii": "Debre Markos",
     "lat": 10.3333,
     "lng": 37.7167,
     "country": "Ethiopia",
@@ -60360,7 +60360,7 @@
     "tz": "Asia/Damascus"
   },
   {
-    "city_ascii": "Ma`arrat an Nu`man",
+    "city_ascii": "Maarrat an Numan",
     "lat": 35.6483,
     "lng": 36.6769,
     "country": "Syria",
@@ -60444,7 +60444,7 @@
     "tz": "Asia/Damascus"
   },
   {
-    "city_ascii": "As Suwayda'",
+    "city_ascii": "As Suwayda",
     "lat": 32.7004,
     "lng": 36.5666,
     "country": "Syria",
@@ -60576,7 +60576,7 @@
     "tz": "Asia/Damascus"
   },
   {
-    "city_ascii": "`Amuda",
+    "city_ascii": "Amuda",
     "lat": 37.1042,
     "lng": 40.93,
     "country": "Syria",
@@ -60636,7 +60636,7 @@
     "tz": "Asia/Damascus"
   },
   {
-    "city_ascii": "`Ayn al `Arab",
+    "city_ascii": "Ayn al Arab",
     "lat": 36.891,
     "lng": 38.3535,
     "country": "Syria",
@@ -62904,7 +62904,7 @@
     "tz": "Africa/Cairo"
   },
   {
-    "city_ascii": "Ash Shuhada'",
+    "city_ascii": "Ash Shuhada",
     "lat": 30.5968,
     "lng": 30.8993,
     "country": "Egypt",
@@ -62916,7 +62916,7 @@
     "tz": "Africa/Cairo"
   },
   {
-    "city_ascii": "Birkat as Sab`",
+    "city_ascii": "Birkat as Sab",
     "lat": 30.6291,
     "lng": 31.0824,
     "country": "Egypt",
@@ -62952,7 +62952,7 @@
     "tz": "Africa/Cairo"
   },
   {
-    "city_ascii": "Al `Ajami",
+    "city_ascii": "Al Ajami",
     "lat": 31.1227,
     "lng": 29.7838,
     "country": "Egypt",
@@ -63048,7 +63048,7 @@
     "tz": "Africa/Cairo"
   },
   {
-    "city_ascii": "Al `Ashir min Ramadan",
+    "city_ascii": "Al Ashir min Ramadan",
     "lat": 30.2964,
     "lng": 31.7463,
     "country": "Egypt",
@@ -63228,7 +63228,7 @@
     "tz": "Asia/Samarkand"
   },
   {
-    "city_ascii": "Farg`ona",
+    "city_ascii": "Fargona",
     "lat": 40.3864,
     "lng": 71.7864,
     "country": "Uzbekistan",
@@ -63264,7 +63264,7 @@
     "tz": "Asia/Samarkand"
   },
   {
-    "city_ascii": "Qo`qon",
+    "city_ascii": "Qoqon",
     "lat": 40.5286,
     "lng": 70.9425,
     "country": "Uzbekistan",
@@ -63276,7 +63276,7 @@
     "tz": "Asia/Tashkent"
   },
   {
-    "city_ascii": "Marg`ilon",
+    "city_ascii": "Margilon",
     "lat": 40.4711,
     "lng": 71.7247,
     "country": "Uzbekistan",
@@ -63456,7 +63456,7 @@
     "tz": "Asia/Tashkent"
   },
   {
-    "city_ascii": "Kattaqo'rg'on Shahri",
+    "city_ascii": "Kattaqorgon Shahri",
     "lat": 39.8989,
     "lng": 66.2561,
     "country": "Uzbekistan",
@@ -63516,7 +63516,7 @@
     "tz": "Asia/Tashkent"
   },
   {
-    "city_ascii": "Xo`jayli Shahri",
+    "city_ascii": "Xojayli Shahri",
     "lat": 42.4,
     "lng": 59.45,
     "country": "Uzbekistan",
@@ -63660,7 +63660,7 @@
     "tz": "Asia/Tashkent"
   },
   {
-    "city_ascii": "G'ijduvon Shahri",
+    "city_ascii": "Gijduvon Shahri",
     "lat": 40.1,
     "lng": 64.6667,
     "country": "Uzbekistan",
@@ -63732,7 +63732,7 @@
     "tz": "Asia/Tashkent"
   },
   {
-    "city_ascii": "Qo`ng`irot Shahri",
+    "city_ascii": "Qongirot Shahri",
     "lat": 43.0521,
     "lng": 58.846,
     "country": "Uzbekistan",
@@ -72972,7 +72972,7 @@
     "tz": "Europe/Kyiv"
   },
   {
-    "city_ascii": "Bazal'tove",
+    "city_ascii": "Bazaltove",
     "lat": 50.6765,
     "lng": 26.16,
     "country": "Ukraine",
@@ -74820,7 +74820,7 @@
     "tz": "Asia/Tehran"
   },
   {
-    "city_ascii": "Borvayeh-ye Al Bu `Aziz",
+    "city_ascii": "Borvayeh-ye Al Bu Aziz",
     "lat": 31.6283,
     "lng": 48.6147,
     "country": "Iran",
@@ -74904,7 +74904,7 @@
     "tz": "Asia/Tehran"
   },
   {
-    "city_ascii": "Bandar `Abbas",
+    "city_ascii": "Bandar Abbas",
     "lat": 27.1961,
     "lng": 56.2878,
     "country": "Iran",
@@ -75084,7 +75084,7 @@
     "tz": "Asia/Tehran"
   },
   {
-    "city_ascii": "Qa'em Shahr",
+    "city_ascii": "Qaem Shahr",
     "lat": 36.4636,
     "lng": 52.8581,
     "country": "Iran",
@@ -77052,7 +77052,7 @@
     "tz": "Africa/Casablanca"
   },
   {
-    "city_ascii": "Sa'ada",
+    "city_ascii": "Saada",
     "lat": 31.621,
     "lng": -8.1303,
     "country": "Morocco",
