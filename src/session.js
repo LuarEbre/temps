@@ -29,6 +29,10 @@ function sanitizeLossMatchup(raw) {
     };
 }
 
+function sanitizeLastDir(val) {
+    return val === "higher" || val === "lower" ? val : null;
+}
+
 /**
  * Loads and validates the saved unfinished or freshly lost game session.
  * @returns {{
@@ -38,6 +42,11 @@ function sanitizeLossMatchup(raw) {
  *   score: number,
  *   status: "active"|"lost",
  *   lossMatchup: { leftName: string, leftTempC: number, rightName: string, rightTempC: number }|null,
+ *   runStartBest: number,
+ *   lastDir: "higher"|"lower"|null,
+ *   currentDirStreak: number,
+ *   countedRunStartCity: boolean,
+ *   isCustomSeed: boolean,
  *   updatedAt: number
  * }|null}
  */
@@ -65,6 +74,11 @@ export function loadGameSession() {
             score,
             status,
             lossMatchup: status === "lost" ? sanitizeLossMatchup(parsed.lossMatchup) : null,
+            runStartBest: Number.isInteger(parsed.runStartBest) && parsed.runStartBest >= 0 ? parsed.runStartBest : 0,
+            lastDir: sanitizeLastDir(parsed.lastDir),
+            currentDirStreak: Number.isInteger(parsed.currentDirStreak) && parsed.currentDirStreak >= 0 ? parsed.currentDirStreak : 0,
+            countedRunStartCity: Boolean(parsed.countedRunStartCity),
+            isCustomSeed: Boolean(parsed.isCustomSeed),
             updatedAt: Number.isFinite(parsed.updatedAt) ? parsed.updatedAt : Date.now()
         };
     } catch {
@@ -74,7 +88,18 @@ export function loadGameSession() {
 
 /**
  * Persists the current game session state to localStorage.
- * @param {{ mode: "freeplay"|"daily", seed: string, score: number, status: "active"|"lost", lossMatchup?: object|null }} session
+ * @param {{
+ *   mode: "freeplay"|"daily",
+ *   seed: string,
+ *   score: number,
+ *   status: "active"|"lost",
+ *   lossMatchup?: object|null,
+ *   runStartBest?: number,
+ *   lastDir?: "higher"|"lower"|null,
+ *   currentDirStreak?: number,
+ *   countedRunStartCity?: boolean,
+ *   isCustomSeed?: boolean
+ * }} session
  */
 export function saveGameSession(session) {
     const storage = getStorage();
@@ -92,6 +117,11 @@ export function saveGameSession(session) {
         score,
         status,
         lossMatchup: status === "lost" ? sanitizeLossMatchup(session.lossMatchup) : null,
+        runStartBest: Number.isInteger(session.runStartBest) && session.runStartBest >= 0 ? session.runStartBest : 0,
+        lastDir: sanitizeLastDir(session.lastDir),
+        currentDirStreak: Number.isInteger(session.currentDirStreak) && session.currentDirStreak >= 0 ? session.currentDirStreak : 0,
+        countedRunStartCity: Boolean(session.countedRunStartCity),
+        isCustomSeed: Boolean(session.isCustomSeed),
         updatedAt: Date.now()
     };
 
