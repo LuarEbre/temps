@@ -4,8 +4,25 @@ import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
 import { initBadgeDrawers } from "./badgeDrawer.js";
-import { recordCorrectGuess, registerTerritoryCatalog } from "./badges.js";
+import {
+    CLOSE_CALL_THRESHOLD_C,
+    getTrackedBadgeDisplayState,
+    onBadgesChanged,
+    recordCorrectGuess,
+    registerTerritoryCatalog
+} from "./badges.js";
 import { loadGameSession, saveGameSession, clearGameSession } from "./session.js";
+import { initSettingsModal, loadSettings, onSettingsChanged } from "./settings.js";
+import { audioManager } from "./audio.js";
+import { createWeatherOverlays } from "./weatherOverlays.js";
+import {
+    getDailyStreakState,
+    loadStats,
+    recordGameOver,
+    recordResolvedRound,
+    recordRunStart
+} from "./stats.js";
+import { initStatsModal } from "./statsModal.js";
 
 /* ================================================================================================
                                        VARIABLES & CONSTANTS
@@ -44,6 +61,14 @@ const DOM = {
     gameOverHomeButton: document.getElementById("gameover-home-button"),
     legalDialog: document.getElementById("legal-dialog"),
     badgeDrawerDialog: document.getElementById("badge-drawer-dialog"),
+    statsDialog: document.getElementById("stats-dialog"),
+    settingsDialog: document.getElementById("settings-dialog"),
+    trackedBadgeHud: document.getElementById("tracked-badge-hud"),
+    trackedBadgeFill: document.getElementById("tracked-badge-fill"),
+    trackedBadgeName: document.getElementById("tracked-badge-name"),
+    trackedBadgeProgress: document.getElementById("tracked-badge-progress"),
+    weatherOverlayLeft: document.getElementById("weather-overlay-left"),
+    weatherOverlayRight: document.getElementById("weather-overlay-right"),
 
     guessControls: document.getElementById("guess-controls"),
     higherButton: document.getElementById("higher-button"),
@@ -108,6 +133,19 @@ let pendingNextRng = null;
 let isRevealingLoss = false;
 let lastLossMatchup = null;
 let badgeDrawerApi = null;
+let statsModalApi = null;
+let settingsModalApi = null;
+let weatherOverlaysApi = null;
+let trackedBadgeFadeTimer = null;
+let lastTrackedBadgeId = null;
+let territoryCatalog = [];
+let runStats = {
+    runStartBest: 0,
+    lastDir: null,
+    currentDirStreak: 0,
+    countedRunStartCity: false,
+    isCustomSeed: false
+};
 const badgeToastQueue = [];
 let badgeToastActive = false;
 let freeplayPrewarmed = false;
@@ -159,9 +197,23 @@ function initializeDailyButton() {
     const timerText = document.getElementById("next-daily-label");
     const todayScoreLabel = document.getElementById("today-daily-score-label");
     const todayScoreValue = document.getElementById("today-daily-score");
+    const streakLabel = document.getElementById("daily-streak-label");
+    const streakValue = document.getElementById("daily-streak-count");
+
+    if (hasActiveSession && gameStates.isDaily) {
+        dailyButton.textContent = "Continue Daily";
+        dailyButton.disabled = false;
+        timerText.style.opacity = "0";
+        if (todayScoreLabel) todayScoreLabel.hidden = true;
+        if (streakLabel) streakLabel.hidden = true;
+        return;
+    }
+
+    dailyButton.textContent = "Daily Mode";
 
     if (alreadyPlayedDaily()) {
         timerText.style.opacity = "1";
+        if (streakLabel) streakLabel.hidden = true;
         const savedDailyScore = localStorage.getItem("temps_daily_score");
         if (savedDailyScore !== null && todayScoreLabel && todayScoreValue) {
             todayScoreValue.textContent = savedDailyScore;
@@ -171,6 +223,11 @@ function initializeDailyButton() {
         timerText.style.opacity = "0";
         if (todayScoreLabel) {
             todayScoreLabel.hidden = true;
+        }
+        if (streakLabel && streakValue) {
+            const streak = getDailyStreakState();
+            streakValue.textContent = `${streak.current} day${streak.current === 1 ? "" : "s"}`;
+            streakLabel.hidden = false;
         }
         dailyButton.disabled = false;
     }
@@ -195,34 +252,48 @@ function initializeUnits() {
     applyElevation();
 }
 
+const tzFormatterCache = new Map();
+
+function getTimeZoneFormatter(tz) {
+    if (typeof tz !== "string" || !tz.trim()) return null;
+    if (tzFormatterCache.has(tz)) return tzFormatterCache.get(tz);
+    let formatter = null;
+    try {
+        formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    } catch {
+        formatter = null;
+    }
+    tzFormatterCache.set(tz, formatter);
+    return formatter;
+}
+
+function formatSlotLocalTime(slot, nowMs) {
+    const formatter = getTimeZoneFormatter(slot?.city?.tz);
+    if (formatter) {
+        return formatter.format(new Date(nowMs));
+    }
+    const weather = slot?.weather;
+    if (weather && typeof weather.timezone === "number") {
+        const localMs = nowMs + (weather.timezone * 1000);
+        return new Date(localMs).toLocaleTimeString("en-US", {
+            timeZone: "UTC",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    }
+    return "--:--:--";
+}
+
 function updateLiveClocks() {
     const nowMs = Date.now();
-    const leftWeather = activeSlots[0]?.weather;
-    const rightWeather = activeSlots[1]?.weather;
-
-    if (leftWeather && typeof leftWeather.timezone === "number") {
-        const localMs1 = nowMs + (leftWeather.timezone * 1000);
-        DOM.leftTime.textContent = new Date(localMs1).toLocaleTimeString("en-US", {
-            timeZone: "UTC",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        });
-    } else {
-        DOM.leftTime.textContent = "--:--:--";
-    }
-
-    if (rightWeather && typeof rightWeather.timezone === "number") {
-        const localMs2 = nowMs + (rightWeather.timezone * 1000);
-        DOM.rightTime.textContent = new Date(localMs2).toLocaleTimeString("en-US", {
-            timeZone: "UTC",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        });
-    } else {
-        DOM.rightTime.textContent = "--:--:--";
-    }
+    DOM.leftTime.textContent = formatSlotLocalTime(activeSlots[0], nowMs);
+    DOM.rightTime.textContent = formatSlotLocalTime(activeSlots[1], nowMs);
 }
 
 function initializeLiveClocks() {
@@ -332,6 +403,26 @@ function initializeHoverEffects() {
     });
 }
 
+function resetRunStats(isCustomSeed = false) {
+    runStats = {
+        runStartBest: loadStats().bestStreak,
+        lastDir: null,
+        currentDirStreak: 0,
+        countedRunStartCity: false,
+        isCustomSeed: Boolean(isCustomSeed)
+    };
+}
+
+function ensureRunStartCityCounted() {
+    if (runStats.countedRunStartCity || !hasActiveSession || restoringLostSession) return;
+    const cityA = activeSlots[0]?.city;
+    if (!cityA) return;
+    if (recordRunStart({ cityA })) {
+        runStats.countedRunStartCity = true;
+        persistCurrentSession("active");
+    }
+}
+
 function persistCurrentSession(status = "active", lossMatchup = null) {
     if (!gameStates.seed) return;
     saveGameSession({
@@ -339,7 +430,12 @@ function persistCurrentSession(status = "active", lossMatchup = null) {
         seed: gameStates.seed,
         score: gameStates.score,
         status,
-        lossMatchup
+        lossMatchup,
+        runStartBest: runStats.runStartBest,
+        lastDir: runStats.lastDir,
+        currentDirStreak: runStats.currentDirStreak,
+        countedRunStartCity: runStats.countedRunStartCity,
+        isCustomSeed: runStats.isCustomSeed
     });
 }
 
@@ -371,10 +467,10 @@ function prewarmFreeplayCities() {
 
 function syncLandingMenuLabels() {
     if (DOM.freeplayButton) {
-        DOM.freeplayButton.textContent = hasActiveSession ? "Continue" : "Freeplay";
+        DOM.freeplayButton.textContent = (hasActiveSession && !gameStates.isDaily) ? "Continue" : "Freeplay";
     }
     if (DOM.seedEntryWrap) {
-        DOM.seedEntryWrap.hidden = hasActiveSession;
+        DOM.seedEntryWrap.hidden = hasActiveSession && !gameStates.isDaily;
     }
 }
 
@@ -521,7 +617,7 @@ async function resumeActiveSession() {
 async function startFreeplayMode() {
     clearPendingGameOverHide();
     DOM.gameOverScreen.classList.remove("visible");
-    if (hasActiveSession) {
+    if (hasActiveSession && !gameStates.isDaily) {
         await resumeActiveSession();
         return;
     }
@@ -534,9 +630,10 @@ async function startFreeplayMode() {
     gameStates.isDaily = false;
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
+    const hasCustomSeed = Boolean(DOM.seedInput && sanitizeSeed(DOM.seedInput.value));
+    resetRunStats(hasCustomSeed);
     syncLandingMenuLabels();
 
-    const hasCustomSeed = Boolean(DOM.seedInput && sanitizeSeed(DOM.seedInput.value));
     if (!hasCustomSeed && stagedQueue && stagedSlots && pendingNextSeed && pendingNextRng) {
         prefetchQueue?.reset();
         prefetchQueue = stagedQueue;
@@ -549,6 +646,7 @@ async function startFreeplayMode() {
         pendingNextSeed = null;
         pendingNextRng = null;
 
+        ensureRunStartCityCounted();
         persistCurrentSession("active");
         window.history.replaceState({}, "", `/${encodeURIComponent(gameStates.seed)}`);
         initializeSeedDisplay();
@@ -584,6 +682,10 @@ async function startDailyMode() {
     clearPendingGameOverHide();
     DOM.gameOverScreen.classList.remove("visible");
     if (isStartingMode || DOM.landingPage.classList.contains("fade-out")) return;
+    if (hasActiveSession && gameStates.isDaily) {
+        await resumeActiveSession();
+        return;
+    }
     if (alreadyPlayedDaily()) {
         initializeDailyButton();
         return;
@@ -595,6 +697,7 @@ async function startDailyMode() {
 
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
+    resetRunStats(false);
     lastLossMatchup = null;
     DOM.rightTempReveal.hidden = true;
     DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
@@ -653,7 +756,7 @@ function initializeKeyboardShortcuts() {
         }
 
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (DOM.legalDialog?.open || DOM.badgeDrawerDialog?.open) return;
+        if (DOM.legalDialog?.open || DOM.badgeDrawerDialog?.open || DOM.statsDialog?.open || DOM.settingsDialog?.open) return;
 
         const target = e.target;
         if (
@@ -805,7 +908,7 @@ async function loadCityData() {
             gameStates.cumulativeWeights[i] = gameStates.totalWeight;
         }
 
-        registerTerritoryCatalog(data);
+        territoryCatalog = registerTerritoryCatalog(data);
 
         if (restoringLostSession) {
             prepareLostSessionOverlayBackdrop();
@@ -824,13 +927,27 @@ async function loadCityData() {
     }
 }
 
+function readStoredHighscore(key) {
+    const val = Number(localStorage.getItem(key));
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+}
+
+function syncOverallHighscore(score) {
+    const overall = readStoredHighscore("temps_highscore");
+    if (score > overall) {
+        localStorage.setItem("temps_highscore", String(score));
+        return score;
+    }
+    return overall;
+}
+
 function loadHighscore() {
     const headerEl = document.getElementById("highscore-header");
     if (gameStates.isDaily) {
-        gameStates.highscore = Number(localStorage.getItem("temps_daily_highscore")) || 0;
+        gameStates.highscore = readStoredHighscore("temps_daily_highscore");
         headerEl.textContent = "Daily Highscore";
     } else {
-        gameStates.highscore = Number(localStorage.getItem("temps_highscore")) || 0;
+        gameStates.highscore = readStoredHighscore("temps_highscore");
         headerEl.textContent = "Highscore";
     }
 
@@ -858,8 +975,79 @@ function showNextBadgeToast() {
     }, 2600);
 }
 
+function syncTrackedBadgeHud(justUnlockedBadge = null) {
+    if (!DOM.trackedBadgeHud || !DOM.trackedBadgeFill || !DOM.trackedBadgeName || !DOM.trackedBadgeProgress) {
+        return;
+    }
+
+    if (justUnlockedBadge) {
+        clearTimeout(trackedBadgeFadeTimer);
+        DOM.trackedBadgeName.textContent = justUnlockedBadge.name;
+        DOM.trackedBadgeProgress.textContent = "Unlocked!";
+        DOM.trackedBadgeFill.style.height = "100%";
+        DOM.trackedBadgeHud.hidden = false;
+        DOM.trackedBadgeHud.classList.remove("is-unlocked-fade");
+        requestAnimationFrame(() => {
+            DOM.trackedBadgeHud.classList.add("is-unlocked-fade");
+        });
+        trackedBadgeFadeTimer = setTimeout(() => {
+            DOM.trackedBadgeHud.hidden = true;
+            DOM.trackedBadgeHud.classList.remove("is-unlocked-fade");
+            lastTrackedBadgeId = null;
+        }, 1200);
+        return;
+    }
+
+    const entry = getTrackedBadgeDisplayState(gameStates.temperatureUnit);
+    if (!entry) {
+        if (!DOM.trackedBadgeHud.classList.contains("is-unlocked-fade")) {
+            DOM.trackedBadgeHud.hidden = true;
+        }
+        lastTrackedBadgeId = null;
+        return;
+    }
+
+    clearTimeout(trackedBadgeFadeTimer);
+    lastTrackedBadgeId = entry.badge.id;
+    DOM.trackedBadgeHud.classList.remove("is-unlocked-fade");
+    DOM.trackedBadgeName.textContent = entry.badge.name;
+    DOM.trackedBadgeProgress.textContent = entry.progressText;
+    DOM.trackedBadgeFill.style.height = `${Math.round(entry.progressRatio * 100)}%`;
+    DOM.trackedBadgeHud.hidden = false;
+}
+
+function initializeHoverSoundEffects() {
+    const hoverTargets = document.querySelectorAll(
+        "button, .github-link, .information, .other-stats-button, .settings-button, #higher-button, #lower-button, #daily-button, #freeplay-button, #play-again-button, #share-button, #home-button, #gameover-home-button, #seed-button, .unit-pill"
+    );
+    hoverTargets.forEach((el) => {
+        if (el.classList.contains("badge-drawer")) return;
+        el.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "touch") {
+                if (el.disabled || el.getAttribute("aria-disabled") === "true") return;
+                audioManager.play("buttonHover");
+            }
+        });
+    });
+
+    // Tactile press click on buttons (excluding higher/lower, badge drawer, and unit pills which have custom sounds)
+    document.addEventListener("click", (e) => {
+        const btn = e.target?.closest?.("button");
+        if (!btn || btn.disabled) return;
+        if (
+            btn.id === "higher-button" ||
+            btn.id === "lower-button" ||
+            btn.classList.contains("badge-drawer") ||
+            btn.classList.contains("unit-pill")
+        ) {
+            return;
+        }
+        audioManager.play("buttonClick");
+    });
+}
 function enqueueBadgeUnlockToasts(newlyUnlocked) {
     if (!Array.isArray(newlyUnlocked) || newlyUnlocked.length === 0) return;
+    audioManager.play("badgeUnlock");
     badgeToastQueue.push(...newlyUnlocked);
     showNextBadgeToast();
 }
@@ -868,11 +1056,43 @@ function init() {
     handleRouting();
     initializeCopyright();
     initLegalDialog();
+    const initialSettings = loadSettings();
+    audioManager.setEnabled(initialSettings.soundEnabled);
+    audioManager.init();
+    weatherOverlaysApi = createWeatherOverlays({
+        leftEl: DOM.weatherOverlayLeft,
+        rightEl: DOM.weatherOverlayRight,
+        enabled: initialSettings.weatherOverlaysEnabled
+    });
+    settingsModalApi = initSettingsModal({
+        onButtonHover: () => audioManager.play("buttonHover")
+    });
+    onSettingsChanged((nextSettings) => {
+        audioManager.setEnabled(nextSettings.soundEnabled);
+        weatherOverlaysApi?.setEnabled(nextSettings.weatherOverlaysEnabled);
+        weatherOverlaysApi?.update(
+            activeSlots[0]?.weather?.condition || null,
+            activeSlots[1]?.weather?.condition || null,
+            activeSlots[0]?.city ? `${activeSlots[0].city.city_ascii}:${activeSlots[0].city.lat}` : "",
+            activeSlots[1]?.city ? `${activeSlots[1].city.city_ascii}:${activeSlots[1].city.lat}` : ""
+        );
+    });
+
     badgeDrawerApi = initBadgeDrawers({
         landingEl: DOM.landingPage,
         gameOverEl: DOM.gameOverScreen,
-        getTemperatureUnit: () => gameStates.temperatureUnit
+        getTemperatureUnit: () => gameStates.temperatureUnit,
+        onDrawerHover: () => audioManager.play("drawerHover"),
+        onDrawerClick: () => audioManager.play("drawerClick")
     });
+    statsModalApi = initStatsModal({
+        getTemperatureUnit: () => gameStates.temperatureUnit,
+        getTerritoryCatalog: () => territoryCatalog
+    });
+    onBadgesChanged(() => {
+        syncTrackedBadgeHud();
+    });
+    syncTrackedBadgeHud();
 
     syncLandingMenuLabels();
     DOM.currentScore.textContent = String(gameStates.score);
@@ -903,6 +1123,7 @@ function init() {
     cityDataPromise = loadCityData();
     initializeEventListeners();
     initializeHoverEffects();
+    initializeHoverSoundEffects();
     initializeLiveClocks();
 }
 
@@ -944,18 +1165,40 @@ function updateGuessButtonsState() {
     DOM.lowerButton.disabled = isGameOver || isRevealingLoss || !weatherReady;
 }
 
-function handleWinningRound(flashColor, leftSlot, rightSlot) {
+function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = false) {
     flashFilter(flashColor);
     gameStates.score++;
-    gameStates.highscore = Math.max(gameStates.score, gameStates.highscore);
     if (gameStates.isDaily) {
         localStorage.setItem("temps_daily_score", String(gameStates.score));
-        localStorage.setItem("temps_daily_highscore", String(gameStates.highscore));
+        const dailyBest = Math.max(gameStates.score, readStoredHighscore("temps_daily_highscore"));
+        gameStates.highscore = dailyBest;
+        localStorage.setItem("temps_daily_highscore", String(dailyBest));
+        syncOverallHighscore(gameStates.score);
     } else {
-        localStorage.setItem("temps_highscore", String(gameStates.highscore));
+        gameStates.highscore = syncOverallHighscore(gameStates.score);
     }
+
+    const dirState = recordResolvedRound({
+        cityA: leftSlot.city,
+        cityB: rightSlot.city,
+        tempAC: leftSlot.weather.temperature,
+        tempBC: rightSlot.weather.temperature,
+        choice,
+        isWin: true,
+        isTie,
+        newScore: gameStates.score,
+        lastDir: runStats.lastDir,
+        currentDirStreak: runStats.currentDirStreak,
+        mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
+    });
+    runStats.lastDir = dirState.lastDir;
+    runStats.currentDirStreak = dirState.currentDirStreak;
     persistCurrentSession("active");
 
+    const isCloseCall = Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
+    audioManager.playCorrectGuess({ streak: gameStates.score, isCloseCall });
+
+    const prevTrackedId = lastTrackedBadgeId;
     const newlyUnlocked = recordCorrectGuess({
         leftCity: leftSlot.city,
         rightCity: rightSlot.city,
@@ -963,6 +1206,12 @@ function handleWinningRound(flashColor, leftSlot, rightSlot) {
         rightTempC: rightSlot.weather.temperature,
         score: gameStates.score
     });
+    const unlockedTracked = prevTrackedId
+        ? newlyUnlocked.find((b) => b.id === prevTrackedId) || null
+        : null;
+    if (unlockedTracked) {
+        syncTrackedBadgeHud(unlockedTracked);
+    }
     enqueueBadgeUnlockToasts(newlyUnlocked);
 
     cycleCities();
@@ -981,28 +1230,61 @@ function handleClick(choice) {
 
     // If both temperatures are equal, both buttons advance the game.
     if (leftTemp === rightTemp) {
-        handleWinningRound(choice === "higher" ? "red" : "blue", leftSlot, rightSlot);
+        handleWinningRound(choice === "higher" ? "red" : "blue", leftSlot, rightSlot, choice, true);
         return;
     }
 
     const isHigher = leftTemp < rightTemp;
 
     if (isHigher && choice === "higher") {
-        handleWinningRound("red", leftSlot, rightSlot);
+        handleWinningRound("red", leftSlot, rightSlot, choice, false);
     } else if (!isHigher && choice === "lower") {
-        handleWinningRound("blue", leftSlot, rightSlot);
+        handleWinningRound("blue", leftSlot, rightSlot, choice, false);
     } else {
         isRevealingLoss = true;
         hasActiveSession = false;
+        audioManager.playFail();
         syncLandingMenuLabels();
         DOM.higherButton.disabled = true;
         DOM.lowerButton.disabled = true;
 
         if (gameStates.isDaily) {
             localStorage.setItem("temps_daily_score", String(gameStates.score));
-            localStorage.setItem("temps_daily_highscore", String(gameStates.highscore));
+            const dailyBest = Math.max(gameStates.score, readStoredHighscore("temps_daily_highscore"));
+            gameStates.highscore = dailyBest;
+            localStorage.setItem("temps_daily_highscore", String(dailyBest));
+            syncOverallHighscore(gameStates.score);
+        } else {
+            gameStates.highscore = syncOverallHighscore(gameStates.score);
         }
-        localStorage.setItem("temps_highscore", String(gameStates.highscore));
+
+        recordResolvedRound({
+            cityA: leftSlot.city,
+            cityB: rightSlot.city,
+            tempAC: leftTemp,
+            tempBC: rightTemp,
+            choice,
+            isWin: false,
+            isTie: false,
+            newScore: gameStates.score,
+            lastDir: runStats.lastDir,
+            currentDirStreak: runStats.currentDirStreak,
+            mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
+        });
+        const runStartBest = runStats.runStartBest;
+        runStats.lastDir = null;
+        runStats.currentDirStreak = 0;
+        recordGameOver({
+            finalStreak: gameStates.score,
+            runStartBest,
+            cityA: leftSlot.city,
+            cityB: rightSlot.city,
+            tempAC: leftTemp,
+            tempBC: rightTemp,
+            choice,
+            isDaily: gameStates.isDaily,
+            dailyDate: gameStates.isDaily ? gameStates.seed : null
+        });
 
         lastLossMatchup = {
             leftName: activeSlots[0].city.city_ascii,
@@ -1054,6 +1336,9 @@ function triggerUnitPillSquash(buttonEl, toRight) {
     buttonEl.setAttribute("data-squash", toRight ? "right" : "left");
 }
 
+let tempToggleParity = 0;
+let heightToggleParity = 0;
+
 function toggleTemperatureUnits() {
     if (gameStates.temperatureUnit === "C") gameStates.temperatureUnit = "F";
     else if (gameStates.temperatureUnit === "F") gameStates.temperatureUnit = "C";
@@ -1070,8 +1355,15 @@ function toggleTemperatureUnits() {
     const tempButton = document.getElementById("temperature-button");
     tempButton.setAttribute("data-unit", gameStates.temperatureUnit);
     triggerUnitPillSquash(tempButton, gameStates.temperatureUnit === "F");
+    audioManager.play("unitToggle", {
+        direction: gameStates.temperatureUnit === "F" ? "right" : "left",
+        detuneCents: tempToggleParity % 2 === 0 ? 0 : -700
+    });
+    tempToggleParity++;
     localStorage.setItem("temps_temperature_unit", gameStates.temperatureUnit);
     badgeDrawerApi?.refresh();
+    statsModalApi?.refresh();
+    syncTrackedBadgeHud();
 }
 
 function toggleHeightUnits() {
@@ -1082,6 +1374,11 @@ function toggleHeightUnits() {
     const heightButton = document.getElementById("height-button");
     heightButton.setAttribute("data-unit", gameStates.heightUnit);
     triggerUnitPillSquash(heightButton, gameStates.heightUnit === "ft");
+    audioManager.play("unitToggle", {
+        direction: gameStates.heightUnit === "ft" ? "right" : "left",
+        detuneCents: heightToggleParity % 2 === 0 ? 0 : -700
+    });
+    heightToggleParity++;
     localStorage.setItem("temps_height_unit", gameStates.heightUnit);
 }
 
@@ -1095,6 +1392,7 @@ function playAgain() {
     gameStates.score = 0;
     DOM.currentScore.textContent = "0";
     gameStates.isDaily = false;
+    resetRunStats(false);
     lastLossMatchup = null;
     DOM.gameOverLossBlock.hidden = true;
     DOM.gameOverMatchup.textContent = "";
@@ -1121,6 +1419,7 @@ function playAgain() {
         drawInitialCities();
     }
 
+    ensureRunStartCityCounted();
     persistCurrentSession("active");
     initializeSeedDisplay();
     loadHighscore();
@@ -1222,6 +1521,13 @@ function handleRouting() {
             gameStates.rng = new Math.seedrandom(savedSession.seed);
             gameStates.score = savedSession.score;
             gameStates.skipLanding = false;
+            runStats = {
+                runStartBest: savedSession.runStartBest || 0,
+                lastDir: savedSession.lastDir || null,
+                currentDirStreak: savedSession.currentDirStreak || 0,
+                countedRunStartCity: Boolean(savedSession.countedRunStartCity),
+                isCustomSeed: Boolean(savedSession.isCustomSeed)
+            };
         } else {
             generateRandomSeed({ updateUrl: false });
         }
@@ -1232,6 +1538,13 @@ function handleRouting() {
             gameStates.score = savedSession.score;
             gameStates.isDaily = true;
             gameStates.skipLanding = true;
+            runStats = {
+                runStartBest: savedSession.runStartBest || 0,
+                lastDir: savedSession.lastDir || null,
+                currentDirStreak: savedSession.currentDirStreak || 0,
+                countedRunStartCity: Boolean(savedSession.countedRunStartCity),
+                isCustomSeed: false
+            };
 
             if (savedSession.status === "lost") {
                 hasActiveSession = false;
@@ -1247,6 +1560,7 @@ function handleRouting() {
             gameStates.rng = new Math.seedrandom(dailySeed);
             gameStates.seed = dailySeed;
             gameStates.score = 0;
+            resetRunStats(false);
             localStorage.setItem("temps_daily_date", dailySeed);
             localStorage.setItem("temps_daily_score", "0");
 
@@ -1264,6 +1578,13 @@ function handleRouting() {
             gameStates.isDaily = false;
             gameStates.skipLanding = true;
             window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
+            runStats = {
+                runStartBest: savedSession.runStartBest || 0,
+                lastDir: savedSession.lastDir || null,
+                currentDirStreak: savedSession.currentDirStreak || 0,
+                countedRunStartCity: Boolean(savedSession.countedRunStartCity),
+                isCustomSeed: Boolean(savedSession.isCustomSeed)
+            };
 
             if (savedSession.status === "lost") {
                 hasActiveSession = false;
@@ -1277,6 +1598,7 @@ function handleRouting() {
             gameStates.seed = seed;
             gameStates.score = 0;
             gameStates.isDaily = false;
+            resetRunStats(true);
             window.history.replaceState({}, "", `/${encodeURIComponent(seed)}`);
 
             gameStates.skipLanding = true;
@@ -1342,6 +1664,7 @@ function drawInitialCities(startStep = 0) {
     prefetchQueue?.reset();
     prefetchQueue = createGameQueue(gameStates.rng);
     activeSlots = prefetchQueue.init(startStep);
+    ensureRunStartCityCounted();
     applyStyles();
     updateGuessButtonsState();
 }
@@ -1418,18 +1741,28 @@ function applyTemperature() {
     }
 }
 
-function applyElevation() {
-    const leftWeather = activeSlots[0]?.weather;
-    const rightWeather = activeSlots[1]?.weather;
+function getSlotElevation(slot) {
+    if (typeof slot?.city?.elevation === "number" && Number.isFinite(slot.city.elevation)) {
+        return slot.city.elevation;
+    }
+    if (typeof slot?.weather?.elevation === "number" && Number.isFinite(slot.weather.elevation)) {
+        return slot.weather.elevation;
+    }
+    return null;
+}
 
-    if (leftWeather && typeof leftWeather.elevation === "number") {
-        DOM.leftElevation.textContent = `${formatElevation(leftWeather.elevation)}${gameStates.heightUnit}`;
+function applyElevation() {
+    const leftElev = getSlotElevation(activeSlots[0]);
+    const rightElev = getSlotElevation(activeSlots[1]);
+
+    if (leftElev !== null) {
+        DOM.leftElevation.textContent = `${formatElevation(leftElev)}${gameStates.heightUnit}`;
     } else {
         setUnknownUnit(DOM.leftElevation, gameStates.heightUnit);
     }
 
-    if (rightWeather && typeof rightWeather.elevation === "number") {
-        DOM.rightElevation.textContent = `${formatElevation(rightWeather.elevation)}${gameStates.heightUnit}`;
+    if (rightElev !== null) {
+        DOM.rightElevation.textContent = `${formatElevation(rightElev)}${gameStates.heightUnit}`;
     } else {
         setUnknownUnit(DOM.rightElevation, gameStates.heightUnit);
     }
@@ -1496,6 +1829,12 @@ function applyStyles() {
     applyTemperature();
     applyElevation();
     updateLiveClocks();
+    weatherOverlaysApi?.update(
+        activeSlots[0]?.weather?.condition || null,
+        activeSlots[1]?.weather?.condition || null,
+        `${leftCity.city_ascii}:${leftCity.lat}`,
+        `${rightCity.city_ascii}:${rightCity.lat}`
+    );
 
     applyFlag(DOM.leftFlag, leftCity);
     applyFlag(DOM.rightFlag, rightCity);
