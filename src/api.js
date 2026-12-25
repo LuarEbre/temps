@@ -1,12 +1,11 @@
 import { safeHttpsUrl } from "./security.js";
 
-const WEATHER_TTL_MS = 300_000; // 5 minutes
+const WEATHER_TTL_MS = 1_200_000; // 20 minutes
 const PEXELS_CLIENT_TTL_MS = 604_800_000; // 7 days
 const PEXELS_STORAGE_KEY = "temps_pexels_cache_v1";
 const MAX_PEXELS_MEMORY = 300;
 const MAX_WEATHER_MEMORY = 500;
 const MAX_PINNED_IMAGES = 36;
-const MAX_BATCH_SIZE = 12;
 const ALLOWED_IMAGE_HOSTS = ["images.pexels.com", "upload.wikimedia.org", "thumb.wikimedia.org"];
 const ALLOWED_PROFILE_HOSTS = ["pexels.com", "commons.wikimedia.org", "wikimedia.org", "en.wikipedia.org"];
 
@@ -102,12 +101,23 @@ function shouldUseLarge2x() {
     return (window.innerWidth * dpr) > 2800;
 }
 
+function normalizeCondition(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    return {
+        id: typeof raw.id === "number" && Number.isFinite(raw.id) ? raw.id : null,
+        main: typeof raw.main === "string" && raw.main.trim() ? raw.main.trim() : null,
+        clouds: typeof raw.clouds === "number" && Number.isFinite(raw.clouds) ? raw.clouds : null,
+        windSpeed: typeof raw.windSpeed === "number" && Number.isFinite(raw.windSpeed) ? raw.windSpeed : null
+    };
+}
+
 function normalizeWeather(data) {
     if (!data || typeof data.temperature !== "number") return null;
     return {
         temperature: data.temperature,
         timezone: typeof data.timezone === "number" ? data.timezone : null,
-        elevation: typeof data.elevation === "number" ? data.elevation : null
+        elevation: typeof data.elevation === "number" ? data.elevation : null,
+        condition: normalizeCondition(data.condition)
     };
 }
 
@@ -153,62 +163,31 @@ function flushWeatherBatch() {
     weatherFlushScheduled = false;
     const items = Array.from(pendingWeatherQueue.values());
     pendingWeatherQueue.clear();
+    if (items.length === 0) return;
 
-    for (let i = 0; i < items.length; i += MAX_BATCH_SIZE) {
-        const chunk = items.slice(i, i + MAX_BATCH_SIZE);
-
-        if (chunk.length === 1) {
-            const item = chunk[0];
-            const url = `/.netlify/functions/openWeather?lat=${encodeURIComponent(item.latKey)}&lon=${encodeURIComponent(item.lonKey)}`;
-            fetch(url)
-                .then(async (response) => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    const cleanData = normalizeWeather(await response.json());
-                    if (cleanData) {
-                        setBounded(weatherCache, item.coordKey, { timestamp: Date.now(), data: cleanData }, MAX_WEATHER_MEMORY);
-                    }
-                    item.resolve(cleanData);
-                })
-                .catch((error) => {
-                    console.error("OpenWeather API error!", error);
-                    item.resolve(null);
-                })
-                .finally(() => {
-                    weatherInFlight.delete(item.coordKey);
-                });
-        } else {
-            const coordsParam = chunk.map((x) => x.coordKey).join("|");
-            const url = `/.netlify/functions/openWeather?coords=${encodeURIComponent(coordsParam)}`;
-            fetch(url)
-                .then(async (response) => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    const data = await response.json();
-                    const results = data?.results || {};
-                    const now = Date.now();
-                    for (const item of chunk) {
-                        const cleanData = normalizeWeather(results[item.coordKey]);
-                        if (cleanData) {
-                            setBounded(weatherCache, item.coordKey, { timestamp: now, data: cleanData }, MAX_WEATHER_MEMORY);
-                        }
-                        item.resolve(cleanData);
-                    }
-                })
-                .catch((error) => {
-                    console.error("OpenWeather API error!", error);
-                    for (const item of chunk) {
-                        item.resolve(null);
-                    }
-                })
-                .finally(() => {
-                    for (const item of chunk) {
-                        weatherInFlight.delete(item.coordKey);
-                    }
-                });
-        }
+    // Issue parallel singular canonical URLs over HTTP/2 so Netlify's Durable Edge CDN
+    // caches every city globally across all concurrent players (matching Pexels caching).
+    for (const item of items) {
+        const elevParam = item.needsElevation ? "" : "&noElev=1";
+        const url = `/.netlify/functions/openWeather?lat=${encodeURIComponent(item.latKey)}&lon=${encodeURIComponent(item.lonKey)}${elevParam}`;
+        fetch(url)
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const cleanData = normalizeWeather(await response.json());
+                if (cleanData) {
+                    setBounded(weatherCache, item.coordKey, { timestamp: Date.now(), data: cleanData }, MAX_WEATHER_MEMORY);
+                }
+                item.resolve(cleanData);
+            })
+            .catch((error) => {
+                console.error("OpenWeather API error!", error);
+                item.resolve(null);
+            })
+            .finally(() => {
+                weatherInFlight.delete(item.coordKey);
+            });
     }
 }
 
@@ -353,10 +332,11 @@ export async function fetchCityImage(city, { priority = "auto" } = {}) {
 }
 
 /**
- * Fetches live temperature, timezone, and elevation for a city with in-memory caching,
- * in-flight deduplication, and automatic microtask batch coalescing.
+ * Fetches live temperature, timezone, elevation (unless statically present on city),
+ * and weather condition summary with in-memory caching, in-flight deduplication,
+ * and parallel canonical CDN-cacheable requests.
  * @param {object} city
- * @returns {Promise<{ temperature: number, timezone: number|null, elevation: number|null }|null>}
+ * @returns {Promise<{ temperature: number, timezone: number|null, elevation: number|null, condition: object|null }|null>}
  */
 export function getWeatherInCity(city) {
     const latNum = Number(city.lat);
@@ -364,20 +344,35 @@ export function getWeatherInCity(city) {
     const latKey = latNum.toFixed(4);
     const lonKey = lonNum.toFixed(4);
     const coordKey = `${latKey},${lonKey}`;
+    const hasStaticElevation = typeof city?.elevation === "number" && Number.isFinite(city.elevation);
     const now = Date.now();
 
     const cached = weatherCache.get(coordKey);
-    if (cached && (now - cached.timestamp) < WEATHER_TTL_MS) {
+    if (
+        cached &&
+        (now - cached.timestamp) < WEATHER_TTL_MS &&
+        (hasStaticElevation || typeof cached.data?.elevation === "number")
+    ) {
         setBounded(weatherCache, coordKey, cached, MAX_WEATHER_MEMORY);
         return Promise.resolve(cached.data);
     }
 
     if (weatherInFlight.has(coordKey)) {
+        const queued = pendingWeatherQueue.get(coordKey);
+        if (queued && !hasStaticElevation) {
+            queued.needsElevation = true;
+        }
         return weatherInFlight.get(coordKey);
     }
 
     const promise = new Promise((resolve) => {
-        pendingWeatherQueue.set(coordKey, { coordKey, latKey, lonKey, resolve });
+        pendingWeatherQueue.set(coordKey, {
+            coordKey,
+            latKey,
+            lonKey,
+            needsElevation: !hasStaticElevation,
+            resolve
+        });
         if (!weatherFlushScheduled) {
             weatherFlushScheduled = true;
             queueMicrotask(flushWeatherBatch);
