@@ -1,11 +1,12 @@
-import { BADGES_STORAGE_KEY, normalizeTerritoryKey } from "./badges.js";
+import { BADGES_STORAGE_KEY, TIE_EPSILON_DECIMALS, isExactTie as isExactTieTemp, normalizeTerritoryKey } from "./badges.js";
 
 export const STATS_STORAGE_KEY = "temps_stats_v1";
-export const STATS_SCHEMA_VERSION = 2;
+export const STATS_SCHEMA_VERSION = 3;
 export const MIN_COUNTRY_GAMES = 3;
+export const MIN_HOUR_GAMES = 1;
 
 export const STATS_CONFIG = Object.freeze({
-    TIE_EPSILON_DECIMALS: 1,
+    TIE_EPSILON_DECIMALS,
     EXACT_TIE_EXCLUDED_FROM_CLOSEST_WIN: true,
     EXACT_TIE_EXCLUDED_FROM_CLOSEST_LOSS: true,
     COUNT_CUSTOM_SEEDS_IN_STATS: true,
@@ -101,6 +102,7 @@ function createEmptyStats() {
         hottestTemp: null,
         pbRunKiller: null,
         longestSameDir: 0,
+        mostCloseCallsInRun: 0,
         dailyPlayed: 0,
         lastDailyDate: null,
         dailyScoreSum: 0,
@@ -109,7 +111,8 @@ function createEmptyStats() {
         dailyStreakCurrent: 0,
         dailyStreakBest: 0,
         lastDailyCompletedDate: null,
-        countries: {}
+        countries: {},
+        hourly: Array.from({ length: 24 }, () => ({ correct: 0, wrong: 0 }))
     };
 }
 
@@ -231,6 +234,20 @@ function sanitizeCountries(raw) {
     return out;
 }
 
+function sanitizeHourly(raw) {
+    const out = Array.from({ length: 24 }, () => ({ correct: 0, wrong: 0 }));
+    if (!Array.isArray(raw)) return out;
+    for (let h = 0; h < 24; h++) {
+        const entry = raw[h];
+        if (!entry || typeof entry !== "object") continue;
+        out[h] = {
+            correct: nonNegInt(entry.correct),
+            wrong: nonNegInt(entry.wrong)
+        };
+    }
+    return out;
+}
+
 function sanitizeStats(raw) {
     const stats = createEmptyStats();
     if (!raw || typeof raw !== "object") return stats;
@@ -260,6 +277,7 @@ function sanitizeStats(raw) {
     stats.hottestTemp = sanitizeTempRecord(raw.hottestTemp);
     stats.pbRunKiller = sanitizePbRunKiller(raw.pbRunKiller);
     stats.longestSameDir = nonNegInt(raw.longestSameDir);
+    stats.mostCloseCallsInRun = nonNegInt(raw.mostCloseCallsInRun);
     stats.dailyPlayed = nonNegInt(raw.dailyPlayed);
     stats.lastDailyDate = sanitizeUtcDateString(raw.lastDailyDate);
     stats.dailyScoreSum = nonNegInt(raw.dailyScoreSum);
@@ -269,6 +287,7 @@ function sanitizeStats(raw) {
     stats.dailyStreakBest = nonNegInt(raw.dailyStreakBest);
     stats.lastDailyCompletedDate = sanitizeUtcDateString(raw.lastDailyCompletedDate);
     stats.countries = sanitizeCountries(raw.countries);
+    stats.hourly = sanitizeHourly(raw.hourly);
 
     // Backwards-compatible v1 -> v2 migration: if exactly 1 Daily was recorded, dailyWorst equals dailyBest
     if (stats.dailyWorst === null && stats.dailyPlayed === 1 && stats.dailyBest !== null) {
@@ -417,10 +436,7 @@ export function recordResolvedRound(
         Number.isFinite(tempAC) &&
         typeof tempBC === "number" &&
         Number.isFinite(tempBC);
-    const scale = 10 ** STATS_CONFIG.TIE_EPSILON_DECIMALS;
-    const isExactTie =
-        Boolean(isTie) ||
-        (hasTemps && Math.round(tempAC * scale) === Math.round(tempBC * scale));
+    const isExactTie = Boolean(isTie) || (hasTemps && isExactTieTemp(tempAC, tempBC));
 
     if (isWin) {
         stats.correctGuesses += 1;
@@ -434,6 +450,16 @@ export function recordResolvedRound(
         stats.incorrectGuesses += 1;
         if (validChoice === "higher") stats.higherLosses += 1;
         if (validChoice === "lower") stats.lowerLosses += 1;
+    }
+
+    // Track guesses split by local clock hour (0:00-0:59 ... 23:00-23:59)
+    const hour = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getHours() : new Date().getHours();
+    if (hour >= 0 && hour <= 23) {
+        if (!Array.isArray(stats.hourly) || stats.hourly.length !== 24) {
+            stats.hourly = sanitizeHourly(stats.hourly);
+        }
+        if (isWin) stats.hourly[hour].correct += 1;
+        else stats.hourly[hour].wrong += 1;
     }
 
     if (isExactTie) {
@@ -574,6 +600,7 @@ export function recordGameOver(
     {
         finalStreak = 0,
         runStartBest = 0,
+        runCloseCalls = 0,
         cityA,
         cityB,
         tempAC,
@@ -592,6 +619,11 @@ export function recordGameOver(
 
     stats.totalRuns += 1;
     stats.runScoreSum += safeStreak;
+
+    const safeRunCloseCalls = nonNegInt(runCloseCalls);
+    if (safeRunCloseCalls > stats.mostCloseCallsInRun) {
+        stats.mostCloseCallsInRun = safeRunCloseCalls;
+    }
 
     if (safeStreak > stats.bestStreak) {
         stats.bestStreak = safeStreak;
@@ -659,19 +691,24 @@ export function recordGameOver(
 
 function formatTemp(tempC, unit) {
     if (typeof tempC !== "number" || !Number.isFinite(tempC)) return "—";
-    if (unit === "F") return `${((tempC * 9) / 5 + 32).toFixed(1)}°F`;
-    return `${tempC.toFixed(1)}°C`;
+    if (unit === "F") return `${((tempC * 9) / 5 + 32).toFixed(2)}°F`;
+    return `${tempC.toFixed(2)}°C`;
 }
 
 function formatDelta(diffC, unit) {
     if (typeof diffC !== "number" || !Number.isFinite(diffC)) return "—";
-    if (unit === "F") return `Δ ${(diffC * 1.8).toFixed(1)}°F`;
-    return `Δ ${diffC.toFixed(1)}°C`;
+    if (unit === "F") return `Δ ${(diffC * 1.8).toFixed(2)}°F`;
+    return `Δ ${diffC.toFixed(2)}°C`;
 }
 
 function formatPct(num, den) {
     if (!den || den <= 0) return "—";
     return `${((num / den) * 100).toFixed(1)}%`;
+}
+
+export function formatHourRange(hour) {
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23) return "—";
+    return `${hour}:00 – ${hour}:59`;
 }
 
 function resolveCountryName(key, nameByKey) {
@@ -711,6 +748,67 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
     const mirrorTotal = stats.mirrorCorrect + stats.mirrorWrong;
     const dailyCorrect = stats.dailyScoreSum;
     const dailyTotal = stats.dailyScoreSum + stats.dailyPlayed;
+
+    const hourly = sanitizeHourly(stats.hourly);
+    let mostActiveHour = null;
+    let leastActiveHour = null;
+    let bestHour = null;
+    let worstHour = null;
+    let anyNonZeroHour = false;
+    let anyZeroHour = false;
+
+    for (let h = 0; h < 24; h++) {
+        const entry = hourly[h];
+        const total = entry.correct + entry.wrong;
+        if (total === 0) {
+            anyZeroHour = true;
+            continue;
+        }
+        anyNonZeroHour = true;
+        if (!mostActiveHour || total > mostActiveHour.total) {
+            mostActiveHour = { hour: h, total, correct: entry.correct, wrong: entry.wrong };
+        }
+        if (total >= MIN_HOUR_GAMES) {
+            const rate = entry.correct / total;
+            if (
+                !bestHour ||
+                rate > bestHour.rate + 1e-9 ||
+                (Math.abs(rate - bestHour.rate) <= 1e-9 && entry.correct > bestHour.correct)
+            ) {
+                bestHour = { hour: h, total, correct: entry.correct, wrong: entry.wrong, rate };
+            }
+            if (
+                !worstHour ||
+                rate < worstHour.rate - 1e-9 ||
+                (Math.abs(rate - worstHour.rate) <= 1e-9 && entry.wrong > worstHour.wrong)
+            ) {
+                worstHour = { hour: h, total, correct: entry.correct, wrong: entry.wrong, rate };
+            }
+        }
+    }
+
+    if (anyNonZeroHour) {
+        if (anyZeroHour) {
+            // First 0-guess hour immediately following a non-0 guess hour (wrapping 23 -> 0)
+            for (let h = 0; h < 24; h++) {
+                const curTotal = hourly[h].correct + hourly[h].wrong;
+                const nextHour = (h + 1) % 24;
+                const nextTotal = hourly[nextHour].correct + hourly[nextHour].wrong;
+                if (curTotal > 0 && nextTotal === 0) {
+                    leastActiveHour = { hour: nextHour, total: 0, correct: 0, wrong: 0 };
+                    break;
+                }
+            }
+        } else {
+            for (let h = 0; h < 24; h++) {
+                const entry = hourly[h];
+                const total = entry.correct + entry.wrong;
+                if (!leastActiveHour || total < leastActiveHour.total) {
+                    leastActiveHour = { hour: h, total, correct: entry.correct, wrong: entry.wrong };
+                }
+            }
+        }
+    }
 
     let nemesis = null;
     let comfort = null;
@@ -772,19 +870,52 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
         sections: [
             {
                 title: "Overview",
+                rows: [
+                    {
+                        cols: 2,
+                        items: [
+                            {
+                                label: "Highest Streak",
+                                value: String(stats.bestStreak),
+                                sub: stats.bestStreakDate || ""
+                            },
+                            { label: "Average Streak", value: avgStreak }
+                        ]
+                    },
+                    {
+                        cols: 2,
+                        items: [
+                            {
+                                label: "Total Guesses",
+                                value: `${totalGuesses} (${stats.correctGuesses} ✓ / ${stats.incorrectGuesses} ✗)`,
+                                sub: `Accuracy: ${accuracy}`
+                            },
+                            { label: "Total Runs", value: String(stats.totalRuns) }
+                        ]
+                    },
+                    {
+                        cols: 3,
+                        items: [
+                            { label: "Most Close Calls in a Single Run", value: String(stats.mostCloseCallsInRun) },
+                            { label: "Exact Ties", value: String(stats.exactTies) },
+                            { label: "Longest Same-Button Streak", value: String(stats.longestSameDir) }
+                        ]
+                    }
+                ],
                 items: [
                     {
                         label: "Highest Streak",
                         value: String(stats.bestStreak),
                         sub: stats.bestStreakDate || ""
                     },
+                    { label: "Average Streak", value: avgStreak },
                     {
                         label: "Total Guesses",
                         value: `${totalGuesses} (${stats.correctGuesses} ✓ / ${stats.incorrectGuesses} ✗)`,
                         sub: `Accuracy: ${accuracy}`
                     },
-                    { label: "Average Streak", value: avgStreak },
                     { label: "Total Runs", value: String(stats.totalRuns) },
+                    { label: "Most Close Calls in a Single Run", value: String(stats.mostCloseCallsInRun) },
                     { label: "Exact Ties", value: String(stats.exactTies) },
                     { label: "Longest Same-Button Streak", value: String(stats.longestSameDir) }
                 ]
@@ -921,6 +1052,38 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
                         label: "Daily Accuracy",
                         value: formatPct(dailyCorrect, dailyTotal),
                         sub: dailyTotal > 0 ? `${dailyCorrect} / ${dailyTotal}` : ""
+                    }
+                ]
+            },
+            {
+                title: "Temporal",
+                gridCols: 2,
+                items: [
+                    {
+                        label: "Most Active Hour",
+                        value: mostActiveHour ? formatHourRange(mostActiveHour.hour) : "—",
+                        sub: mostActiveHour
+                            ? `${mostActiveHour.total} guess${mostActiveHour.total === 1 ? "" : "es"}`
+                            : ""
+                    },
+                    {
+                        label: "Least Active Hour",
+                        value: leastActiveHour ? formatHourRange(leastActiveHour.hour) : "—",
+                        sub: leastActiveHour
+                            ? `${leastActiveHour.total} guess${leastActiveHour.total === 1 ? "" : "es"}`
+                            : ""
+                    },
+                    {
+                        label: "Highest Accuracy Hour",
+                        value: bestHour ? formatHourRange(bestHour.hour) : "—",
+                        valueMeta: bestHour ? formatPct(bestHour.correct, bestHour.total) : "",
+                        sub: bestHour ? `${bestHour.correct} ✓ / ${bestHour.wrong} ✗` : ""
+                    },
+                    {
+                        label: "Lowest Accuracy Hour",
+                        value: worstHour ? formatHourRange(worstHour.hour) : "—",
+                        valueMeta: worstHour ? formatPct(worstHour.correct, worstHour.total) : "",
+                        sub: worstHour ? `${worstHour.correct} ✓ / ${worstHour.wrong} ✗` : ""
                     }
                 ]
             }

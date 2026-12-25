@@ -53,82 +53,88 @@ export function initStatsModal({ getTemperatureUnit, getTerritoryCatalog }) {
             heading.textContent = section.title;
             sectionEl.appendChild(heading);
 
-            const grid = document.createElement("div");
-            const isSingle = section.items.length === 1;
-            grid.className = `stats-grid${isSingle ? " stats-grid-single" : ""}`;
+            const rows = Array.isArray(section.rows) && section.rows.length > 0
+                ? section.rows
+                : [{ cols: section.gridCols || (section.items.length === 1 ? 1 : 3), items: section.items }];
 
-            for (const item of section.items) {
-                const cell = document.createElement("div");
-                cell.className = "stats-cell";
+            for (const row of rows) {
+                const grid = document.createElement("div");
+                const cols = row.cols;
+                grid.className = `stats-grid${cols === 1 ? " stats-grid-single" : cols === 2 ? " stats-grid-two" : ""}`;
 
-                if (item.label === "Highest Streak" || item.label === "Daily Streak") {
-                    cell.classList.add("stats-cell-hero");
-                }
+                for (const item of row.items) {
+                    const cell = document.createElement("div");
+                    cell.className = "stats-cell";
 
-                const labelEl = document.createElement("div");
-                labelEl.className = "stats-cell-label";
-                labelEl.textContent = item.label;
-                cell.appendChild(labelEl);
-
-                const contentEl = document.createElement("div");
-                contentEl.className = "stats-cell-content";
-
-                const valueEl = document.createElement("div");
-                valueEl.className = "stats-cell-value";
-
-                if (item.matchup) {
-                    cell.classList.add("stats-cell-full");
-                    valueEl.classList.add("stats-matchup");
-                    valueEl.appendChild(
-                        createMatchupSide(item.matchup.cityA, item.matchup.countryA, item.matchup.iso2A, item.matchup.tempA)
-                    );
-                    const vs = document.createElement("span");
-                    vs.className = "stats-value-meta";
-                    vs.textContent = "vs";
-                    valueEl.appendChild(vs);
-                    valueEl.appendChild(
-                        createMatchupSide(item.matchup.cityB, item.matchup.countryB, item.matchup.iso2B, item.matchup.tempB)
-                    );
-                } else {
-                    valueEl.appendChild(document.createTextNode(item.value));
-                    if (item.valueMeta) {
-                        const dot = document.createElement("span");
-                        dot.className = "stats-value-meta";
-                        dot.textContent = ` · ${item.valueMeta}`;
-                        valueEl.appendChild(dot);
+                    if (item.label === "Highest Streak" || item.label === "Daily Streak") {
+                        cell.classList.add("stats-cell-hero");
                     }
+
+                    const labelEl = document.createElement("div");
+                    labelEl.className = "stats-cell-label";
+                    labelEl.textContent = item.label;
+                    cell.appendChild(labelEl);
+
+                    const contentEl = document.createElement("div");
+                    contentEl.className = "stats-cell-content";
+
+                    const valueEl = document.createElement("div");
+                    valueEl.className = "stats-cell-value";
+
+                    if (item.matchup) {
+                        cell.classList.add("stats-cell-full");
+                        valueEl.classList.add("stats-matchup");
+                        valueEl.appendChild(
+                            createMatchupSide(item.matchup.cityA, item.matchup.countryA, item.matchup.iso2A, item.matchup.tempA)
+                        );
+                        const vs = document.createElement("span");
+                        vs.className = "stats-value-meta";
+                        vs.textContent = "vs";
+                        valueEl.appendChild(vs);
+                        valueEl.appendChild(
+                            createMatchupSide(item.matchup.cityB, item.matchup.countryB, item.matchup.iso2B, item.matchup.tempB)
+                        );
+                    } else {
+                        valueEl.appendChild(document.createTextNode(item.value));
+                        if (item.valueMeta) {
+                            const dot = document.createElement("span");
+                            dot.className = "stats-value-meta";
+                            dot.textContent = ` · ${item.valueMeta}`;
+                            valueEl.appendChild(dot);
+                        }
+                    }
+
+                    contentEl.appendChild(valueEl);
+
+                    if (item.split) {
+                        const bar = document.createElement("div");
+                        bar.className = "stats-split-bar";
+                        bar.setAttribute("aria-hidden", "true");
+                        const hi = document.createElement("div");
+                        hi.className = "stats-split-higher";
+                        hi.style.width = `${item.split.higher}%`;
+                        const lo = document.createElement("div");
+                        lo.className = "stats-split-lower";
+                        lo.style.width = `${item.split.lower}%`;
+                        bar.appendChild(hi);
+                        bar.appendChild(lo);
+                        contentEl.appendChild(bar);
+                    }
+
+                    if (item.sub) {
+                        const subEl = document.createElement("div");
+                        subEl.className = "stats-cell-sub";
+                        subEl.textContent = item.sub;
+                        contentEl.appendChild(subEl);
+                    }
+
+                    cell.appendChild(contentEl);
+
+                    grid.appendChild(cell);
                 }
 
-                contentEl.appendChild(valueEl);
-
-                if (item.split) {
-                    const bar = document.createElement("div");
-                    bar.className = "stats-split-bar";
-                    bar.setAttribute("aria-hidden", "true");
-                    const hi = document.createElement("div");
-                    hi.className = "stats-split-higher";
-                    hi.style.width = `${item.split.higher}%`;
-                    const lo = document.createElement("div");
-                    lo.className = "stats-split-lower";
-                    lo.style.width = `${item.split.lower}%`;
-                    bar.appendChild(hi);
-                    bar.appendChild(lo);
-                    contentEl.appendChild(bar);
-                }
-
-                if (item.sub) {
-                    const subEl = document.createElement("div");
-                    subEl.className = "stats-cell-sub";
-                    subEl.textContent = item.sub;
-                    contentEl.appendChild(subEl);
-                }
-
-                cell.appendChild(contentEl);
-
-                grid.appendChild(cell);
+                sectionEl.appendChild(grid);
             }
-
-            sectionEl.appendChild(grid);
             frag.appendChild(sectionEl);
         }
 

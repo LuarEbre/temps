@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Saint Off badge icon">
+  <defs>
+    <linearGradient id="so-bust-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="50%" stop-color="#26473C" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="so-bust-r" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4C8573" />
+      <stop offset="50%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#162E26" />
+    </linearGradient>
+    <linearGradient id="so-halo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="55%" stop-color="#9BD3BF" />
+      <stop offset="100%" stop-color="#4C8573" />
+    </linearGradient>
+    <linearGradient id="so-stroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <linearGradient id="so-divider" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#76B19E" stop-opacity="0.18" />
+      <stop offset="22%" stop-color="#385E52" />
+      <stop offset="50%" stop-color="#162E26" />
+      <stop offset="78%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#76B19E" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle halo & crisp center split line (matches New vs. Old / Twin Cities) -->
+  <line x1="50" y1="15" x2="50" y2="83" stroke="#EEFFF9" stroke-width="4.2" stroke-linecap="round" opacity="0.65" />
+  <line x1="50" y1="15" x2="50" y2="83" stroke="url(#so-divider)" stroke-width="2.0" stroke-linecap="round" />
+
+  <!-- Left saint figure + tilted glowing halo -->
+  <g transform="translate(31 54)">
+    <!-- Halo ring tilted inward toward opponent -->
+    <g transform="translate(-1 -26) rotate(-14)">
+      <ellipse cx="0" cy="0" rx="13.5" ry="4.6" fill="none" stroke="#162E26" stroke-width="5.2" />
+      <ellipse cx="0" cy="0" rx="13.5" ry="4.6" fill="none" stroke="url(#so-halo)" stroke-width="2.8" />
+    </g>
+    <!-- Head -->
+    <circle cx="0" cy="-9.5" r="8.8" fill="url(#so-bust-l)" stroke="url(#so-stroke)" stroke-width="2.2" />
+    <!-- Specular head edge -->
+    <path d="M -5.5 -12.5 A 6.8 6.8 0 0 1 1.5 -16" fill="none" stroke="#EEFFF9" stroke-width="1.3" stroke-linecap="round" opacity="0.45" />
+    <!-- Shoulders / robe silhouette -->
+    <path d="M -14 21 C -14 7.5 -9 2.5 0 2.5 C 9 2.5 14 7.5 14 21 Q 14 23 11.8 23 L -11.8 23 Q -14 23 -14 21 Z"
+          fill="url(#so-bust-l)" stroke="url(#so-stroke)" stroke-width="2.2" stroke-linejoin="round" />
+    <!-- Subtle inner stole line -->
+    <path d="M 3 5.5 L 5.5 22" fill="none" stroke="#76B19E" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+  </g>
+
+  <!-- Right saint figure + tilted glowing halo (opposing mirror) -->
+  <g transform="translate(69 54)">
+    <g transform="translate(1 -26) rotate(14)">
+      <ellipse cx="0" cy="0" rx="13.5" ry="4.6" fill="none" stroke="#162E26" stroke-width="5.2" />
+      <ellipse cx="0" cy="0" rx="13.5" ry="4.6" fill="none" stroke="url(#so-halo)" stroke-width="2.8" />
+    </g>
+    <circle cx="0" cy="-9.5" r="8.8" fill="url(#so-bust-r)" stroke="url(#so-stroke)" stroke-width="2.2" />
+    <path d="M 5.5 -12.5 A 6.8 6.8 0 0 0 -1.5 -16" fill="none" stroke="#EEFFF9" stroke-width="1.3" stroke-linecap="round" opacity="0.48" />
+    <path d="M -14 21 C -14 7.5 -9 2.5 0 2.5 C 9 2.5 14 7.5 14 21 Q 14 23 11.8 23 L -11.8 23 Q -14 23 -14 21 Z"
+          fill="url(#so-bust-r)" stroke="url(#so-stroke)" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="M -3 5.5 L -5.5 22" fill="none" stroke="#EEFFF9" stroke-width="1.4" stroke-linecap="round" opacity="0.42" />
+  </g>
+</svg>

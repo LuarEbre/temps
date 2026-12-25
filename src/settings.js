@@ -15,7 +15,8 @@ function createDefaultSettings() {
     return {
         version: 1,
         soundEnabled: true,
-        weatherOverlaysEnabled: true
+        weatherOverlaysEnabled: true,
+        hardModeEnabled: false
     };
 }
 
@@ -27,6 +28,9 @@ function sanitizeSettings(raw) {
     }
     if (typeof raw.weatherOverlaysEnabled === "boolean") {
         out.weatherOverlaysEnabled = raw.weatherOverlaysEnabled;
+    }
+    if (typeof raw.hardModeEnabled === "boolean") {
+        out.hardModeEnabled = raw.hardModeEnabled;
     }
     return out;
 }
@@ -59,7 +63,7 @@ export function loadSettings(storage = getDefaultStorage(), { forceReload = fals
 
 export function updateSetting(key, value, storage = getDefaultStorage()) {
     const current = loadSettings(storage);
-    if (key !== "soundEnabled" && key !== "weatherOverlaysEnabled") {
+    if (key !== "soundEnabled" && key !== "weatherOverlaysEnabled" && key !== "hardModeEnabled") {
         return current;
     }
     cachedSettings = {
@@ -90,6 +94,7 @@ export function initSettingsModal({ onButtonHover } = {}) {
     const closeBtn = document.getElementById("settings-dialog-close");
     const soundBtn = document.getElementById("setting-sound-toggle");
     const overlaysBtn = document.getElementById("setting-overlays-toggle");
+    const hardModeBtn = document.getElementById("setting-hard-mode-toggle");
     const triggers = Array.from(document.querySelectorAll(".settings-button"));
 
     if (!dialog || triggers.length === 0) {
@@ -106,6 +111,11 @@ export function initSettingsModal({ onButtonHover } = {}) {
             const on = Boolean(settings.weatherOverlaysEnabled);
             overlaysBtn.setAttribute("data-state", on ? "on" : "off");
             overlaysBtn.setAttribute("aria-pressed", String(on));
+        }
+        if (hardModeBtn) {
+            const on = Boolean(settings.hardModeEnabled);
+            hardModeBtn.setAttribute("data-state", on ? "on" : "off");
+            hardModeBtn.setAttribute("aria-pressed", String(on));
         }
     }
 
@@ -133,6 +143,11 @@ export function initSettingsModal({ onButtonHover } = {}) {
     overlaysBtn?.addEventListener("click", () => {
         const next = !loadSettings().weatherOverlaysEnabled;
         updateSetting("weatherOverlaysEnabled", next);
+    });
+
+    hardModeBtn?.addEventListener("click", () => {
+        const next = !loadSettings().hardModeEnabled;
+        updateSetting("hardModeEnabled", next);
     });
 
     closeBtn?.addEventListener("click", () => {

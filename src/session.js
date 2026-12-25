@@ -77,6 +77,7 @@ export function loadGameSession() {
             runStartBest: Number.isInteger(parsed.runStartBest) && parsed.runStartBest >= 0 ? parsed.runStartBest : 0,
             lastDir: sanitizeLastDir(parsed.lastDir),
             currentDirStreak: Number.isInteger(parsed.currentDirStreak) && parsed.currentDirStreak >= 0 ? parsed.currentDirStreak : 0,
+            currentRunCloseCalls: Number.isInteger(parsed.currentRunCloseCalls) && parsed.currentRunCloseCalls >= 0 ? parsed.currentRunCloseCalls : 0,
             countedRunStartCity: Boolean(parsed.countedRunStartCity),
             isCustomSeed: Boolean(parsed.isCustomSeed),
             updatedAt: Number.isFinite(parsed.updatedAt) ? parsed.updatedAt : Date.now()
@@ -120,6 +121,7 @@ export function saveGameSession(session) {
         runStartBest: Number.isInteger(session.runStartBest) && session.runStartBest >= 0 ? session.runStartBest : 0,
         lastDir: sanitizeLastDir(session.lastDir),
         currentDirStreak: Number.isInteger(session.currentDirStreak) && session.currentDirStreak >= 0 ? session.currentDirStreak : 0,
+        currentRunCloseCalls: Number.isInteger(session.currentRunCloseCalls) && session.currentRunCloseCalls >= 0 ? session.currentRunCloseCalls : 0,
         countedRunStartCity: Boolean(session.countedRunStartCity),
         isCustomSeed: Boolean(session.isCustomSeed),
         updatedAt: Date.now()

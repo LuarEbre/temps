@@ -1221,6 +1221,10 @@ dialog.settings-dialog::backdrop {
     grid-template-columns: 1fr;
 }
 
+.stats-grid-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .stats-cell {
     padding: 18px 14px;
     border-bottom: 1px solid rgba(28, 50, 42, 0.10);
@@ -1720,7 +1724,7 @@ dialog.settings-dialog::backdrop {
     );
 }
 
-.color-popup.red-filter, .color-popup.blue-filter {
+.color-popup.red-filter, .color-popup.blue-filter, .color-popup.grey-filter {
     opacity: 1;
 
     transition-duration: 50ms; 
@@ -1733,6 +1737,10 @@ dialog.settings-dialog::backdrop {
 
 .color-popup.blue-filter {
     background-color: #07c1ce50;
+}
+
+.color-popup.grey-filter {
+    background-color: #9aa8a350;
 }
 
 .split-left {
@@ -2117,6 +2125,10 @@ dialog.settings-dialog::backdrop {
     gap: 15%;
 
     text-align: center;
+}
+
+body.hard-mode .meta-block {
+    display: none;
 }
 
 .meta-block h2 {

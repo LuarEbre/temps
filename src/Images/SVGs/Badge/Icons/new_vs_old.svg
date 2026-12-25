@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="New vs. Old badge icon">
+  <defs>
+    <linearGradient id="nvo-old" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#426D5F" />
+      <stop offset="50%" stop-color="#26473C" />
+      <stop offset="100%" stop-color="#13231D" />
+    </linearGradient>
+    <linearGradient id="nvo-new" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEFFF9" />
+      <stop offset="48%" stop-color="#B4E6D5" />
+      <stop offset="100%" stop-color="#4C8573" />
+    </linearGradient>
+    <linearGradient id="nvo-stroke" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D5549" />
+      <stop offset="100%" stop-color="#0E1F1A" />
+    </linearGradient>
+    <linearGradient id="nvo-divider" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#76B19E" stop-opacity="0.18" />
+      <stop offset="22%" stop-color="#385E52" />
+      <stop offset="50%" stop-color="#162E26" />
+      <stop offset="78%" stop-color="#385E52" />
+      <stop offset="100%" stop-color="#76B19E" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle halo & crisp center split line -->
+  <line x1="50" y1="15" x2="50" y2="83" stroke="#EEFFF9" stroke-width="4.2" stroke-linecap="round" opacity="0.65" />
+  <line x1="50" y1="15" x2="50" y2="83" stroke="url(#nvo-divider)" stroke-width="2.0" stroke-linecap="round" />
+
+  <!-- Left half: Old classical stone arch / monument -->
+  <g stroke-linejoin="round">
+    <!-- Stepped antique cornice cap -->
+    <rect x="16" y="34" width="29" height="5.5" rx="1.6" fill="url(#nvo-old)" stroke="url(#nvo-stroke)" stroke-width="2.0" />
+    <!-- Main stone arch body with arched cutout -->
+    <path d="M 18 75 L 18 39.5 L 43 39.5 L 43 75 L 36.2 75 L 36.2 59 A 5.7 5.7 0 0 0 24.8 59 L 24.8 75 Z"
+          fill="url(#nvo-old)" stroke="url(#nvo-stroke)" stroke-width="2.0" />
+    <!-- Subtle carved stone block lines -->
+    <line x1="18" y1="48" x2="43" y2="48" stroke="#13231D" stroke-width="1.5" opacity="0.6" />
+    <line x1="19.5" y1="36.2" x2="41.5" y2="36.2" stroke="#EEFFF9" stroke-width="1.1" stroke-linecap="round" opacity="0.4" />
+    <!-- Arched attic crest window -->
+    <circle cx="30.5" cy="43.8" r="2.2" fill="#D3FBEE" opacity="0.82" />
+  </g>
+
+  <!-- Right half: New sleek modern glass skyscraper -->
+  <g stroke-linejoin="round">
+    <!-- Tall sleek spire -->
+    <line x1="72.5" y1="15.5" x2="72.5" y2="26.5" stroke="#162E26" stroke-width="2.4" stroke-linecap="round" />
+    <!-- Diagonal modern glass tower silhouette -->
+    <path d="M 56 75 L 56 32.5 Q 56 30.8 57.6 30.0 L 79.4 20.8 Q 81.5 19.9 81.5 22.2 L 81.5 75 Z"
+          fill="url(#nvo-new)" stroke="url(#nvo-stroke)" stroke-width="2.1" />
+    <!-- Crisp diagonal curtain-wall glazing mullions -->
+    <g stroke="#294D41" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+      <line x1="63.5" y1="27.8" x2="63.5" y2="73.5" />
+      <line x1="72.5" y1="24.2" x2="72.5" y2="73.5" />
+      <line x1="56.8" y1="42" x2="80.7" y2="33" />
+      <line x1="56.8" y1="53" x2="80.7" y2="44" />
+      <line x1="56.8" y1="64" x2="80.7" y2="55" />
+    </g>
+    <!-- Sunlit glass rim highlight -->
+    <path d="M 58.2 32.2 L 79.2 23.4" stroke="#EEFFF9" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+  </g>
+
+  <!-- Shared ground horizon split at center -->
+  <line x1="14.5" y1="75" x2="46.0" y2="75" stroke="#13231D" stroke-width="2.6" stroke-linecap="round" />
+  <line x1="54.0" y1="75" x2="85.5" y2="75" stroke="#13231D" stroke-width="2.6" stroke-linecap="round" />
+</svg>

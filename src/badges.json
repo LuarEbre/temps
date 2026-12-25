@@ -190,5 +190,75 @@
         "svg": "/Images/SVGs/Badge/Icons/same_territory.svg",
         "metric": "sameTerritoryWins",
         "target": 1
+    },
+    {
+        "id": "twin_cities",
+        "name": "Twin Cities",
+        "description": "Guess correctly on two cities with the same name in different countries or territories.",
+        "unlockedDescription": "Guessed correctly on two cities with the same name in different countries or territories.",
+        "tier": 3,
+        "svg": "/Images/SVGs/Badge/Icons/twin_cities.svg",
+        "metric": "twinCityWins",
+        "target": 1
+    },
+    {
+        "id": "identity_crisis",
+        "name": "Identity Crisis",
+        "description": "Guess correctly when a city's name matches the other side's country or territory.",
+        "unlockedDescription": "Guessed correctly when a city's name matched the other side's country or territory.",
+        "tier": 4,
+        "svg": "/Images/SVGs/Badge/Icons/identity_crisis.svg",
+        "metric": "identityCrisisWins",
+        "target": 1
+    },
+    {
+        "id": "name_inside",
+        "name": "Name Inside a Name",
+        "description": "Guess correctly when one city's name is contained inside the other's.",
+        "unlockedDescription": "Guessed correctly when one city's name was contained inside the other's.",
+        "tier": 3,
+        "svg": "/Images/SVGs/Badge/Icons/name_inside.svg",
+        "metric": "nameInsideWins",
+        "target": 1
+    },
+    {
+        "id": "new_vs_old",
+        "name": "New vs. Old",
+        "description": "Guess correctly on a New/Nova/Nuevo city paired with its original namesake.",
+        "unlockedDescription": "Guessed correctly on a New/Nova/Nuevo city paired with its original namesake.",
+        "tier": 4,
+        "svg": "/Images/SVGs/Badge/Icons/new_vs_old.svg",
+        "metric": "newVsOldWins",
+        "target": 1
+    },
+    {
+        "id": "saint_off",
+        "name": "Saint Off",
+        "description": "Guess correctly when both cities begin with a saint prefix.",
+        "unlockedDescription": "Guessed correctly when both cities began with a saint prefix.",
+        "tier": 2,
+        "svg": "/Images/SVGs/Badge/Icons/saint_off.svg",
+        "metric": "saintOffWins",
+        "target": 1
+    },
+    {
+        "id": "a_to_z",
+        "name": "A to Z",
+        "description": "Guess correctly on a city starting with A paired against one starting with Z.",
+        "unlockedDescription": "Guessed correctly on a city starting with A paired against one starting with Z.",
+        "tier": 2,
+        "svg": "/Images/SVGs/Badge/Icons/a_to_z.svg",
+        "metric": "aToZWins",
+        "target": 1
+    },
+    {
+        "id": "omni_temps_oral",
+        "name": "Omni-temps-oral",
+        "description": "Guess correctly during every hour of the day (0:00 – 23:59 local time).",
+        "unlockedDescription": "Guessed correctly during every hour of the day (0:00 – 23:59 local time).",
+        "tier": 4,
+        "svg": "/Images/SVGs/Badge/Icons/omni_temps_oral.svg",
+        "metric": "playedHoursCount",
+        "target": 24
     }
 ]
