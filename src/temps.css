@@ -2123,6 +2123,10 @@ dialog.settings-dialog::backdrop {
     text-align: center;
 }
 
+body.hard-mode .meta-block {
+    display: none;
+}
+
 .meta-block h2 {
     position: static;
     transform: none;

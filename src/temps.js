@@ -1059,6 +1059,7 @@ function init() {
     const initialSettings = loadSettings();
     audioManager.setEnabled(initialSettings.soundEnabled);
     audioManager.init();
+    document.body.classList.toggle("hard-mode", Boolean(initialSettings.hardModeEnabled));
     weatherOverlaysApi = createWeatherOverlays({
         leftEl: DOM.weatherOverlayLeft,
         rightEl: DOM.weatherOverlayRight,
@@ -1069,6 +1070,7 @@ function init() {
     });
     onSettingsChanged((nextSettings) => {
         audioManager.setEnabled(nextSettings.soundEnabled);
+        document.body.classList.toggle("hard-mode", Boolean(nextSettings.hardModeEnabled));
         weatherOverlaysApi?.setEnabled(nextSettings.weatherOverlaysEnabled);
         weatherOverlaysApi?.update(
             activeSlots[0]?.weather?.condition || null,
