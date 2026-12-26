@@ -339,6 +339,24 @@
                     <span class="settings-toggle-opt">On</span>
                 </button>
             </div>
+            <div class="settings-row settings-row-danger">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Delete All Data</span>
+                    <span id="settings-storage-summary" class="settings-row-sub">0 B stored · 0 B cached</span>
+                </div>
+                <button type="button" id="setting-delete-stats-btn" class="settings-trash-button" aria-label="Delete saved stats" title="Delete stats">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2" />
+                        <path d="M6.5 7l.9 12a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7" />
+                        <path d="M10 11v6M14 11v6" />
+                    </svg>
+                </button>
+                <div id="setting-delete-confirm" class="settings-delete-confirm" hidden>
+                    <button type="button" id="setting-delete-cancel" class="settings-confirm-btn">Cancel</button>
+                    <button type="button" id="setting-delete-yes" class="settings-confirm-btn is-danger">Delete</button>
+                </div>
+            </div>
         </div>
     </div>
 </dialog>

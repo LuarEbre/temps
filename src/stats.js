@@ -1,4 +1,12 @@
-import { BADGES_STORAGE_KEY, TIE_EPSILON_DECIMALS, isExactTie as isExactTieTemp, normalizeTerritoryKey } from "./badges.js";
+import {
+    BADGES_STORAGE_KEY,
+    TIE_EPSILON_DECIMALS,
+    formatHourRange,
+    isExactTie as isExactTieTemp,
+    normalizeTerritoryKey
+} from "./badges.js";
+
+export { formatHourRange };
 
 export const STATS_STORAGE_KEY = "temps_stats_v1";
 export const STATS_SCHEMA_VERSION = 3;
@@ -706,11 +714,6 @@ function formatPct(num, den) {
     return `${((num / den) * 100).toFixed(1)}%`;
 }
 
-export function formatHourRange(hour) {
-    if (!Number.isInteger(hour) || hour < 0 || hour > 23) return "—";
-    return `${hour}:00 – ${hour}:59`;
-}
-
 function resolveCountryName(key, nameByKey) {
     if (nameByKey && nameByKey.has(key)) return nameByKey.get(key);
     const idx = key.indexOf(":");
@@ -1089,6 +1092,17 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
             }
         ]
     };
+}
+
+export function resetAllStats(storage = getDefaultStorage()) {
+    try {
+        storage?.removeItem(STATS_STORAGE_KEY);
+    } catch {
+        // Ignore storage errors
+    }
+    cachedStats = createEmptyStats();
+    notifyChange();
+    return cachedStats;
 }
 
 export function _resetStatsForTests() {
