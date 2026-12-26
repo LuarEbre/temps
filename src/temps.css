@@ -729,6 +729,81 @@ dialog.settings-dialog::backdrop {
     border-bottom: none;
 }
 
+.settings-trash-button {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin-inline: 23px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(28, 50, 42, 0.25);
+    background: rgba(255, 255, 255, 0.45);
+    color: color-mix(in srgb, #1c322a 78%, #6d877d);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.settings-trash-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.settings-trash-button:hover {
+    background: rgba(248, 62, 49, 0.12);
+    border-color: rgba(248, 62, 49, 0.55);
+    color: #c83226;
+}
+
+.settings-trash-button:active {
+    transform: scale(0.95);
+}
+
+.settings-delete-confirm {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settings-delete-confirm[hidden],
+.settings-trash-button[hidden] {
+    display: none;
+}
+
+.settings-confirm-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(28, 50, 42, 0.28);
+    background: rgba(255, 255, 255, 0.55);
+    color: #1c322a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.settings-confirm-btn:hover {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.settings-confirm-btn.is-danger {
+    background: #d93b30;
+    border-color: #b42d23;
+    color: #ffffff;
+}
+
+.settings-confirm-btn.is-danger:hover {
+    background: #c23026;
+}
+
 .settings-row-text {
     display: flex;
     flex-direction: column;

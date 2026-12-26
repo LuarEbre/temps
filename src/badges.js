@@ -87,25 +87,40 @@ export function normalizeTerritoryKey(city) {
     return `${iso}:${country}`;
 }
 
+function foldAscii(str) {
+    return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[łŁ]/g, "l")
+        .replace(/[øØ]/g, "o")
+        .replace(/[đĐðÐ]/g, "d")
+        .replace(/ß/g, "ss")
+        .replace(/[æÆ]/g, "ae")
+        .replace(/ı/g, "i")
+        .replace(/İ/g, "I")
+        .replace(/[əƏ]/g, "e")
+        .replace(/[ʻ‘’ʼ`´]/g, "'");
+}
+
 export function normalizeCityName(city) {
     if (!city || typeof city.city_ascii !== "string") {
         return "";
     }
-    return city.city_ascii.trim().replace(/\s+/g, " ").toLowerCase();
+    return foldAscii(city.city_ascii).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 const NEW_PREFIX_RE = /^(?:new|nova|novo|nuevo|nueva|neu|nouvelle|nouveau)\s+(.+)$/i;
-const SAINT_PREFIX_RE = /^(?:san|santa|santo|saint|sainte|st\.?|sao|são|sankt)[\s-]+/i;
+const SAINT_PREFIX_RE = /^(?:san|santa|santo|saint|sainte|st\.?|sao|sankt)[\s-]+/i;
 
 function normalizeCountryName(city) {
     if (!city || typeof city.country !== "string") {
         return "";
     }
-    return city.country.trim().replace(/\s+/g, " ").toLowerCase();
+    return foldAscii(city.country).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function getFirstAsciiLetter(name) {
-    const m = name.match(/[a-z]/i);
+    const m = foldAscii(name).match(/[a-z]/i);
     return m ? m[0].toLowerCase() : "";
 }
 
@@ -726,6 +741,33 @@ export function getTrackedBadgeDisplayState(unit, storage = getDefaultStorage())
     return all.find((entry) => entry.badge.id === trackedId && !entry.unlocked) || null;
 }
 
+export function prefers12HourClock(locale = undefined) {
+    try {
+        const fmt = new Intl.DateTimeFormat(locale, { hour: "numeric" });
+        const opts = fmt.resolvedOptions();
+        if (typeof opts.hour12 === "boolean") return opts.hour12;
+        if (opts.hourCycle === "h11" || opts.hourCycle === "h12") return true;
+        if (opts.hourCycle === "h23" || opts.hourCycle === "h24") return false;
+        return fmt.formatToParts(new Date(2026, 0, 1, 15, 0)).some((p) => p.type === "dayPeriod");
+    } catch {
+        return false;
+    }
+}
+
+export function formatHourRange(hour, locale = undefined) {
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23) return "—";
+    if (prefers12HourClock(locale)) {
+        const period = hour < 12 ? "AM" : "PM";
+        const h12 = hour % 12 === 0 ? 12 : hour % 12;
+        return `${h12}:00 – ${h12}:59 ${period}`;
+    }
+    return `${hour}:00 – ${hour}:59`;
+}
+
+export function formatFullDayRange(locale = undefined) {
+    return prefers12HourClock(locale) ? "12:00 AM – 11:59 PM" : "0:00 – 23:59";
+}
+
 export function formatUnlockDate(unlockedAt, locale = undefined) {
     if (typeof unlockedAt !== "number" || !Number.isFinite(unlockedAt)) return "";
     const date = new Date(unlockedAt);
@@ -777,7 +819,10 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
             resolvedUnit === "F" && badge.unlockedDescriptionF
                 ? badge.unlockedDescriptionF
                 : (badge.unlockedDescription || lockedDescription);
-        const description = unlocked ? unlockedDescription : lockedDescription;
+        const rawDescription = unlocked ? unlockedDescription : lockedDescription;
+        const description = badge.metric === "playedHoursCount"
+            ? rawDescription.replace("0:00 – 23:59", formatFullDayRange())
+            : rawDescription;
 
         let progressText = "";
         if (unlocked) {
@@ -822,6 +867,17 @@ export function getBadgeDisplayStates(unit, storage = getDefaultStorage()) {
             missingCountries: isFullWorldBadge ? missingCountries : null
         };
     });
+}
+
+export function resetBadgeProgress(storage = getDefaultStorage()) {
+    try {
+        storage?.removeItem(BADGES_STORAGE_KEY);
+    } catch {
+        // Ignore storage errors
+    }
+    cachedState = createEmptyState();
+    notifyChange([]);
+    return cachedState;
 }
 
 export function _resetBadgeStateForTests() {

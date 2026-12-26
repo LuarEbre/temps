@@ -1,5 +1,5 @@
 import { sanitizeSeed, safeHttpsUrl, escapeCssUrl } from "./security.js";
-import { fetchCityImage, getWeatherInCity } from "./api.js";
+import { fetchCityImage, getWeatherInCity, _clearClientCachesForTests } from "./api.js";
 import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
@@ -10,10 +10,11 @@ import {
     isExactTie,
     onBadgesChanged,
     recordCorrectGuess,
-    registerTerritoryCatalog
+    registerTerritoryCatalog,
+    resetBadgeProgress
 } from "./badges.js";
 import { loadGameSession, saveGameSession, clearGameSession } from "./session.js";
-import { initSettingsModal, loadSettings, onSettingsChanged } from "./settings.js";
+import { initSettingsModal, loadSettings, onSettingsChanged, resetSettingsToDefaults } from "./settings.js";
 import { audioManager } from "./audio.js";
 import { createWeatherOverlays } from "./weatherOverlays.js";
 import {
@@ -21,7 +22,8 @@ import {
     loadStats,
     recordGameOver,
     recordResolvedRound,
-    recordRunStart
+    recordRunStart,
+    resetAllStats
 } from "./stats.js";
 import { initStatsModal } from "./statsModal.js";
 
@@ -1070,7 +1072,41 @@ function init() {
         enabled: initialSettings.weatherOverlaysEnabled
     });
     settingsModalApi = initSettingsModal({
-        onButtonHover: () => audioManager.play("buttonHover")
+        onButtonHover: () => audioManager.play("buttonHover"),
+        onDeleteStats: () => {
+            try {
+                const toRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith("temps_")) {
+                        toRemove.push(key);
+                    }
+                }
+                for (const key of toRemove) {
+                    localStorage.removeItem(key);
+                }
+            } catch {
+                // Ignore storage errors
+            }
+            resetAllStats();
+            resetBadgeProgress();
+            resetSettingsToDefaults();
+            _clearClientCachesForTests();
+            clearGameSession();
+            hasActiveSession = false;
+            gameStates.highscore = 0;
+            gameStates.temperatureUnit = "C";
+            gameStates.heightUnit = "m";
+            document.getElementById("temperature-button")?.setAttribute("data-unit", "C");
+            document.getElementById("height-button")?.setAttribute("data-unit", "m");
+            applyTemperature();
+            applyElevation();
+            resetRunStats(runStats.isCustomSeed);
+            syncTrackedBadgeHud();
+            syncLandingMenuLabels();
+            if (DOM.highscoreText) DOM.highscoreText.textContent = "0";
+            if (DOM.gameOverHighscore) DOM.gameOverHighscore.textContent = "0";
+        }
     });
     onSettingsChanged((nextSettings) => {
         audioManager.setEnabled(nextSettings.soundEnabled);

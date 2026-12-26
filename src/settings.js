@@ -1,5 +1,47 @@
 export const SETTINGS_STORAGE_KEY = "temps_settings_v1";
 
+const CACHE_STORAGE_KEY_RE = /^temps_.*cache/i;
+
+function utf8ByteLength(str) {
+    if (typeof str !== "string" || !str) return 0;
+    try {
+        return new TextEncoder().encode(str).length;
+    } catch {
+        return str.length;
+    }
+}
+
+export function formatByteSize(bytes) {
+    const n = typeof bytes === "number" && Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+    if (n < 1024) return `${Math.round(n)} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function measureTempsStorage(storage = getDefaultStorage()) {
+    let persistentBytes = 0;
+    let cachedBytes = 0;
+    if (!storage) return { persistentBytes, cachedBytes, totalBytes: 0 };
+
+    try {
+        const len = storage.length || 0;
+        for (let i = 0; i < len; i++) {
+            const key = storage.key(i);
+            if (!key || !key.startsWith("temps_")) continue;
+            const val = storage.getItem(key) || "";
+            const size = utf8ByteLength(key) + utf8ByteLength(val);
+            if (CACHE_STORAGE_KEY_RE.test(key)) {
+                cachedBytes += size;
+            } else {
+                persistentBytes += size;
+            }
+        }
+    } catch {
+        // Ignore storage read errors
+    }
+    return { persistentBytes, cachedBytes, totalBytes: persistentBytes + cachedBytes };
+}
+
 let cachedSettings = null;
 const changeListeners = new Set();
 
@@ -85,20 +127,47 @@ export function onSettingsChanged(listener) {
     return () => changeListeners.delete(listener);
 }
 
+export function resetSettingsToDefaults(storage = getDefaultStorage()) {
+    try {
+        storage?.removeItem(SETTINGS_STORAGE_KEY);
+    } catch {
+        // Ignore storage errors
+    }
+    cachedSettings = createDefaultSettings();
+    notify();
+    return { ...cachedSettings };
+}
+
 /**
  * Wires the gear buttons on Landing & Game Over screens to <dialog id="settings-dialog">
  * and syncs toggle pill states with localStorage.
  */
-export function initSettingsModal({ onButtonHover } = {}) {
+export function initSettingsModal({ onButtonHover, onDeleteStats } = {}) {
     const dialog = document.getElementById("settings-dialog");
     const closeBtn = document.getElementById("settings-dialog-close");
     const soundBtn = document.getElementById("setting-sound-toggle");
     const overlaysBtn = document.getElementById("setting-overlays-toggle");
     const hardModeBtn = document.getElementById("setting-hard-mode-toggle");
+    const storageSummary = document.getElementById("settings-storage-summary");
+    const deleteBtn = document.getElementById("setting-delete-stats-btn");
+    const confirmBar = document.getElementById("setting-delete-confirm");
+    const confirmCancelBtn = document.getElementById("setting-delete-cancel");
+    const confirmYesBtn = document.getElementById("setting-delete-yes");
     const triggers = Array.from(document.querySelectorAll(".settings-button"));
 
     if (!dialog || triggers.length === 0) {
         return { openModal: () => {}, refresh: () => {} };
+    }
+
+    function refreshStorageSummary() {
+        if (!storageSummary) return;
+        const { persistentBytes, cachedBytes } = measureTempsStorage();
+        storageSummary.textContent = `${formatByteSize(persistentBytes)} stored · ${formatByteSize(cachedBytes)} cached`;
+    }
+
+    function setConfirmOpen(open) {
+        if (deleteBtn) deleteBtn.hidden = Boolean(open);
+        if (confirmBar) confirmBar.hidden = !open;
     }
 
     function syncToggleButtons(settings = loadSettings()) {
@@ -121,6 +190,8 @@ export function initSettingsModal({ onButtonHover } = {}) {
 
     function openModal() {
         syncToggleButtons();
+        refreshStorageSummary();
+        setConfirmOpen(false);
         if (!dialog.open) {
             dialog.showModal();
         }
@@ -148,6 +219,27 @@ export function initSettingsModal({ onButtonHover } = {}) {
     hardModeBtn?.addEventListener("click", () => {
         const next = !loadSettings().hardModeEnabled;
         updateSetting("hardModeEnabled", next);
+    });
+
+    deleteBtn?.addEventListener("click", () => {
+        setConfirmOpen(true);
+    });
+
+    confirmCancelBtn?.addEventListener("click", () => {
+        setConfirmOpen(false);
+    });
+
+    confirmYesBtn?.addEventListener("click", () => {
+        if (typeof onDeleteStats === "function") {
+            onDeleteStats();
+        }
+        setConfirmOpen(false);
+        syncToggleButtons();
+        refreshStorageSummary();
+    });
+
+    dialog.addEventListener("close", () => {
+        setConfirmOpen(false);
     });
 
     closeBtn?.addEventListener("click", () => {
