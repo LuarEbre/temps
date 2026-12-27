@@ -1,5 +1,59 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 export const WIND_THRESHOLD_MS = 8;
+export const EXTREME_COLD_C = -10;
+export const EXTREME_HEAT_C = 40;
+
+const todFormatterCache = new Map();
+
+/**
+ * Classifies a local hour (0..23) into dawn (5-7), day (7-18), dusk (18-20), or night (20-5).
+ */
+export function classifyTimeOfDay(localHour) {
+    const h = typeof localHour === "number" && Number.isFinite(localHour)
+        ? ((localHour % 24) + 24) % 24
+        : 12;
+    if (h >= 5 && h < 7) return "dawn";
+    if (h >= 7 && h < 18) return "day";
+    if (h >= 18 && h < 20) return "dusk";
+    return "night";
+}
+
+/**
+ * Classifies a Celsius temperature into extreme ambient feedback ("frost", "heat", or "none").
+ */
+export function classifyExtremeTemp(tempC) {
+    if (typeof tempC !== "number" || !Number.isFinite(tempC)) return "none";
+    if (tempC <= EXTREME_COLD_C) return "frost";
+    if (tempC >= EXTREME_HEAT_C) return "heat";
+    return "none";
+}
+
+/**
+ * Resolves a city's local hour (0..23) from its static IANA timezone, falling back to
+ * OpenWeather's UTC offset seconds, or 12 (day) if unavailable.
+ */
+export function getCityLocalHour(city, weather = null, nowMs = Date.now()) {
+    const tz = typeof city?.tz === "string" ? city.tz.trim() : "";
+    if (tz) {
+        let fmt = todFormatterCache.get(tz);
+        if (fmt === undefined) {
+            try {
+                fmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hour12: false });
+            } catch {
+                fmt = null;
+            }
+            todFormatterCache.set(tz, fmt);
+        }
+        if (fmt) {
+            const raw = Number(fmt.format(new Date(nowMs)));
+            if (Number.isFinite(raw)) return raw === 24 ? 0 : raw;
+        }
+    }
+    if (weather && typeof weather.timezone === "number" && Number.isFinite(weather.timezone)) {
+        return new Date(nowMs + weather.timezone * 1000).getUTCHours();
+    }
+    return 12;
+}
 
 const MAX_SPRITE_CACHE = 96;
 const spriteBitmapCache = new Map();
@@ -413,6 +467,502 @@ function buildSunOverlay(stage, pfx, sideIndex, variant, seed) {
 }
 
 /* ============================================================================
+ * TIME-OF-DAY ATMOSPHERIC LAYERS — Clear Night (stars + moonlight) & Dawn/Dusk amber
+ * ==========================================================================*/
+function buildNightSkyOverlay(stage, pfx, sideIndex, variant, seed) {
+    const rand = pseudoRandom(seed + variant * 89 + 4129);
+    const moonX = sideIndex === 0 ? (variant === 1 ? 26 : 18) : (variant === 1 ? 74 : 82);
+    const moonY = variant === 2 ? 20 : 16;
+
+    // 1. Subtle deep-indigo night sky veil (multiply — keeps lower photo & text fully crisp)
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-night-veil",
+        "mix-blend-mode:multiply;background:linear-gradient(180deg, rgba(16, 28, 58, 0.38) 0%, rgba(16, 28, 58, 0.18) 54%, rgba(14, 22, 44, 0.04) 100%);"
+    ));
+
+    // 2. Soft ambient moonlight wash across the sky (stretching a soft wash looks natural)
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-moon-wash",
+        `mix-blend-mode:screen;background:radial-gradient(65% 58% at ${moonX}% ${moonY}%, rgba(208, 228, 255, 0.22) 0%, rgba(132, 170, 224, 0.10) 42%, rgba(62, 92, 146, 0) 100%);`
+    ));
+
+    // 3. Aspect-ratio-locked square moon orb + halo (ALWAYS a crisp perfect circle at any viewport ratio!)
+    const moonWrap = htmlEl(
+        "div",
+        "wx-moon-orb",
+        `left:${moonX}%;top:${moonY}%;width:${variant === 2 ? 22 : 25}vmin;`
+    );
+    const moonSvg = svgEl("svg", {
+        xmlns: SVG_NS,
+        viewBox: "0 0 200 200",
+        class: "wx-moon-svg",
+        "aria-hidden": "true"
+    });
+    const mDefs = svgEl("defs");
+    addRadialGrad(mDefs, `${pfx}-m-halo`, "50%", "50%", "50%", [
+        ["0%", "#eef5ff", "0.62"],
+        ["26%", "#c8ddff", "0.28"],
+        ["62%", "#85abdf", "0.08"],
+        ["100%", "#5c80b8", "0"]
+    ]);
+    addRadialGrad(mDefs, `${pfx}-m-disc`, "42%", "38%", "56%", [
+        ["0%", "#ffffff", "0.94"],
+        ["68%", "#e2ecff", "0.84"],
+        ["100%", "#b9cff0", "0.72"]
+    ]);
+    moonSvg.appendChild(mDefs);
+    moonSvg.appendChild(svgEl("circle", { cx: 100, cy: 100, r: 96, fill: `url(#${pfx}-m-halo)` }));
+    moonSvg.appendChild(svgEl("circle", { cx: 100, cy: 100, r: variant === 2 ? 19 : 22, fill: `url(#${pfx}-m-disc)` }));
+    moonWrap.appendChild(moonSvg);
+    stage.appendChild(moonWrap);
+
+    // 4. Subtle twinkling starfield in the upper 62% (pure GPU opacity animations!)
+    const starCount = variant === 1 ? 26 : 20;
+    for (let i = 0; i < starCount; i++) {
+        const sx = 4 + rand() * 92;
+        const sy = 3 + rand() * 58;
+        const dx = sx - moonX;
+        const dy = sy - moonY;
+        if (Math.hypot(dx, dy) < 9) continue;
+
+        const isGlint = i % 9 === 0;
+        const sizePx = isGlint ? (3.8 + rand() * 1.8) : (1.5 + rand() * 1.9);
+        const dur = (3.0 + rand() * 4.0).toFixed(2);
+        const delay = (-rand() * Number(dur)).toFixed(2);
+        const minOp = (0.14 + rand() * 0.18).toFixed(2);
+        const maxOp = (0.58 + rand() * 0.28).toFixed(2);
+        const tint = i % 5 === 0 ? "rgba(210, 230, 255, 0.9)" : (i % 7 === 0 ? "rgba(255, 243, 214, 0.85)" : "rgba(245, 250, 255, 0.9)");
+
+        stage.appendChild(htmlEl(
+            "div",
+            `wx-night-star${isGlint ? " is-glint" : ""}`,
+            `left:${sx.toFixed(1)}%;top:${sy.toFixed(1)}%;width:${sizePx.toFixed(1)}px;height:${sizePx.toFixed(1)}px;background:${tint};--star-min:${minOp};--star-max:${maxOp};animation-duration:${dur}s;animation-delay:${delay}s;`
+        ));
+    }
+}
+
+function appendGoldenHourTint(stage, sideIndex, timeOfDay) {
+    const isDawn = timeOfDay === "dawn";
+    const originX = sideIndex === 0 ? "18%" : "82%";
+    // Subtle dimming twilight glaze so dawn/dusk feel noticeably softer & dimmer than midday sun!
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-golden-dim",
+        `mix-blend-mode:multiply;background:linear-gradient(180deg, ${isDawn ? "rgba(46, 36, 68, 0.26)" : "rgba(58, 30, 48, 0.30)"} 0%, ${isDawn ? "rgba(110, 68, 52, 0.14)" : "rgba(128, 62, 36, 0.16)"} 56%, rgba(40, 24, 28, 0.08) 100%);`
+    ));
+    // Gentle warm amber tint without brightening highlights above midday
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-golden-tint",
+        `mix-blend-mode:soft-light;background:radial-gradient(80% 70% at ${originX} 16%, ${isDawn ? "rgba(255, 186, 134, 0.22)" : "rgba(255, 148, 82, 0.24)"} 0%, rgba(255, 160, 96, 0.06) 52%, rgba(255, 140, 66, 0) 100%);`
+    ));
+}
+
+function appendAmbientSkyTimeTint(stage, timeOfDay) {
+    if (timeOfDay === "night") {
+        stage.appendChild(htmlEl(
+            "div",
+            "wx-layer-full wx-night-ambient",
+            "mix-blend-mode:multiply;background:linear-gradient(180deg, rgba(16, 26, 52, 0.22) 0%, rgba(16, 26, 52, 0.08) 72%, rgba(12, 20, 40, 0.03) 100%);"
+        ));
+    } else if (timeOfDay === "dawn" || timeOfDay === "dusk") {
+        const dim = timeOfDay === "dawn" ? "rgba(48, 36, 62, 0.16)" : "rgba(58, 34, 48, 0.18)";
+        stage.appendChild(htmlEl(
+            "div",
+            "wx-layer-full wx-golden-ambient",
+            `mix-blend-mode:multiply;background:linear-gradient(180deg, ${dim} 0%, rgba(84, 52, 40, 0.06) 65%, rgba(60, 40, 32, 0) 100%);`
+        ));
+    }
+}
+
+/* ============================================================================
+ * EXTREME TEMPERATURE AMBIENT FEEDBACK — Frost (≤ -20°C) & Heat Mirage (≥ +40°C)
+ * ==========================================================================*/
+export function ensureHeatMirageFilter() {
+    if (typeof document === "undefined") return null;
+    let existing = document.getElementById("wx-heat-mirage-defs");
+    if (existing) return existing;
+
+    const svg = svgEl("svg", {
+        id: "wx-heat-mirage-defs",
+        width: "0",
+        height: "0",
+        "aria-hidden": "true",
+        style: "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;"
+    });
+    const defs = svgEl("defs");
+    const filter = svgEl("filter", {
+        id: "wx-heat-mirage-filter",
+        x: "-4%",
+        y: "-4%",
+        width: "108%",
+        height: "108%",
+        "color-interpolation-filters": "sRGB"
+    });
+    const turb = svgEl("feTurbulence", {
+        type: "fractalNoise",
+        baseFrequency: "0.007 0.040",
+        numOctaves: "2",
+        seed: "7",
+        result: "mirageNoise"
+    });
+    turb.appendChild(svgEl("animate", {
+        attributeName: "baseFrequency",
+        values: "0.007 0.036;0.009 0.048;0.008 0.042;0.007 0.036",
+        dur: "6.8s",
+        repeatCount: "indefinite"
+    }));
+    filter.appendChild(turb);
+    filter.appendChild(svgEl("feDisplacementMap", {
+        in: "SourceGraphic",
+        in2: "mirageNoise",
+        scale: "4.0",
+        xChannelSelector: "R",
+        yChannelSelector: "G"
+    }));
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+    document.body.appendChild(svg);
+    return svg;
+}
+
+function appendJackFrostFern(parent, x0, y0, angleRad, length, width, depth, rand) {
+    if (length < 9 || depth > 3) return;
+    const x1 = x0 + Math.cos(angleRad) * length;
+    const y1 = y0 + Math.sin(angleRad) * length;
+    const mx = (x0 + x1) * 0.5 + (rand() - 0.5) * length * 0.14;
+    const my = (y0 + y1) * 0.5 + (rand() - 0.5) * length * 0.14;
+    const d = `M ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+
+    // Faint cold slate shadow underneath each ice crystal needle for real 3D glass thickness
+    parent.appendChild(svgEl("path", {
+        d,
+        fill: "none",
+        stroke: depth === 0 ? "rgba(62, 112, 152, 0.30)" : "rgba(74, 128, 170, 0.22)",
+        "stroke-width": (width + 1.1).toFixed(2),
+        "stroke-linecap": "round",
+        transform: "translate(1.4, 1.6)"
+    }));
+    // Crisp frosty glacier-white crystal spine
+    parent.appendChild(svgEl("path", {
+        d,
+        fill: "none",
+        stroke: depth === 0 ? "rgba(242, 251, 255, 0.78)" : (depth === 1 ? "rgba(218, 242, 255, 0.62)" : "rgba(196, 230, 252, 0.44)"),
+        "stroke-width": width.toFixed(2),
+        "stroke-linecap": "round"
+    }));
+
+    // Feathered lateral frost barbs along the spine (classic Jack Frost fern geometry)
+    const barbs = depth === 0 ? (6 + Math.floor(rand() * 3)) : (depth === 1 ? 4 : 2);
+    for (let i = 1; i <= barbs; i++) {
+        const t = i / (barbs + 0.6);
+        const bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1;
+        const by = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1;
+        const taper = (1 - t * 0.68);
+        [-1, 1].forEach((side) => {
+            if (depth >= 1 && rand() < 0.2) return;
+            const bAngle = angleRad + side * (0.68 + rand() * 0.30);
+            const bLen = length * (depth === 0 ? 0.42 : 0.46) * taper * (0.72 + rand() * 0.46);
+            appendJackFrostFern(parent, bx, by, bAngle, bLen, Math.max(0.55, width * 0.62), depth + 1, rand);
+        });
+    }
+}
+
+function appendFrostShatterCrack(parent, x0, y0, dirX, dirY, rand) {
+    // Draw a branching hairline ice fracture with faint dark total-internal-reflection edge + crisp specular core
+    const branches = [{ x: x0, y: y0, dx: dirX, dy: dirY, segs: 4 + Math.floor(rand() * 3), width: 1.45 }];
+    while (branches.length > 0) {
+        const b = branches.shift();
+        let cx = b.x;
+        let cy = b.y;
+        let d = `M ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+        let dx = b.dx;
+        let dy = b.dy;
+        for (let s = 0; s < b.segs; s++) {
+            const stepLen = (24 + rand() * 36) * (b.width / 1.45);
+            dx += (rand() - 0.5) * 0.52;
+            dy += (rand() - 0.5) * 0.52;
+            const mag = Math.hypot(dx, dy) || 1;
+            dx /= mag;
+            dy /= mag;
+            cx += dx * stepLen;
+            cy += dy * stepLen;
+            d += ` L ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+            if (b.width > 0.65 && s > 0 && s < b.segs - 1 && rand() > 0.32) {
+                const angle = Math.atan2(dy, dx) + (rand() > 0.5 ? 1 : -1) * (0.42 + rand() * 0.58);
+                branches.push({
+                    x: cx,
+                    y: cy,
+                    dx: Math.cos(angle),
+                    dy: Math.sin(angle),
+                    segs: Math.max(2, b.segs - s - 1),
+                    width: b.width * 0.56
+                });
+            }
+        }
+        // Dark refraction thickness shadow offset slightly
+        parent.appendChild(svgEl("path", {
+            d,
+            fill: "none",
+            stroke: "rgba(20, 52, 82, 0.46)",
+            "stroke-width": (b.width + 0.85).toFixed(2),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            transform: "translate(1.2, 1.3)"
+        }));
+        // Soft icy bloom halo along crack
+        parent.appendChild(svgEl("path", {
+            d,
+            fill: "none",
+            stroke: "rgba(186, 228, 255, 0.28)",
+            "stroke-width": (b.width + 2.4).toFixed(2),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+        }));
+        // Razor-crisp bright frozen glass edge
+        parent.appendChild(svgEl("path", {
+            d,
+            fill: "none",
+            stroke: "rgba(244, 252, 255, 0.88)",
+            "stroke-width": Math.max(0.65, b.width * 0.88).toFixed(2),
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+        }));
+    }
+}
+
+function appendFrostVignette(stage, pfx, sideIndex, seed) {
+    const rand = pseudoRandom(seed + 1907 + sideIndex * 211);
+
+    // 1. Arctic blue-teal depth vignette (multiply — gives real optical thickness so bright ice pops!)
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-frost-depth",
+        "mix-blend-mode:multiply;background:" +
+            "radial-gradient(88% 82% at 50% 50%, rgba(255,255,255,0) 58%, rgba(112, 162, 206, 0.15) 84%, rgba(44, 91, 132, 0.28) 100%);"
+    ));
+
+    // 2. Soft frosted-glass corner bloom & icy blue-white haze (screen — center stays 100% clear)
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-frost-vignette",
+        "mix-blend-mode:screen;background:" +
+            "radial-gradient(48% 42% at 0% 0%, rgba(232, 248, 255, 0.20) 0%, rgba(164, 214, 248, 0.09) 44%, rgba(126, 188, 238, 0) 100%)," +
+            "radial-gradient(48% 42% at 100% 0%, rgba(232, 248, 255, 0.20) 0%, rgba(164, 214, 248, 0.09) 44%, rgba(126, 188, 238, 0) 100%)," +
+            "radial-gradient(46% 40% at 0% 100%, rgba(224, 245, 255, 0.18) 0%, rgba(154, 206, 244, 0.08) 46%, rgba(126, 188, 238, 0) 100%)," +
+            "radial-gradient(46% 40% at 100% 100%, rgba(224, 245, 255, 0.18) 0%, rgba(154, 206, 244, 0.08) 46%, rgba(126, 188, 238, 0) 100%);"
+    ));
+
+    // 3. Delicate cold color-grade wash around outer perimeter (overlay — adds genuine arctic chill!)
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-layer-full wx-frost-chill",
+        "mix-blend-mode:overlay;background:" +
+            "radial-gradient(84% 78% at 50% 50%, rgba(180, 224, 255, 0) 52%, rgba(176, 224, 255, 0.14) 84%, rgba(226, 246, 255, 0.24) 100%);"
+    ));
+
+    // 4. Lacy SEE-THROUGH rime ice sheet: fractalNoise alpha-erodes the frost mask into natural
+    //    translucent ice islands with clear glass pockets peeking right through! (baked ONCE!)
+    {
+        const { svg, defs } = makeStandaloneSvg("0 0 1000 1000", 720, 720, "none");
+
+        // Lacy organic frost texture mask with crisp see-through holes
+        const maskFilter = svgEl("filter", { id: `${pfx}-frost-lace`, x: "-10%", y: "-10%", width: "120%", height: "120%", "color-interpolation-filters": "sRGB" });
+        maskFilter.appendChild(svgEl("feTurbulence", {
+            type: "fractalNoise",
+            baseFrequency: "0.018 0.024",
+            numOctaves: "5",
+            seed: 17 + (seed % 47),
+            result: "n1"
+        }));
+        // Push noise contrast hard so parts turn crystal-clear (see-through) & parts turn dense frosty white!
+        maskFilter.appendChild(svgEl("feColorMatrix", {
+            in: "n1",
+            type: "matrix",
+            values: "0 0 0 0 0.88   0 0 0 0 0.96   0 0 0 0 1.00   0 0 0 3.2 -1.25",
+            result: "laceAlpha"
+        }));
+        // Warped displacement pass gives lacy organic hoarfrost edges
+        maskFilter.appendChild(svgEl("feTurbulence", {
+            type: "fractalNoise",
+            baseFrequency: "0.055 0.068",
+            numOctaves: "3",
+            seed: 61 + (seed % 31),
+            result: "n2"
+        }));
+        maskFilter.appendChild(svgEl("feDisplacementMap", {
+            in: "laceAlpha",
+            in2: "n2",
+            scale: "38",
+            xChannelSelector: "R",
+            yChannelSelector: "G",
+            result: "laceWarped"
+        }));
+        // Multiply by SourceAlpha (our corner/rim frost shape) so ONLY the perimeter gets frosted!
+        maskFilter.appendChild(svgEl("feComposite", { in: "laceWarped", in2: "SourceAlpha", operator: "in", result: "edgeFrost" }));
+        defs.appendChild(maskFilter);
+
+        addRadialGrad(defs, `${pfx}-rim-corner`, "50%", "50%", "50%", [
+            ["0%", "#ffffff", "0.96"],
+            ["28%", "#e2f3ff", "0.70"],
+            ["54%", "#b6dcf7", "0.34"],
+            ["78%", "#8ec2ea", "0.10"],
+            ["100%", "#6eaad8", "0"]
+        ]);
+        addLinearGrad(defs, `${pfx}-edge-l`, "0%", "0%", "100%", "0%", [
+            ["0%", "#dff2ff", "0.74"], ["32%", "#c2e3fa", "0.34"], ["68%", "#9bcbed", "0.08"], ["100%", "#88bfe8", "0"]
+        ]);
+        addLinearGrad(defs, `${pfx}-edge-r`, "100%", "0%", "0%", "0%", [
+            ["0%", "#dff2ff", "0.74"], ["32%", "#c2e3fa", "0.34"], ["68%", "#9bcbed", "0.08"], ["100%", "#88bfe8", "0"]
+        ]);
+        addLinearGrad(defs, `${pfx}-edge-t`, "0%", "0%", "0%", "100%", [
+            ["0%", "#dff2ff", "0.68"], ["32%", "#c2e3fa", "0.30"], ["68%", "#9bcbed", "0.07"], ["100%", "#88bfe8", "0"]
+        ]);
+        addLinearGrad(defs, `${pfx}-edge-b`, "0%", "100%", "0%", "0%", [
+            ["0%", "#dff2ff", "0.68"], ["32%", "#c2e3fa", "0.30"], ["68%", "#9bcbed", "0.07"], ["100%", "#88bfe8", "0"]
+        ]);
+
+        // Fine grainy secondary ice sheen (super subtle frosty micro-texture)
+        const grainFilter = svgEl("filter", { id: `${pfx}-frost-grain`, x: "-5%", y: "-5%", width: "110%", height: "110%", "color-interpolation-filters": "sRGB" });
+        grainFilter.appendChild(svgEl("feTurbulence", {
+            type: "fractalNoise",
+            baseFrequency: "0.14 0.16",
+            numOctaves: "3",
+            seed: 109 + (seed % 23),
+            result: "g1"
+        }));
+        grainFilter.appendChild(svgEl("feColorMatrix", {
+            in: "g1",
+            type: "matrix",
+            values: "0 0 0 0 0.80   0 0 0 0 0.93   0 0 0 0 1.00   0 0 0 1.85 -0.82",
+            result: "gAlpha"
+        }));
+        grainFilter.appendChild(svgEl("feComposite", { in: "gAlpha", in2: "SourceAlpha", operator: "in" }));
+        defs.appendChild(grainFilter);
+
+        const laceG = svgEl("g", { filter: `url(#${pfx}-frost-lace)` });
+        [
+            [0, 0, 410, 310],
+            [1000, 0, 410, 310],
+            [0, 1000, 395, 295],
+            [1000, 1000, 395, 295]
+        ].forEach(([cx, cy, rx, ry]) => {
+            laceG.appendChild(svgEl("ellipse", { cx, cy, rx, ry, fill: `url(#${pfx}-rim-corner)` }));
+        });
+        // Smoothly feathered edge gradients (zero straight inner borders!)
+        laceG.appendChild(svgEl("rect", { x: 0, y: 0, width: 210, height: 1000, fill: `url(#${pfx}-edge-l)` }));
+        laceG.appendChild(svgEl("rect", { x: 790, y: 0, width: 210, height: 1000, fill: `url(#${pfx}-edge-r)` }));
+        laceG.appendChild(svgEl("rect", { x: 0, y: 0, width: 1000, height: 175, fill: `url(#${pfx}-edge-t)` }));
+        laceG.appendChild(svgEl("rect", { x: 0, y: 825, width: 1000, height: 175, fill: `url(#${pfx}-edge-b)` }));
+        svg.appendChild(laceG);
+
+        // Micro-crystalline ice dust grain along outer corners for tactile frosted realism
+        const grainG = svgEl("g", { filter: `url(#${pfx}-frost-grain)`, opacity: "0.52" });
+        [
+            [0, 0, 340, 255],
+            [1000, 0, 340, 255],
+            [0, 1000, 330, 245],
+            [1000, 1000, 330, 245]
+        ].forEach(([cx, cy, rx, ry]) => {
+            grainG.appendChild(svgEl("ellipse", { cx, cy, rx, ry, fill: `url(#${pfx}-rim-corner)` }));
+        });
+        svg.appendChild(grainG);
+
+        stage.appendChild(createBakedLayerCanvas(
+            `frost-lace:${sideIndex}`,
+            svg, 720, 720,
+            "wx-layer-full wx-frost-lace",
+            "mix-blend-mode:screen;opacity:0.46;"
+        ));
+    }
+
+    // 5. Crisp Jack Frost branching fern crystals + glass shatter fractures + specular glints (baked ONCE!)
+    {
+        const { svg, defs } = makeStandaloneSvg("0 0 1000 1000", 720, 720, "none");
+        const warp = svgEl("filter", { id: `${pfx}-fern-warp`, x: "-5%", y: "-5%", width: "110%", height: "110%" });
+        warp.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.028", numOctaves: "3", seed: 37 + sideIndex * 19, result: "fw" }));
+        warp.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "fw", scale: "9", xChannelSelector: "R", yChannelSelector: "G" }));
+        defs.appendChild(warp);
+
+        // Delicate Jack Frost fern sprigs creeping inward from ALL 4 corners
+        const fernG = svgEl("g", { filter: `url(#${pfx}-fern-warp)`, opacity: "0.86" });
+        // Top-left
+        appendJackFrostFern(fernG, -8, -8, 0.72, 235, 1.85, 0, rand);
+        appendJackFrostFern(fernG, 18, -10, 1.12, 165, 1.4, 0, rand);
+        appendJackFrostFern(fernG, -10, 48, 0.36, 155, 1.35, 0, rand);
+        // Top-right
+        appendJackFrostFern(fernG, 1008, -8, 2.42, 230, 1.8, 0, rand);
+        appendJackFrostFern(fernG, 982, -10, 1.98, 160, 1.35, 0, rand);
+        appendJackFrostFern(fernG, 1010, 52, 2.78, 150, 1.3, 0, rand);
+        // Bottom-left
+        appendJackFrostFern(fernG, -8, 1008, -0.74, 225, 1.75, 0, rand);
+        appendJackFrostFern(fernG, 36, 1010, -1.08, 155, 1.35, 0, rand);
+        // Bottom-right
+        appendJackFrostFern(fernG, 1008, 1008, -2.40, 225, 1.75, 0, rand);
+        appendJackFrostFern(fernG, 964, 1010, -2.06, 150, 1.35, 0, rand);
+        svg.appendChild(fernG);
+
+        // Etched branching frozen window shatter fractures
+        const crackG = svgEl("g", { opacity: "0.84" });
+        appendFrostShatterCrack(crackG, 0, 24, 0.86, 0.48, rand);
+        appendFrostShatterCrack(crackG, 34, 0, 0.56, 0.84, rand);
+        appendFrostShatterCrack(crackG, 1000, 20, -0.84, 0.54, rand);
+        appendFrostShatterCrack(crackG, 14, 1000, 0.80, -0.60, rand);
+        appendFrostShatterCrack(crackG, 986, 1000, -0.74, -0.68, rand);
+        svg.appendChild(crackG);
+
+        // Radial scatter near frosted corners (no rectangular box cutoff!)
+        const glintG = svgEl("g");
+        for (let i = 0; i < 64; i++) {
+            const corner = i % 4;
+            const cx0 = (corner === 0 || corner === 2) ? 0 : 1000;
+            const cy0 = (corner === 0 || corner === 1) ? 0 : 1000;
+            const ang = (corner === 0 ? 0 : corner === 1 ? 0.5 : corner === 2 ? 1.5 : 1.0) * Math.PI + rand() * (Math.PI * 0.5);
+            const dist = Math.pow(rand(), 0.75) * 310;
+            const fx = Math.max(2, Math.min(998, cx0 + Math.cos(ang) * dist));
+            const fy = Math.max(2, Math.min(998, cy0 + Math.sin(ang) * dist * 0.85));
+            const fade = Math.max(0.15, 1 - dist / 330);
+            const r = 0.7 + rand() * 1.65;
+            glintG.appendChild(svgEl("circle", {
+                cx: fx.toFixed(1),
+                cy: fy.toFixed(1),
+                r: r.toFixed(2),
+                fill: i % 3 === 0 ? `rgba(255, 255, 255, ${(0.88 * fade).toFixed(2)})` : `rgba(216, 242, 255, ${((0.38 + rand() * 0.48) * fade).toFixed(2)})`
+            }));
+            if (i % 11 === 0) {
+                const arm = 5.5 + rand() * 4.5;
+                glintG.appendChild(svgEl("path", {
+                    d: `M ${(fx - arm).toFixed(1)} ${fy.toFixed(1)} L ${(fx + arm).toFixed(1)} ${fy.toFixed(1)} M ${fx.toFixed(1)} ${(fy - arm).toFixed(1)} L ${fx.toFixed(1)} ${(fy + arm).toFixed(1)}`,
+                    stroke: `rgba(244, 252, 255, ${(0.82 * fade).toFixed(2)})`,
+                    "stroke-width": "0.9",
+                    "stroke-linecap": "round"
+                }));
+            }
+        }
+        svg.appendChild(glintG);
+
+        stage.appendChild(createBakedLayerCanvas(
+            `frost-crystals-ultra:${sideIndex}`,
+            svg, 720, 720,
+            "wx-layer-full wx-frost-crystals",
+            "mix-blend-mode:screen;opacity:0.56;"
+        ));
+    }
+}
+
+function appendHeatHaze(stage) {
+    // Ultra-subtle almost-colorless horizon shimmer (no orange tint!)
+    ensureHeatMirageFilter();
+    stage.appendChild(htmlEl(
+        "div",
+        "wx-heat-horizon",
+        "mix-blend-mode:screen;background:linear-gradient(0deg, rgba(255, 252, 242, 0.06) 0%, rgba(255, 250, 236, 0.025) 42%, rgba(255, 250, 236, 0) 100%);"
+    ));
+}
+
+/* ============================================================================
  * CLOUDS — 3 fluffy volumetric overlays × 4 subtle cluster shapes,
  * BAKED ONCE to flat RGBA canvases (ZERO live feTurbulence/feDisplacementMap per frame!)
  * ==========================================================================*/
@@ -731,90 +1281,123 @@ function appendDropVector(parent, pfx, { variant, bx, by, bw, bh, lean, withTrai
 function appendRealisticGlassDroplets(stage, pfx, seed, { mistCount = 46, beadCount = 14 } = {}) {
     const rand = pseudoRandom(seed + 907);
 
-    // Bake ALL corner mist + micro-droplets + static large beads into ONE single canvas!
-    const { svg: staticSvg, defs: staticDefs } = makeStandaloneSvg("0 0 1000 1000", 720, 720);
-    addGlassDropDefs(staticDefs, pfx);
-    addBlurFilter(staticDefs, `${pfx}-mist-corner`, 24);
-    addRadialGrad(staticDefs, `${pfx}-condense-edge`, "50%", "50%", "50%", [
-        ["0%", "#d8ecfa", "0.22"], ["60%", "#bcd8ed", "0.09"], ["100%", "#a5c8e0", "0"]
-    ]);
-
-    const mistG = svgEl("g", { filter: `url(#${pfx}-mist-corner)` });
-    mistG.appendChild(svgEl("ellipse", { cx: 140, cy: 960, rx: 340, ry: 180, fill: `url(#${pfx}-condense-edge)` }));
-    mistG.appendChild(svgEl("ellipse", { cx: 880, cy: 980, rx: 320, ry: 150, fill: `url(#${pfx}-condense-edge)` }));
-    staticSvg.appendChild(mistG);
-
-    for (let i = 0; i < mistCount; i++) {
-        const cx = 18 + rand() * 964;
-        const cy = 22 + rand() * 956;
-        const r = 1.3 + rand() * 2.9;
-        staticSvg.appendChild(svgEl("circle", { cx: (cx + 0.6).toFixed(1), cy: (cy + 1.1).toFixed(1), r: (r * 1.05).toFixed(2), fill: "rgba(10, 20, 30, 0.36)" }));
-        staticSvg.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(2), fill: `url(#${pfx}-drop-body-g)` }));
-        staticSvg.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: (cy + r * 0.35).toFixed(1), r: (r * 0.45).toFixed(2), fill: "rgba(255, 255, 255, 0.65)", style: "mix-blend-mode: screen" }));
-        staticSvg.appendChild(svgEl("circle", { cx: (cx - r * 0.34).toFixed(1), cy: (cy - r * 0.36).toFixed(1), r: Math.max(0.55, r * 0.24).toFixed(2), fill: "rgba(255, 255, 255, 0.96)" }));
+    // 1. Soft bottom condensation mist wash (safe to stretch smoothly across full panel width)
+    {
+        const { svg: mistSvg, defs: mistDefs } = makeStandaloneSvg("0 0 1000 1000", 640, 640, "none");
+        addBlurFilter(mistDefs, `${pfx}-mist-corner`, 28);
+        addRadialGrad(mistDefs, `${pfx}-condense-edge`, "50%", "50%", "50%", [
+            ["0%", "#d8ecfa", "0.22"], ["58%", "#bcd8ed", "0.08"], ["100%", "#a5c8e0", "0"]
+        ]);
+        const mistG = svgEl("g", { filter: `url(#${pfx}-mist-corner)` });
+        mistG.appendChild(svgEl("ellipse", { cx: 140, cy: 965, rx: 360, ry: 175, fill: `url(#${pfx}-condense-edge)` }));
+        mistG.appendChild(svgEl("ellipse", { cx: 880, cy: 980, rx: 330, ry: 155, fill: `url(#${pfx}-condense-edge)` }));
+        mistSvg.appendChild(mistG);
+        stage.appendChild(createBakedLayerCanvas(`glass-mist:${pfx}`, mistSvg, 640, 640));
     }
 
-    const slidingConfigs = [];
+    // 2. Micro-droplet sprite pool (2x Retina baked, aspect-ratio-locked — ZERO horizontal stretching!)
+    const microPool = [0, 1].map((v) => {
+        const size = 36;
+        const { svg, defs } = makeStandaloneSvg("0 0 36 36", size, size, "xMidYMid meet");
+        addRadialGrad(defs, `mb-b-${v}`, "46%", "34%", "60%", [
+            ["0%", "#f5fcff", "0.42"], ["42%", "#c8e4f7", "0.20"], ["78%", "#365066", "0.34"], ["100%", "#142230", "0.56"]
+        ], "36%", "22%");
+        addRadialGrad(defs, `mb-c-${v}`, "50%", "68%", "44%", [
+            ["0%", "#ffffff", "0.95"], ["45%", "#d6f0ff", "0.58"], ["100%", "#9dd4f5", "0"]
+        ]);
+        const rx = v === 0 ? 11.5 : 10.2;
+        const ry = v === 0 ? 12.6 : 11.8;
+        // Soft drop shadow beneath glass bead
+        svg.appendChild(svgEl("ellipse", { cx: 19.2, cy: 20.6, rx: rx * 1.02, ry: ry * 0.98, fill: "rgba(8, 16, 26, 0.42)" }));
+        // Optical water body + crisp refraction rim
+        svg.appendChild(svgEl("ellipse", { cx: 18, cy: 18, rx, ry, fill: `url(#mb-b-${v})`, stroke: "rgba(18, 34, 48, 0.42)", "stroke-width": "1.1" }));
+        // Inverted sky caustic glow in bottom curve
+        svg.appendChild(svgEl("ellipse", { cx: 18, cy: 18 + ry * 0.46, rx: rx * 0.56, ry: ry * 0.24, fill: `url(#mb-c-${v})` }));
+        // Primary upper-left softbox specular glint
+        svg.appendChild(svgEl("ellipse", { cx: 18 - rx * 0.36, cy: 18 - ry * 0.36, rx: rx * 0.22, ry: ry * 0.16, fill: "rgba(255,255,255,0.96)", transform: `rotate(-30 ${(18 - rx * 0.36).toFixed(1)} ${(18 - ry * 0.36).toFixed(1)})` }));
+        // Tiny secondary bounce glint
+        svg.appendChild(svgEl("circle", { cx: (18 + rx * 0.34).toFixed(1), cy: (18 + ry * 0.26).toFixed(1), r: "1.2", fill: "rgba(255,255,255,0.72)" }));
+        return { cacheKey: `glass-micro:v${v}`, svg, size };
+    });
+
+    // Place crisp micro-beads with locked 1:1 aspect ratio so they're ALWAYS perfectly round
+    for (let i = 0; i < mistCount; i++) {
+        const cx = 2 + rand() * 96;
+        const cy = 2 + rand() * 94;
+        const hPct = 0.55 + rand() * 1.15;
+        const spec = microPool[i % 2];
+        stage.appendChild(createBakedLayerCanvas(
+            spec.cacheKey,
+            spec.svg, spec.size, spec.size,
+            "wx-drop-sprite",
+            `left:${cx.toFixed(2)}%;top:${cy.toFixed(2)}%;height:${hPct.toFixed(2)}%;width:auto;aspect-ratio:1/1;transform:translate(-50%,-50%);opacity:${(0.58 + rand() * 0.38).toFixed(2)};`
+        ));
+    }
+
+    // 3. Hero static & sliding rain beads — baked at 2x resolution & LOCKED aspect ratio!
     for (let i = 0; i < beadCount; i++) {
         const variant = Math.floor(rand() * 5);
         const bx = 54 + rand() * 892;
         const by = 40 + rand() * 580;
-        const sizeScale = variant === 4 ? 0.68 : (variant === 1 ? 0.92 : (variant === 2 ? 1.12 : 1.0));
-        const bw = (9 + rand() * 11) * sizeScale;
-        const bh = bw * (variant === 1 ? (1.55 + rand() * 0.22) : (variant === 2 ? (1.02 + rand() * 0.14) : (1.24 + rand() * 0.22)));
-        const lean = (rand() - 0.5) * 1.6;
+        const sizeScale = variant === 4 ? 0.68 : (variant === 1 ? 0.92 : (variant === 2 ? 1.06 : 0.98));
+        const bw = (8.5 + rand() * 9.5) * sizeScale;
+        const bh = bw * (variant === 1 ? (1.58 + rand() * 0.22) : (variant === 2 ? (1.06 + rand() * 0.14) : (1.28 + rand() * 0.22)));
+        const lean = (rand() - 0.5) * 1.4;
         const dur = 7.5 + rand() * 9.5;
         const delay = -rand() * dur;
         const isStatic = i % 3 === 0 || variant === 4;
-        const trailH = 52 + rand() * 86;
-        const curveX = (rand() - 0.5) * 12;
-        const hasSat = variant === 1 || rand() > 0.62;
+        const trailH = 56 + rand() * 92;
+        const curveX = (rand() - 0.5) * 10;
+        const hasSat = variant === 1 || rand() > 0.58;
         const satYOff = 14 + rand() * 26;
-        const satR = 1.6 + rand() * 1.4;
+        const satR = 1.6 + rand() * 1.5;
 
         if (isStatic) {
-            appendDropVector(staticSvg, pfx, { variant, bx, by, bw, bh, lean, withTrail: false, trailH: 0, curveX: 0, hasSat: false, satYOff: 0, satR: 0 });
+            const vbW = 56;
+            const vbH = 68;
+            const { svg: sSvg, defs: sDefs } = makeStandaloneSvg(`0 0 ${vbW} ${vbH}`, vbW * 2, vbH * 2, "xMidYMid meet");
+            addGlassDropDefs(sDefs, "s");
+            appendDropVector(sSvg, "s", {
+                variant,
+                bx: vbW / 2, by: vbH / 2 + 2,
+                bw, bh, lean,
+                withTrail: false, trailH: 0, curveX: 0, hasSat: false, satYOff: 0, satR: 0
+            });
+            stage.appendChild(createBakedLayerCanvas(
+                `glass-static-bead:${seed}:${i}`,
+                sSvg, vbW * 2, vbH * 2,
+                "wx-drop-sprite",
+                `left:${(bx / 10).toFixed(2)}%;top:${(by / 10).toFixed(2)}%;height:${(vbH / 10).toFixed(2)}%;width:auto;aspect-ratio:${vbW}/${vbH};transform:translate(-50%,-50%);`
+            ));
         } else {
-            slidingConfigs.push({ variant, bx, by, bw, bh, lean, dur, delay, trailH, curveX, hasSat, satYOff, satR });
+            const vbW = 72;
+            const vbH = 196;
+            const localBx = vbW / 2;
+            const localBy = vbH - 34;
+            const { svg: dSvg, defs: dDefs } = makeStandaloneSvg(`0 0 ${vbW} ${vbH}`, vbW * 2, vbH * 2, "xMidYMid meet");
+            addGlassDropDefs(dDefs, "d");
+            appendDropVector(dSvg, "d", {
+                variant,
+                bx: localBx, by: localBy,
+                bw, bh, lean,
+                withTrail: true,
+                trailH, curveX, hasSat, satYOff, satR
+            });
+
+            const lane = htmlEl(
+                "div",
+                "wx-drop-lane wx-glass-drop",
+                `animation-duration:${dur.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s;`
+            );
+            lane.appendChild(createBakedLayerCanvas(
+                `glass-drop:${seed}:${i}`,
+                dSvg, vbW * 2, vbH * 2,
+                "wx-drop-sprite",
+                `left:${(bx / 10).toFixed(2)}%;top:${((by - localBy) / 10).toFixed(2)}%;height:${(vbH / 10).toFixed(2)}%;width:auto;aspect-ratio:${vbW}/${vbH};transform:translateX(-50%);`
+            ));
+            stage.appendChild(lane);
         }
     }
-
-    stage.appendChild(createBakedLayerCanvas(`glass-static:${seed}:${mistCount}:${beadCount}`, staticSvg, 720, 720));
-
-    // Each sliding bead gets ONE tiny baked sprite canvas gliding effortlessly on GPU
-    slidingConfigs.forEach((cfg, idx) => {
-        const vbW = 76;
-        const vbH = 190;
-        const localBx = vbW / 2;
-        const localBy = vbH - 36;
-        const { svg: dSvg, defs: dDefs } = makeStandaloneSvg(`0 0 ${vbW} ${vbH}`, vbW, vbH, "xMidYMid meet");
-        addGlassDropDefs(dDefs, "d");
-        appendDropVector(dSvg, "d", {
-            variant: cfg.variant,
-            bx: localBx, by: localBy,
-            bw: cfg.bw, bh: cfg.bh,
-            lean: cfg.lean,
-            withTrail: true,
-            trailH: cfg.trailH,
-            curveX: cfg.curveX,
-            hasSat: cfg.hasSat,
-            satYOff: cfg.satYOff,
-            satR: cfg.satR
-        });
-
-        const lane = htmlEl(
-            "div",
-            "wx-drop-lane wx-glass-drop",
-            `animation-duration:${cfg.dur.toFixed(1)}s;animation-delay:${cfg.delay.toFixed(1)}s;`
-        );
-        lane.appendChild(createBakedLayerCanvas(
-            `glass-drop:${seed}:${idx}`,
-            dSvg, vbW, vbH,
-            "wx-drop-sprite",
-            `left:${((cfg.bx - localBx) / 10).toFixed(2)}%;top:${((cfg.by - localBy) / 10).toFixed(2)}%;width:${(vbW / 10).toFixed(2)}%;height:${(vbH / 10).toFixed(2)}%;`
-        ));
-        stage.appendChild(lane);
-    });
 }
 
 /* ============================================================================
@@ -1191,57 +1774,99 @@ function appendWindRibbons(stage, pfx, variant, seed) {
     stage.appendChild(crispSvg);
 }
 
-export function createWeatherOverlays({ leftEl, rightEl, enabled = true }) {
+export function createWeatherOverlays({ leftEl, rightEl, enabled = true, allowRightExtreme = false }) {
     const containers = [leftEl, rightEl];
     const lastKeys = ["", ""];
     let isEnabled = Boolean(enabled);
 
-    function renderSide(index, condition, variantSeed = "") {
+    function renderSide(index, condition, variantSeed = "", meta = null) {
         const container = containers[index];
         if (!container) return;
 
-        if (!isEnabled || !condition) {
+        const timeOfDay = meta?.timeOfDay && ["dawn", "day", "dusk", "night"].includes(meta.timeOfDay)
+            ? meta.timeOfDay
+            : "day";
+        const rawExtreme = (index === 1 && !allowRightExtreme)
+            ? "none"
+            : (meta && typeof meta.tempC === "number" && Number.isFinite(meta.tempC)
+                ? classifyExtremeTemp(meta.tempC)
+                : "none");
+        // No heatwave shimmering at night
+        const extremeTemp = (rawExtreme === "heat" && timeOfDay === "night") ? "none" : rawExtreme;
+
+        if (!isEnabled || (!condition && extremeTemp === "none")) {
             if (lastKeys[index] !== "off") {
                 container.textContent = "";
                 container.hidden = true;
                 container.removeAttribute("data-wx-sky");
+                container.removeAttribute("data-wx-tod");
+                container.removeAttribute("data-wx-temp");
+                container.parentElement?.classList.remove("is-heat-mirage");
                 lastKeys[index] = "off";
             }
             return;
         }
 
-        const cls = classifyWeatherCondition(condition);
+        const cls = condition
+            ? classifyWeatherCondition(condition)
+            : { sky: "none", cloudsDensity: 0, windy: false, thunder: false };
         const skyVariant = pickWeatherVariant(`${variantSeed}:${cls.sky}`, 3);
         const windVariant = pickWeatherVariant(`${variantSeed}:wind`, 2);
-        const key = `${cls.sky}:v${skyVariant}:${cls.cloudsDensity}:${cls.windy ? `w${windVariant}` : "0"}:${cls.thunder ? 1 : 0}`;
+        const key = `${cls.sky}:v${skyVariant}:${cls.cloudsDensity}:${cls.windy ? `w${windVariant}` : "0"}:${cls.thunder ? 1 : 0}:t${timeOfDay}:x${extremeTemp}`;
         if (key === lastKeys[index]) return;
         lastKeys[index] = key;
 
         container.textContent = "";
-        if (cls.sky === "none" && !cls.windy) {
+        if (cls.sky === "none" && !cls.windy && extremeTemp === "none") {
             container.hidden = true;
             container.removeAttribute("data-wx-sky");
+            container.removeAttribute("data-wx-tod");
+            container.removeAttribute("data-wx-temp");
+            container.parentElement?.classList.remove("is-heat-mirage");
             return;
         }
 
         container.setAttribute("data-wx-sky", cls.sky);
+        container.setAttribute("data-wx-tod", timeOfDay);
+        container.setAttribute("data-wx-temp", extremeTemp);
+        container.parentElement?.classList.toggle("is-heat-mirage", extremeTemp === "heat");
 
         const stage = htmlEl("div", "wx-stage");
         const pfx = `wx${index}`;
         const seed = (index === 0 ? 1337 : 7331) + skyVariant * 19;
 
         if (cls.sky === "clear") {
-            buildSunOverlay(stage, pfx, index, skyVariant, seed);
+            if (timeOfDay === "night") {
+                buildNightSkyOverlay(stage, pfx, index, skyVariant, seed);
+            } else if (timeOfDay === "dawn" || timeOfDay === "dusk") {
+                const sunWrap = htmlEl("div", "wx-layer-full", `opacity:${timeOfDay === "dawn" ? "0.58" : "0.52"};`);
+                buildSunOverlay(sunWrap, pfx, index, skyVariant, seed);
+                stage.appendChild(sunWrap);
+                appendGoldenHourTint(stage, index, timeOfDay);
+            } else {
+                buildSunOverlay(stage, pfx, index, skyVariant, seed);
+            }
         } else if (cls.sky === "clouds") {
             appendRealisticClouds(stage, cls.cloudsDensity, "clouds", skyVariant, seed);
+            appendAmbientSkyTimeTint(stage, timeOfDay);
         } else if (cls.sky === "rain") {
             buildRainOverlay(stage, pfx, cls.cloudsDensity, cls.thunder, skyVariant, index, seed);
+            appendAmbientSkyTimeTint(stage, timeOfDay);
         } else if (cls.sky === "snow") {
             buildSnowOverlay(stage, pfx, cls.cloudsDensity, skyVariant, seed);
+            appendAmbientSkyTimeTint(stage, timeOfDay);
+        } else if (cls.sky === "none" && timeOfDay !== "day") {
+            appendAmbientSkyTimeTint(stage, timeOfDay);
         }
 
         if (cls.windy) {
             appendWindRibbons(stage, pfx, windVariant, seed);
+        }
+
+        if (extremeTemp === "frost") {
+            appendFrostVignette(stage, pfx, index, seed);
+        } else if (extremeTemp === "heat") {
+            appendHeatHaze(stage);
         }
 
         container.appendChild(stage);
@@ -1249,9 +1874,9 @@ export function createWeatherOverlays({ leftEl, rightEl, enabled = true }) {
     }
 
     return {
-        update(leftCondition, rightCondition, leftSeed = "", rightSeed = "") {
-            renderSide(0, leftCondition, leftSeed);
-            renderSide(1, rightCondition, rightSeed);
+        update(leftCondition, rightCondition, leftSeed = "", rightSeed = "", leftMeta = null, rightMeta = null) {
+            renderSide(0, leftCondition, leftSeed, leftMeta);
+            renderSide(1, rightCondition, rightSeed, rightMeta);
         },
         setEnabled(next) {
             isEnabled = Boolean(next);

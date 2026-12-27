@@ -1304,8 +1304,113 @@ dialog.settings-dialog::backdrop {
     right: 0;
 }
 
-.weather-overlay[data-wx-sky="clear"] {
+.weather-overlay[data-wx-sky="clear"][data-wx-tod="day"] {
     mix-blend-mode: screen;
+}
+
+.wx-moon-orb {
+    position: absolute;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: wxMoonBreathe 10s ease-in-out infinite;
+    will-change: opacity;
+}
+
+.wx-moon-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.split-side.is-heat-mirage .split-bg-img,
+.stage-wx-preview.is-heat-mirage .stage-wx-photo {
+    filter: url(#wx-heat-mirage-filter);
+    transform: scale(1.016);
+    transition: filter 240ms ease, transform 240ms ease;
+}
+
+.wx-night-star {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 6px rgba(214, 232, 255, 0.72);
+    animation: wxStarTwinkle 4s ease-in-out infinite;
+    will-change: opacity, transform;
+}
+
+.wx-night-star.is-glint {
+    box-shadow: 0 0 10px rgba(220, 236, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.98);
+}
+
+@keyframes wxStarTwinkle {
+    0%, 100% { opacity: var(--star-min, 0.25); transform: scale(0.85); }
+    50% { opacity: var(--star-max, 0.92); transform: scale(1.18); }
+}
+
+.wx-moon-glow {
+    animation: wxMoonBreathe 10s ease-in-out infinite;
+    will-change: opacity;
+}
+
+@keyframes wxMoonBreathe {
+    0%, 100% { opacity: 0.84; }
+    50% { opacity: 1; }
+}
+
+.wx-heat-horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44%;
+    pointer-events: none;
+}
+
+.wx-heat-wave {
+    position: absolute;
+    left: -8%;
+    width: 116%;
+    bottom: -4%;
+    height: 44%;
+    pointer-events: none;
+    transform-origin: center bottom;
+    will-change: transform, opacity;
+}
+
+.wx-heat-wave-a {
+    animation: wxHeatSwellA 6.4s ease-in-out infinite;
+}
+
+.wx-heat-wave-b {
+    animation: wxHeatSwellB 8.2s ease-in-out infinite;
+}
+
+@keyframes wxHeatSwellA {
+    0%, 100% { transform: translate3d(-1.5%, 4%, 0) scaleY(0.92); opacity: 0.24; }
+    50% { transform: translate3d(1.8%, -5%, 0) scaleY(1.18); opacity: 0.44; }
+}
+
+@keyframes wxHeatSwellB {
+    0%, 100% { transform: translate3d(2.0%, 2%, 0) scaleY(1.06); opacity: 0.20; }
+    50% { transform: translate3d(-2.2%, -7%, 0) scaleY(0.88); opacity: 0.38; }
+}
+
+.wx-frost-lace,
+.wx-frost-crystals {
+    -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.48) 58%, rgba(0, 0, 0, 1) 88%);
+    mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.48) 58%, rgba(0, 0, 0, 1) 88%);
+}
+
+.wx-frost-crystals {
+    animation: wxFrostShimmer 9s ease-in-out infinite;
+    will-change: opacity;
+}
+
+@keyframes wxFrostShimmer {
+    0%, 100% { opacity: 0.50; }
+    50% { opacity: 0.62; }
 }
 
 .wx-overlay-svg,
@@ -1532,8 +1637,20 @@ dialog.settings-dialog::backdrop {
     .wx-snow-spin,
     .wx-snow-blizzard,
     .wx-wind-streak,
-    .wx-wind-svg-streak {
+    .wx-wind-svg-streak,
+    .wx-night-star,
+    .wx-moon-orb,
+    .wx-moon-glow,
+    .wx-heat-wave-a,
+    .wx-heat-wave-b,
+    .wx-frost-crystals {
         animation: none !important;
+    }
+
+    .split-side.is-heat-mirage .split-bg-img,
+    .stage-wx-preview.is-heat-mirage .stage-wx-photo {
+        filter: none !important;
+        transform: none !important;
     }
 }
 

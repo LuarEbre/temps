@@ -18,7 +18,7 @@ import { loadGameSession, saveGameSession, clearGameSession } from "./session.js
 import { initSettingsModal, loadSettings, onSettingsChanged, resetSettingsToDefaults, updateSetting } from "./settings.js";
 import { formatKeysHint, initControlsModal, loadControls, matchesControl, resetControlsToDefaults } from "./controls.js";
 import { audioManager } from "./audio.js";
-import { createWeatherOverlays } from "./weatherOverlays.js";
+import { classifyTimeOfDay, createWeatherOverlays, getCityLocalHour } from "./weatherOverlays.js";
 import {
     getDailyStreakState,
     loadStats,
@@ -1068,6 +1068,23 @@ function showNextBadgeToast() {
     }, 2600);
 }
 
+function syncWeatherOverlays() {
+    const leftSlot = activeSlots[0];
+    const rightSlot = activeSlots[1];
+    const leftTod = leftSlot?.city ? classifyTimeOfDay(getCityLocalHour(leftSlot.city, leftSlot.weather)) : "day";
+    const rightTod = rightSlot?.city ? classifyTimeOfDay(getCityLocalHour(rightSlot.city, rightSlot.weather)) : "day";
+    // Keep right-side tempC strictly null during guessing so extreme frost/heat never spoils the hidden temperature!
+    const leftTempC = typeof leftSlot?.weather?.temperature === "number" ? leftSlot.weather.temperature : null;
+    weatherOverlaysApi?.update(
+        leftSlot?.weather?.condition || null,
+        rightSlot?.weather?.condition || null,
+        leftSlot?.city ? `${leftSlot.city.city_ascii}:${leftSlot.city.lat}` : "",
+        rightSlot?.city ? `${rightSlot.city.city_ascii}:${rightSlot.city.lat}` : "",
+        { timeOfDay: leftTod, tempC: leftTempC },
+        { timeOfDay: rightTod, tempC: null }
+    );
+}
+
 function syncTrackedBadgeHud(justUnlockedBadge = null) {
     if (!DOM.trackedBadgeHud || !DOM.trackedBadgeFill || !DOM.trackedBadgeName || !DOM.trackedBadgeProgress) {
         return;
@@ -1383,12 +1400,7 @@ function init() {
         document.body.classList.toggle("always-show-country-names", Boolean(nextSettings.alwaysShowCountryNames));
         loadHighscore();
         weatherOverlaysApi?.setEnabled(nextSettings.weatherOverlaysEnabled);
-        weatherOverlaysApi?.update(
-            activeSlots[0]?.weather?.condition || null,
-            activeSlots[1]?.weather?.condition || null,
-            activeSlots[0]?.city ? `${activeSlots[0].city.city_ascii}:${activeSlots[0].city.lat}` : "",
-            activeSlots[1]?.city ? `${activeSlots[1].city.city_ascii}:${activeSlots[1].city.lat}` : ""
-        );
+        syncWeatherOverlays();
     });
 
     badgeDrawerApi = initBadgeDrawers({
@@ -2571,12 +2583,7 @@ function applyStyles() {
     applyTemperature();
     applyElevation();
     updateLiveClocks();
-    weatherOverlaysApi?.update(
-        activeSlots[0]?.weather?.condition || null,
-        activeSlots[1]?.weather?.condition || null,
-        `${leftCity.city_ascii}:${leftCity.lat}`,
-        `${rightCity.city_ascii}:${rightCity.lat}`
-    );
+    syncWeatherOverlays();
 
     applyFlag(DOM.leftFlag, leftCity);
     applyFlag(DOM.rightFlag, rightCity);
