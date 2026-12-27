@@ -385,14 +385,34 @@
             </div>
             <div class="settings-row">
                 <div class="settings-row-text">
-                    <span class="settings-row-label">Hard Mode</span>
-                    <span class="settings-row-sub">Hide elevation &amp; local time displays</span>
+                    <span class="settings-row-label">Always Show Country Names</span>
+                    <span class="settings-row-sub">Keep country tooltips visible on flags</span>
                 </div>
-                <button type="button" id="setting-hard-mode-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle hard mode">
+                <button type="button" id="setting-country-names-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle always show country names">
                     <span class="settings-toggle-thumb" aria-hidden="true"></span>
                     <span class="settings-toggle-opt">Off</span>
                     <span class="settings-toggle-opt">On</span>
                 </button>
+            </div>
+            <div class="settings-row settings-row-hardmode">
+                <div class="settings-row-main">
+                    <div class="settings-row-text">
+                        <span class="settings-row-label">Hard Mode</span>
+                        <span class="settings-row-sub">Hide elevation, country names &amp; time displays</span>
+                    </div>
+                    <button type="button" id="setting-hard-mode-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle hard mode">
+                        <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                        <span class="settings-toggle-opt">Off</span>
+                        <span class="settings-toggle-opt">On</span>
+                    </button>
+                </div>
+                <div id="setting-hard-mode-confirm-bar" class="settings-inline-confirm" hidden>
+                    <span class="settings-inline-confirm-text">Changing this setting will end your current run, are you sure?</span>
+                    <div class="settings-delete-confirm">
+                        <button type="button" id="setting-hard-mode-cancel" class="settings-confirm-btn">Cancel</button>
+                        <button type="button" id="setting-hard-mode-confirm" class="settings-confirm-btn is-danger">Confirm</button>
+                    </div>
+                </div>
             </div>
             <div class="settings-row settings-row-danger">
                 <div class="settings-row-text">

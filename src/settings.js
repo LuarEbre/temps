@@ -188,7 +188,9 @@ function createDefaultSettings() {
         version: 1,
         soundEnabled: true,
         weatherOverlaysEnabled: true,
-        hardModeEnabled: false
+        hardModeEnabled: false,
+        alwaysShowCountryNames: false,
+        previousAlwaysShowCountryNames: false
     };
 }
 
@@ -203,6 +205,18 @@ function sanitizeSettings(raw) {
     }
     if (typeof raw.hardModeEnabled === "boolean") {
         out.hardModeEnabled = raw.hardModeEnabled;
+    }
+    if (typeof raw.alwaysShowCountryNames === "boolean") {
+        out.alwaysShowCountryNames = raw.alwaysShowCountryNames;
+    }
+    if (typeof raw.previousAlwaysShowCountryNames === "boolean") {
+        out.previousAlwaysShowCountryNames = raw.previousAlwaysShowCountryNames;
+    }
+    if (out.hardModeEnabled) {
+        if (out.alwaysShowCountryNames) {
+            out.previousAlwaysShowCountryNames = true;
+        }
+        out.alwaysShowCountryNames = false;
     }
     return out;
 }
@@ -235,13 +249,31 @@ export function loadSettings(storage = getDefaultStorage(), { forceReload = fals
 
 export function updateSetting(key, value, storage = getDefaultStorage()) {
     const current = loadSettings(storage);
-    if (key !== "soundEnabled" && key !== "weatherOverlaysEnabled" && key !== "hardModeEnabled") {
+    if (
+        key !== "soundEnabled" &&
+        key !== "weatherOverlaysEnabled" &&
+        key !== "hardModeEnabled" &&
+        key !== "alwaysShowCountryNames"
+    ) {
+        return current;
+    }
+    const nextValue = Boolean(value);
+    if (key === "alwaysShowCountryNames" && current.hardModeEnabled) {
         return current;
     }
     cachedSettings = {
         ...current,
-        [key]: Boolean(value)
+        [key]: nextValue
     };
+    if (key === "hardModeEnabled") {
+        if (nextValue && !current.hardModeEnabled) {
+            cachedSettings.previousAlwaysShowCountryNames = Boolean(current.alwaysShowCountryNames);
+            cachedSettings.alwaysShowCountryNames = false;
+        } else if (!nextValue && current.hardModeEnabled) {
+            cachedSettings.alwaysShowCountryNames = Boolean(current.previousAlwaysShowCountryNames);
+            cachedSettings.previousAlwaysShowCountryNames = false;
+        }
+    }
     try {
         storage?.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(cachedSettings));
     } catch {
@@ -272,12 +304,23 @@ export function resetSettingsToDefaults(storage = getDefaultStorage()) {
  * Wires the gear buttons on Landing & Game Over screens to <dialog id="settings-dialog">
  * and syncs toggle pill states with localStorage.
  */
-export function initSettingsModal({ onButtonHover, onDeleteStats, onImportSave } = {}) {
+export function initSettingsModal({
+    onButtonHover,
+    onDeleteStats,
+    onImportSave,
+    onToggle,
+    hasActiveRun,
+    onConfirmHardModeChange
+} = {}) {
     const dialog = document.getElementById("settings-dialog");
     const closeBtn = document.getElementById("settings-dialog-close");
     const soundBtn = document.getElementById("setting-sound-toggle");
     const overlaysBtn = document.getElementById("setting-overlays-toggle");
     const hardModeBtn = document.getElementById("setting-hard-mode-toggle");
+    const hardModeConfirmBar = document.getElementById("setting-hard-mode-confirm-bar");
+    const hardModeCancelBtn = document.getElementById("setting-hard-mode-cancel");
+    const hardModeConfirmBtn = document.getElementById("setting-hard-mode-confirm");
+    const countryNamesBtn = document.getElementById("setting-country-names-toggle");
     const storageSummary = document.getElementById("settings-storage-summary");
     const deleteBtn = document.getElementById("setting-delete-stats-btn");
     const confirmBar = document.getElementById("setting-delete-confirm");
@@ -339,12 +382,28 @@ export function initSettingsModal({ onButtonHover, onDeleteStats, onImportSave }
             hardModeBtn.setAttribute("data-state", on ? "on" : "off");
             hardModeBtn.setAttribute("aria-pressed", String(on));
         }
+        if (countryNamesBtn) {
+            const lockedByHardMode = Boolean(settings.hardModeEnabled);
+            const on = !lockedByHardMode && Boolean(settings.alwaysShowCountryNames);
+            countryNamesBtn.setAttribute("data-state", on ? "on" : "off");
+            countryNamesBtn.setAttribute("aria-pressed", String(on));
+            countryNamesBtn.disabled = lockedByHardMode;
+            countryNamesBtn.setAttribute("aria-disabled", String(lockedByHardMode));
+        }
+    }
+
+    let pendingHardModeNext = null;
+
+    function setHardModeConfirmOpen(open, nextValue = null) {
+        pendingHardModeNext = open ? Boolean(nextValue) : null;
+        if (hardModeConfirmBar) hardModeConfirmBar.hidden = !open;
     }
 
     function openModal() {
         syncToggleButtons();
         refreshStorageSummary();
         setConfirmOpen(false);
+        setHardModeConfirmOpen(false);
         setBackupStatus("");
         if (!dialog.open) {
             dialog.showModal();
@@ -363,16 +422,47 @@ export function initSettingsModal({ onButtonHover, onDeleteStats, onImportSave }
     soundBtn?.addEventListener("click", () => {
         const next = !loadSettings().soundEnabled;
         updateSetting("soundEnabled", next);
+        onToggle?.(next);
     });
 
     overlaysBtn?.addEventListener("click", () => {
         const next = !loadSettings().weatherOverlaysEnabled;
         updateSetting("weatherOverlaysEnabled", next);
+        onToggle?.(next);
     });
 
     hardModeBtn?.addEventListener("click", () => {
         const next = !loadSettings().hardModeEnabled;
+        if (typeof hasActiveRun === "function" && hasActiveRun()) {
+            setHardModeConfirmOpen(true, next);
+            return;
+        }
         updateSetting("hardModeEnabled", next);
+        onToggle?.(next);
+    });
+
+    hardModeCancelBtn?.addEventListener("click", () => {
+        setHardModeConfirmOpen(false);
+    });
+
+    hardModeConfirmBtn?.addEventListener("click", () => {
+        if (pendingHardModeNext === null) return;
+        const next = pendingHardModeNext;
+        setHardModeConfirmOpen(false);
+        if (typeof onConfirmHardModeChange === "function") {
+            onConfirmHardModeChange(next);
+        }
+        updateSetting("hardModeEnabled", next);
+        onToggle?.(next);
+        refreshStorageSummary();
+    });
+
+    countryNamesBtn?.addEventListener("click", () => {
+        const current = loadSettings();
+        if (current.hardModeEnabled) return;
+        const next = !current.alwaysShowCountryNames;
+        updateSetting("alwaysShowCountryNames", next);
+        onToggle?.(next);
     });
 
     deleteBtn?.addEventListener("click", () => {
@@ -448,6 +538,7 @@ export function initSettingsModal({ onButtonHover, onDeleteStats, onImportSave }
 
     dialog.addEventListener("close", () => {
         setConfirmOpen(false);
+        setHardModeConfirmOpen(false);
     });
 
     closeBtn?.addEventListener("click", () => {

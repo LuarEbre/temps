@@ -166,7 +166,8 @@ body, html {
     font-weight: bold;
 }
 
-.today-score-label {
+.today-score-label,
+.daily-streak-label {
     position: absolute;
     top: calc(100% + 1.1vmin);
     left: 50%;
@@ -946,6 +947,37 @@ dialog.settings-dialog::backdrop {
     border-bottom: none;
 }
 
+.settings-row-hardmode {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.settings-row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.settings-inline-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(248, 62, 49, 0.1);
+    border: 1px solid rgba(248, 62, 49, 0.35);
+}
+
+.settings-inline-confirm-text {
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #9e261e;
+}
+
 .settings-trash-button {
     flex-shrink: 0;
     width: 36px;
@@ -1143,6 +1175,12 @@ dialog.settings-dialog::backdrop {
 .settings-toggle-pill[data-state="off"] .settings-toggle-opt:first-of-type,
 .settings-toggle-pill[data-state="on"] .settings-toggle-opt:last-of-type {
     color: #f6fffc;
+}
+
+.settings-toggle-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: saturate(0.4);
 }
 
 .badge-track-btn {
@@ -2304,6 +2342,11 @@ dialog.settings-dialog::backdrop {
     font-size: 3.5vmin;
 }
 
+.flag-emoji {
+    position: relative;
+    z-index: 5;
+}
+
 .flag-emoji,
 .flag-wrapper,
 .flag-svg,
@@ -2379,6 +2422,17 @@ dialog.settings-dialog::backdrop {
     opacity: 1;
     pointer-events: auto;
     transform: translateX(-50%) translateY(0);
+}
+
+body.always-show-country-names .flag-tooltip {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+    visibility: visible;
+}
+
+body.always-show-country-names .flag-tooltip:empty {
+    display: none;
 }
 
 .guess-controls {
@@ -2553,6 +2607,10 @@ dialog.settings-dialog::backdrop {
 
 body.hard-mode .meta-block {
     display: none;
+}
+
+body.hard-mode .flag-tooltip {
+    display: none !important;
 }
 
 .meta-block h2 {

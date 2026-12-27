@@ -895,7 +895,8 @@ function initializeEventListeners() {
     });
     DOM.playAgainButton.addEventListener("click", () => playAgain());
     DOM.shareButton.addEventListener("click", () => {
-        const shareText = `I just got a score of ${gameStates.score} in temps! 🌡️\nTry beating my score here: ${window.location.href}`;
+        const modeSuffix = loadSettings().hardModeEnabled ? " (Hard Mode)" : "";
+        const shareText = `I just got a score of ${gameStates.score} in temps${modeSuffix}! 🌡️\nTry beating my score here: ${window.location.href}`;
         copyToClipboardWithToast(shareText, DOM.shareCopyPopup, "Invite Link copied!");
     });
     DOM.seedButton.addEventListener("click", () => {
@@ -999,11 +1000,23 @@ function syncOverallHighscore(score) {
     return overall;
 }
 
+function syncHardHighscore(score) {
+    const hardBest = readStoredHighscore("temps_hard_highscore");
+    if (score > hardBest) {
+        localStorage.setItem("temps_hard_highscore", String(score));
+        return score;
+    }
+    return hardBest;
+}
+
 function loadHighscore() {
     const headerEl = document.getElementById("highscore-header");
     if (gameStates.isDaily) {
         gameStates.highscore = readStoredHighscore("temps_daily_highscore");
         headerEl.textContent = "Daily Highscore";
+    } else if (loadSettings().hardModeEnabled) {
+        gameStates.highscore = readStoredHighscore("temps_hard_highscore");
+        headerEl.textContent = "Hard Mode Highscore";
     } else {
         gameStates.highscore = readStoredHighscore("temps_highscore");
         headerEl.textContent = "Highscore";
@@ -1212,7 +1225,8 @@ function initializeHoverSoundEffects() {
             btn.id === "higher-button" ||
             btn.id === "lower-button" ||
             btn.classList.contains("badge-drawer") ||
-            btn.classList.contains("unit-pill")
+            btn.classList.contains("unit-pill") ||
+            btn.classList.contains("settings-toggle-pill")
         ) {
             return;
         }
@@ -1234,6 +1248,7 @@ function init() {
     audioManager.setEnabled(initialSettings.soundEnabled);
     audioManager.init();
     document.body.classList.toggle("hard-mode", Boolean(initialSettings.hardModeEnabled));
+    document.body.classList.toggle("always-show-country-names", Boolean(initialSettings.alwaysShowCountryNames));
     weatherOverlaysApi = createWeatherOverlays({
         leftEl: DOM.weatherOverlayLeft,
         rightEl: DOM.weatherOverlayRight,
@@ -1241,6 +1256,37 @@ function init() {
     });
     settingsModalApi = initSettingsModal({
         onButtonHover: () => audioManager.play("buttonHover"),
+        onToggle: (nextOn) => {
+            audioManager.play("unitToggle", {
+                direction: nextOn ? "right" : "left",
+                detuneCents: nextOn ? 0 : -700
+            });
+        },
+        hasActiveRun: () => hasActiveSession && !restoringLostSession,
+        onConfirmHardModeChange: () => {
+            clearGameSession();
+            hasActiveSession = false;
+            restoringLostSession = false;
+            gameStarted = false;
+            freeplayPrewarmed = false;
+            freeplayPrewarmRequested = false;
+            gameStates.score = 0;
+            DOM.currentScore.textContent = "0";
+            gameStates.isDaily = false;
+            resetRunStats(false);
+            clearGameOverVisuals();
+            DOM.gameOverScreen.classList.remove("visible");
+            if (DOM.seedInput) DOM.seedInput.value = "";
+            DOM.seedEntryWrap?.classList.remove("has-seed");
+            if (DOM.seedTickIcon) DOM.seedTickIcon.hidden = true;
+            generateRandomSeed({ updateUrl: false });
+            window.history.replaceState({}, "", "/");
+            ensureLandingVisibleElements();
+            initializeDailyButton();
+            syncLandingMenuLabels();
+            DOM.landingPage.inert = false;
+            DOM.landingPage.classList.remove("fade-out");
+        },
         onDeleteStats: () => {
             try {
                 const toRemove = [];
@@ -1274,9 +1320,13 @@ function init() {
             syncTrackedBadgeHud();
             syncLandingMenuLabels();
             syncKeybindHints();
-            if (DOM.highscoreText) DOM.highscoreText.textContent = "0";
-            if (DOM.gameOverHighscore) DOM.gameOverHighscore.textContent = "0";
+            loadHighscore();
+            initializeDailyButton();
+            badgeDrawerApi?.refresh();
+            statsModalApi?.refresh();
             controlsModalApi?.refresh();
+            const finalScoreEl = document.getElementById("final-score");
+            if (finalScoreEl && !DOM.gameOverScreen.classList.contains("visible")) finalScoreEl.textContent = "0";
         },
         onImportSave: () => {
             loadStats(undefined, { forceReload: true });
@@ -1285,6 +1335,7 @@ function init() {
             const restoredControls = loadControls(undefined, { forceReload: true });
             audioManager.setEnabled(restoredSettings.soundEnabled);
             document.body.classList.toggle("hard-mode", Boolean(restoredSettings.hardModeEnabled));
+            document.body.classList.toggle("always-show-country-names", Boolean(restoredSettings.alwaysShowCountryNames));
             weatherOverlaysApi?.setEnabled(restoredSettings.weatherOverlaysEnabled);
             initializeUnits();
             loadHighscore();
@@ -1305,6 +1356,8 @@ function init() {
     onSettingsChanged((nextSettings) => {
         audioManager.setEnabled(nextSettings.soundEnabled);
         document.body.classList.toggle("hard-mode", Boolean(nextSettings.hardModeEnabled));
+        document.body.classList.toggle("always-show-country-names", Boolean(nextSettings.alwaysShowCountryNames));
+        loadHighscore();
         weatherOverlaysApi?.setEnabled(nextSettings.weatherOverlaysEnabled);
         weatherOverlaysApi?.update(
             activeSlots[0]?.weather?.condition || null,
@@ -1408,11 +1461,16 @@ function updateGuessButtonsState() {
 function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = false) {
     flashFilter(flashColor);
     gameStates.score++;
+    const isHardMode = Boolean(loadSettings().hardModeEnabled);
     if (gameStates.isDaily) {
         localStorage.setItem("temps_daily_score", String(gameStates.score));
         const dailyBest = Math.max(gameStates.score, readStoredHighscore("temps_daily_highscore"));
         gameStates.highscore = dailyBest;
         localStorage.setItem("temps_daily_highscore", String(dailyBest));
+        if (isHardMode) syncHardHighscore(gameStates.score);
+        syncOverallHighscore(gameStates.score);
+    } else if (isHardMode) {
+        gameStates.highscore = syncHardHighscore(gameStates.score);
         syncOverallHighscore(gameStates.score);
     } else {
         gameStates.highscore = syncOverallHighscore(gameStates.score);
@@ -1492,11 +1550,16 @@ function handleClick(choice) {
         DOM.higherButton.disabled = true;
         DOM.lowerButton.disabled = true;
 
+        const isHardMode = Boolean(loadSettings().hardModeEnabled);
         if (gameStates.isDaily) {
             localStorage.setItem("temps_daily_score", String(gameStates.score));
             const dailyBest = Math.max(gameStates.score, readStoredHighscore("temps_daily_highscore"));
             gameStates.highscore = dailyBest;
             localStorage.setItem("temps_daily_highscore", String(dailyBest));
+            if (isHardMode) syncHardHighscore(gameStates.score);
+            syncOverallHighscore(gameStates.score);
+        } else if (isHardMode) {
+            gameStates.highscore = syncHardHighscore(gameStates.score);
             syncOverallHighscore(gameStates.score);
         } else {
             gameStates.highscore = syncOverallHighscore(gameStates.score);
