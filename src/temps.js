@@ -15,7 +15,8 @@ import {
     resetBadgeProgress
 } from "./badges.js";
 import { loadGameSession, saveGameSession, clearGameSession } from "./session.js";
-import { initSettingsModal, loadSettings, onSettingsChanged, resetSettingsToDefaults } from "./settings.js";
+import { initSettingsModal, loadSettings, onSettingsChanged, resetSettingsToDefaults, updateSetting } from "./settings.js";
+import { formatKeysHint, initControlsModal, loadControls, matchesControl, resetControlsToDefaults } from "./controls.js";
 import { audioManager } from "./audio.js";
 import { createWeatherOverlays } from "./weatherOverlays.js";
 import {
@@ -67,6 +68,8 @@ const DOM = {
     badgeDrawerDialog: document.getElementById("badge-drawer-dialog"),
     statsDialog: document.getElementById("stats-dialog"),
     settingsDialog: document.getElementById("settings-dialog"),
+    controlsDialog: document.getElementById("controls-dialog"),
+    muteToast: document.getElementById("mute-toast"),
     trackedBadgeHud: document.getElementById("tracked-badge-hud"),
     trackedBadgeFill: document.getElementById("tracked-badge-fill"),
     trackedBadgeName: document.getElementById("tracked-badge-name"),
@@ -141,6 +144,8 @@ let lastLossMatchup = null;
 let badgeDrawerApi = null;
 let statsModalApi = null;
 let settingsModalApi = null;
+let controlsModalApi = null;
+let muteToastTimer = null;
 let weatherOverlaysApi = null;
 let trackedBadgeFadeTimer = null;
 let lastTrackedBadgeId = null;
@@ -753,6 +758,32 @@ function initializeFlagTooltipHandlers() {
     });
 }
 
+function showMuteToast(soundEnabled) {
+    const label = soundEnabled ? "Sound unmuted" : "Sound muted";
+    if (DOM.srCopyStatus) {
+        DOM.srCopyStatus.textContent = label === lastCopiedLabel ? `${label}\u00A0` : label;
+        lastCopiedLabel = DOM.srCopyStatus.textContent;
+    }
+    if (!DOM.muteToast) return;
+    clearTimeout(muteToastTimer);
+    DOM.muteToast.textContent = label;
+    DOM.muteToast.classList.add("show");
+    muteToastTimer = setTimeout(() => {
+        DOM.muteToast.classList.remove("show");
+    }, 1150);
+}
+
+function syncKeybindHints(controls = loadControls()) {
+    const higherHint = DOM.higherButton?.querySelector(".key-hint");
+    const lowerHint = DOM.lowerButton?.querySelector(".key-hint");
+    if (higherHint) higherHint.textContent = formatKeysHint("higher", controls);
+    if (lowerHint) lowerHint.textContent = formatKeysHint("lower", controls);
+    const tempBtn = document.getElementById("temperature-button");
+    const heightBtn = document.getElementById("height-button");
+    if (tempBtn) tempBtn.setAttribute("aria-label", `Toggle temperature unit (${formatKeysHint("toggleTempUnit", controls)})`);
+    if (heightBtn) heightBtn.setAttribute("aria-label", `Toggle elevation unit (${formatKeysHint("toggleHeightUnit", controls)})`);
+}
+
 function initializeKeyboardShortcuts() {
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
@@ -765,7 +796,15 @@ function initializeKeyboardShortcuts() {
         }
 
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (DOM.legalDialog?.open || DOM.badgeDrawerDialog?.open || DOM.statsDialog?.open || DOM.settingsDialog?.open) return;
+        if (
+            DOM.legalDialog?.open ||
+            DOM.badgeDrawerDialog?.open ||
+            DOM.statsDialog?.open ||
+            DOM.settingsDialog?.open ||
+            DOM.controlsDialog?.open
+        ) {
+            return;
+        }
 
         const target = e.target;
         if (
@@ -778,11 +817,21 @@ function initializeKeyboardShortcuts() {
             return;
         }
 
+        const controls = loadControls();
+
+        // Mute works everywhere (Landing, Gameplay, Game Over) when no modal/input is active
+        if (!e.shiftKey && matchesControl("mute", e.key, controls)) {
+            e.preventDefault();
+            const nextEnabled = !loadSettings().soundEnabled;
+            updateSetting("soundEnabled", nextEnabled);
+            showMuteToast(nextEnabled);
+            return;
+        }
+
         const isLandingVisible = !DOM.landingPage.classList.contains("fade-out");
         if (isLandingVisible) return;
 
-        const key = e.key.toLowerCase();
-        if (key === "u") {
+        if (matchesControl("toggleTempUnit", e.key, controls)) {
             if (e.shiftKey) {
                 toggleHeightUnits();
             } else {
@@ -790,14 +839,14 @@ function initializeKeyboardShortcuts() {
             }
             return;
         }
-        if (key === "e") {
+        if (matchesControl("toggleHeightUnit", e.key, controls)) {
             toggleHeightUnits();
             return;
         }
 
         const isGameOverVisible = DOM.gameOverScreen.classList.contains("visible");
         if (isGameOverVisible) {
-            if (e.key === "Enter" || e.key === " ") {
+            if (matchesControl("playAgain", e.key, controls)) {
                 const active = document.activeElement;
                 if (
                     active &&
@@ -817,11 +866,11 @@ function initializeKeyboardShortcuts() {
 
         if (isRevealingLoss || DOM.higherButton.disabled) return;
 
-        if (e.key === "ArrowUp" || key === "w") {
+        if (matchesControl("higher", e.key, controls)) {
             e.preventDefault();
             pulseButtonPress(DOM.higherButton);
             handleClick("higher");
-        } else if (e.key === "ArrowDown" || key === "s") {
+        } else if (matchesControl("lower", e.key, controls)) {
             e.preventDefault();
             pulseButtonPress(DOM.lowerButton);
             handleClick("lower");
@@ -1025,9 +1074,125 @@ function syncTrackedBadgeHud(justUnlockedBadge = null) {
     DOM.trackedBadgeHud.hidden = false;
 }
 
+function initializeControlsKeyAnimation() {
+    const controlsButtons = document.querySelectorAll(".controls-button");
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+    controlsButtons.forEach((btn) => {
+        const keys = Array.from(btn.querySelectorAll(".kbd-key"));
+        if (keys.length === 0) return;
+
+        let activeTimer = null;
+        const holdTimers = new Set();
+        let lastIdx = -1;
+        let isActive = false;
+
+        const clearAll = () => {
+            if (activeTimer) {
+                clearTimeout(activeTimer);
+                activeTimer = null;
+            }
+            for (const t of holdTimers) clearTimeout(t);
+            holdTimers.clear();
+            for (const key of keys) {
+                key.classList.remove("is-pressed");
+            }
+        };
+
+        const tapRandomKey = () => {
+            if (!isActive || reducedMotion?.matches) return;
+            let idx = Math.floor(Math.random() * keys.length);
+            if (keys.length > 1 && idx === lastIdx) {
+                idx = (idx + 1 + Math.floor(Math.random() * (keys.length - 1))) % keys.length;
+            }
+            lastIdx = idx;
+            const key = keys[idx];
+            key.classList.add("is-pressed");
+            const holdMs = 115 + Math.random() * 90;
+            const ht = setTimeout(() => {
+                holdTimers.delete(ht);
+                key.classList.remove("is-pressed");
+            }, holdMs);
+            holdTimers.add(ht);
+
+            const nextDelay = 120 + Math.random() * 140;
+            activeTimer = setTimeout(tapRandomKey, nextDelay);
+        };
+
+        const start = () => {
+            if (isActive || reducedMotion?.matches) return;
+            isActive = true;
+            tapRandomKey();
+        };
+
+        const stop = () => {
+            isActive = false;
+            clearAll();
+        };
+
+        btn.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "touch") start();
+        });
+        btn.addEventListener("pointerleave", stop);
+        btn.addEventListener("click", stop);
+        btn.addEventListener("focus", () => {
+            if (btn.matches(":focus-visible") && !DOM.controlsDialog?.open) start();
+        });
+        btn.addEventListener("blur", stop);
+    });
+
+    // Smoothly settle statistics bars back to scaleY(1) from their exact mid-wave frame on leave/blur
+    const statsButtons = document.querySelectorAll(".other-stats-button");
+    statsButtons.forEach((btn) => {
+        const bars = Array.from(btn.querySelectorAll(".stats-bar"));
+        if (bars.length === 0) return;
+
+        const activeAnims = new Map();
+
+        const startWave = () => {
+            if (reducedMotion?.matches) return;
+            for (const anim of activeAnims.values()) anim.cancel();
+            activeAnims.clear();
+            btn.classList.add("is-wave-active");
+        };
+
+        const settleWave = () => {
+            if (!btn.classList.contains("is-wave-active")) return;
+            const captured = bars.map((bar) => getComputedStyle(bar).transform);
+            btn.classList.remove("is-wave-active");
+            if (reducedMotion?.matches) return;
+
+            bars.forEach((bar, i) => {
+                const from = captured[i];
+                if (!from || from === "none") return;
+                if (typeof bar.animate === "function") {
+                    const anim = bar.animate(
+                        [{ transform: from }, { transform: "scaleY(1)" }],
+                        { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+                    );
+                    activeAnims.set(bar, anim);
+                    anim.onfinish = () => {
+                        if (activeAnims.get(bar) === anim) activeAnims.delete(bar);
+                    };
+                }
+            });
+        };
+
+        btn.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "touch") startWave();
+        });
+        btn.addEventListener("pointerleave", settleWave);
+        btn.addEventListener("click", settleWave);
+        btn.addEventListener("focus", () => {
+            if (btn.matches(":focus-visible") && !DOM.statsDialog?.open) startWave();
+        });
+        btn.addEventListener("blur", settleWave);
+    });
+}
+
 function initializeHoverSoundEffects() {
     const hoverTargets = document.querySelectorAll(
-        "button, .github-link, .information, .other-stats-button, .settings-button, #higher-button, #lower-button, #daily-button, #freeplay-button, #play-again-button, #share-button, #home-button, #gameover-home-button, #seed-button, .unit-pill"
+        "button, .github-link, .information, .controls-button, .other-stats-button, .settings-button, #higher-button, #lower-button, #daily-button, #freeplay-button, #play-again-button, #share-button, #home-button, #gameover-home-button, #seed-button, .unit-pill"
     );
     hoverTargets.forEach((el) => {
         if (el.classList.contains("badge-drawer")) return;
@@ -1094,6 +1259,7 @@ function init() {
             resetAllStats();
             resetBadgeProgress();
             resetSettingsToDefaults();
+            resetControlsToDefaults();
             _clearClientCachesForTests();
             clearGameSession();
             hasActiveSession = false;
@@ -1107,13 +1273,16 @@ function init() {
             resetRunStats(runStats.isCustomSeed);
             syncTrackedBadgeHud();
             syncLandingMenuLabels();
+            syncKeybindHints();
             if (DOM.highscoreText) DOM.highscoreText.textContent = "0";
             if (DOM.gameOverHighscore) DOM.gameOverHighscore.textContent = "0";
+            controlsModalApi?.refresh();
         },
         onImportSave: () => {
             loadStats(undefined, { forceReload: true });
             loadBadgeState(undefined, { forceReload: true });
             const restoredSettings = loadSettings(undefined, { forceReload: true });
+            const restoredControls = loadControls(undefined, { forceReload: true });
             audioManager.setEnabled(restoredSettings.soundEnabled);
             document.body.classList.toggle("hard-mode", Boolean(restoredSettings.hardModeEnabled));
             weatherOverlaysApi?.setEnabled(restoredSettings.weatherOverlaysEnabled);
@@ -1122,10 +1291,17 @@ function init() {
             initializeDailyButton();
             syncTrackedBadgeHud();
             syncLandingMenuLabels();
+            syncKeybindHints(restoredControls);
             badgeDrawerApi?.refresh();
             statsModalApi?.refresh();
+            controlsModalApi?.refresh();
         }
     });
+    controlsModalApi = initControlsModal({
+        onButtonHover: () => audioManager.play("buttonHover"),
+        onBindingsChanged: (nextControls) => syncKeybindHints(nextControls)
+    });
+    syncKeybindHints();
     onSettingsChanged((nextSettings) => {
         audioManager.setEnabled(nextSettings.soundEnabled);
         document.body.classList.toggle("hard-mode", Boolean(nextSettings.hardModeEnabled));
@@ -1187,6 +1363,7 @@ function init() {
     initializeEventListeners();
     initializeHoverEffects();
     initializeHoverSoundEffects();
+    initializeControlsKeyAnimation();
     initializeLiveClocks();
 }
 
