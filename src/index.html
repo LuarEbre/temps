@@ -359,6 +359,17 @@
                     <button type="button" id="setting-delete-yes" class="settings-confirm-btn is-danger">Delete</button>
                 </div>
             </div>
+            <div class="settings-row settings-row-backup">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Save Backup</span>
+                    <span id="settings-backup-status" class="settings-row-sub settings-backup-status" role="status" aria-live="polite">Export or restore your progress as JSON</span>
+                </div>
+                <div class="settings-backup-actions">
+                    <button type="button" id="setting-export-save-btn" class="settings-confirm-btn settings-backup-btn">Export Save</button>
+                    <button type="button" id="setting-import-save-btn" class="settings-confirm-btn settings-backup-btn">Import Save</button>
+                    <input type="file" id="setting-import-save-file" accept=".json,application/json" hidden>
+                </div>
+            </div>
         </div>
     </div>
 </dialog>

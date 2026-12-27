@@ -804,6 +804,57 @@ dialog.settings-dialog::backdrop {
     background: #c23026;
 }
 
+.settings-row-backup {
+    align-items: center;
+}
+
+.settings-backup-status {
+    transition: color 140ms ease;
+}
+
+.settings-backup-status.is-error {
+    color: #c83226;
+    font-weight: 700;
+}
+
+.settings-backup-status.is-success {
+    color: #077f88;
+    font-weight: 700;
+}
+
+.settings-backup-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.settings-backup-btn {
+    white-space: nowrap;
+}
+
+.settings-tiny-btn {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(28, 50, 42, 0.28);
+    background: rgba(255, 255, 255, 0.45);
+    color: color-mix(in srgb, #1c322a 86%, #4e6960);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.settings-tiny-btn:hover,
+.settings-tiny-btn:focus-visible {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(28, 50, 42, 0.52);
+    color: #1c322a;
+}
+
 .settings-row-text {
     display: flex;
     flex-direction: column;

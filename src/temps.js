@@ -8,6 +8,7 @@ import {
     CLOSE_CALL_THRESHOLD_C,
     getTrackedBadgeDisplayState,
     isExactTie,
+    loadBadgeState,
     onBadgesChanged,
     recordCorrectGuess,
     registerTerritoryCatalog,
@@ -1108,6 +1109,21 @@ function init() {
             syncLandingMenuLabels();
             if (DOM.highscoreText) DOM.highscoreText.textContent = "0";
             if (DOM.gameOverHighscore) DOM.gameOverHighscore.textContent = "0";
+        },
+        onImportSave: () => {
+            loadStats(undefined, { forceReload: true });
+            loadBadgeState(undefined, { forceReload: true });
+            const restoredSettings = loadSettings(undefined, { forceReload: true });
+            audioManager.setEnabled(restoredSettings.soundEnabled);
+            document.body.classList.toggle("hard-mode", Boolean(restoredSettings.hardModeEnabled));
+            weatherOverlaysApi?.setEnabled(restoredSettings.weatherOverlaysEnabled);
+            initializeUnits();
+            loadHighscore();
+            initializeDailyButton();
+            syncTrackedBadgeHud();
+            syncLandingMenuLabels();
+            badgeDrawerApi?.refresh();
+            statsModalApi?.refresh();
         }
     });
     onSettingsChanged((nextSettings) => {
