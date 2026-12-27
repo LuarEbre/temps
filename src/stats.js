@@ -1061,6 +1061,7 @@ export function getStatsSnapshot(unit = "C", territoryCatalog = [], now = new Da
             {
                 title: "Temporal",
                 gridCols: 2,
+                hourly,
                 items: [
                     {
                         label: "Most Active Hour",

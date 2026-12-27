@@ -32,28 +32,39 @@ Because weather data is fetched in real-time, no two runs are ever the same. <br
 4. Keep your streak alive as the winning location shifts left to become your next baseline — if you miss, you must try again.
 
 ### Controls
+All keybinds can be customized in the **Controls** modal (keyboard icon, top-right), including conflict handling and one-click **Reset Defaults**.
+
 * **Guess Higher / Lower:** `↑` / `W` and `↓` / `S`
 * **Play Again (Game Over):** `Enter` or `Space`
 * **Toggle Temperature Units (`°C` / `°F`):** `U`
-* **Toggle Elevation Units (`m` / `ft`):** `Shift + U` or `E`
+* **Toggle Elevation Units (`m` / `ft`):** `E` (or `Shift + U`)
+* **Toggle Mute:** `M` *(works on Landing, Gameplay, and Game Over)*
+* **Cancel Rebinding / Close Modal:** `Esc`
 
 ## Features
 
 **Real-Time Weather & Elevation:**
-* Live temperatures, UTC timezone offsets, and ground elevation are fetched and cached per coordinate, keeping every matchup grounded in current Earth conditions.
+* Live temperatures, UTC timezone offsets, and ground elevation are fetched and cached per coordinate, keeping every matchup grounded in current Earth conditions with 2-decimal precision for exact ties.
 
-**Global Scope (8,342 Locations Across 254 Territories):**
-* Curated dataset covering **254 sovereign nations, overseas territories, and remote stations** (from Antarctica and Svalbard to Tokelau, Cocos Islands, and Tristan da Cunha) with equal `1.0` territory draw weighting and original-aspect-ratio waving SVG flags.
+**Global Scope (8,425 Locations Across 254 Territories):**
+* Curated dataset covering **254 sovereign nations, overseas territories, and remote stations** (from Antarctica and Svalbard to Tokelau, Cocos Islands, and Tristan da Cunha) with equal `1.0` territory draw weighting, and original-aspect-ratio waving SVG flags.
 
 **Daily Mode, Custom Seeds & Session Resume:**
 * **Daily Mode** resets at `00:00 UTC` with its own daily score & highscore; **Freeplay** supports shareable seed URLs, custom seeds, and returning to the menu to **Continue** an active run.
 
-**Badge Drawer (16 Collectible Badges):**
-* Track persistent milestones such as **Hot Streaks**, **Close Calls** (`≤ 0.5°C` / `0.9°F`), **World Explorer** (with an interactive **Missing countries** checklist on *Mr. Worldwide*)
+**Hard Mode & Customizable Settings:**
+* Toggle **Hard Mode** to hide elevation, country name tooltips, and local time displays. Comes with its own separate **Hard Mode Highscore**
+* Toggle **Sound Effects**, **Weather Overlays**, **Screen Shake**, and **Always Show Country Names**
 
-**Instant Zero-Friction Gameplay & Privacy:**
-* A deterministic 10-round background prefetch queue and batched API endpoints (`/.netlify/functions/openWeather`, `/.netlify/functions/pexels`) eliminate wait time between rounds.
-* Strictly **cookie-free**: unit preferences, highscores, daily lock state, and badge progress live purely in `localStorage`.
+**Badge Drawer (23 Collectible Badges):**
+* Track persistent milestones across **Hot Streaks**, **Close Calls** (`≤ 0.5°C` / `0.9°F`), **World Explorer** (with an interactive **Missing countries** checklist on *Mr. Worldwide*)
+
+**Statistics & 24-Hour Temporal Clock:**
+* In-depth stats across overview, close calls, streaks, and a **Temporal** breakdown featuring an interactive 24-segment radial clock ring showing hourly volume, accuracy, and unplayed hours in your local 12h/24h clock format.
+
+**Instant Gameplay, Backups & Privacy:**
+* A deterministic 10-round background prefetch queue, multi-tier image fallbacks (Pexels → Wikimedia Commons → local static WebP fallbacks) keep rounds fast and resilient.
+* Strictly **cookie-free**: all progress, settings, keybinds, and highscores live purely in `localStorage` with built-in **Save Backup (Export / Import JSON)** and a storage-aware **Delete All Data** option.
 
 ## Built With
 **Frontend:**
@@ -64,6 +75,7 @@ Because weather data is fetched in real-time, no two runs are ever the same. <br
 
 **Data & APIs:**
 * [SimpleMaps](https://simplemaps.com/data/world-cities) – base city dataset
-* [Pexels](https://www.pexels.com/api/) – dynamic background photos by city & territory
+* [Pexels](https://www.pexels.com/api/)
+* [Wikimedia Commons](https://commons.wikimedia.org/)
 * [OpenWeather](https://openweathermap.org/api) – live temperature & timezone data
 * [Open-Meteo](https://open-meteo.com/) – elevation lookup

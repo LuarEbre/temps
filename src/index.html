@@ -35,6 +35,21 @@
         </div>
     </div>
     <div class="top-right-controls">
+        <button type="button" id="landing-controls-button" class="top-icon-button controls-button" aria-label="Controls" title="Controls">
+            <svg class="top-icon-button-img controls-kb-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-miterlimit="10" stroke-width="1.91" aria-hidden="true">
+                <rect x="1.5" y="9.11" width="21" height="13.36" rx="1.91"/>
+                <line class="kbd-key kbd-space" x1="8.18" y1="18.66" x2="15.82" y2="18.66"/>
+                <line class="kbd-key" x1="5.32" y1="15.8" x2="7.23" y2="15.8"/>
+                <line class="kbd-key" x1="9.14" y1="15.8" x2="11.05" y2="15.8"/>
+                <line class="kbd-key" x1="12.95" y1="15.8" x2="14.86" y2="15.8"/>
+                <line class="kbd-key" x1="16.77" y1="15.8" x2="18.68" y2="15.8"/>
+                <line class="kbd-key" x1="5.32" y1="12.93" x2="7.23" y2="12.93"/>
+                <line class="kbd-key" x1="9.14" y1="12.93" x2="11.05" y2="12.93"/>
+                <line class="kbd-key" x1="12.95" y1="12.93" x2="14.86" y2="12.93"/>
+                <line class="kbd-key" x1="16.77" y1="12.93" x2="18.68" y2="12.93"/>
+                <path d="M8.18,9.11V3.39a1.91,1.91,0,0,1,1.91-1.91h0A1.9,1.9,0,0,1,12,3.39h0A1.91,1.91,0,0,0,13.91,5.3h0a1.92,1.92,0,0,0,1.91-1.91V.52"/>
+            </svg>
+        </button>
         <button type="button" id="landing-stats-button" class="top-icon-button other-stats-button" aria-label="Other stats" title="Other stats">
             <svg class="top-icon-button-img stats-bars-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path class="stats-bar stats-bar-1" d="M5 20v-7"/>
@@ -104,10 +119,12 @@
     </button>
 
     <div class="split-side split-right">
+        <img id="split-img-right" class="split-bg-img split-bg-img-right" src="/Images/SVGs/placeholder.svg" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
         <div id="weather-overlay-right" class="weather-overlay weather-overlay-right" hidden></div>
         <div id="color-popup-right" class="color-popup"></div>
     </div>
     <div class="split-side split-left">
+        <img id="split-img-left" class="split-bg-img split-bg-img-left" src="/Images/SVGs/placeholder.svg" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
         <div id="weather-overlay-left" class="weather-overlay weather-overlay-left" hidden></div>
         <div id="color-popup-left" class="color-popup"></div>
     </div>
@@ -211,6 +228,7 @@
             </button>
         </div>
         <h1 id="right-temp-reveal" class="right-temp-reveal" hidden></h1>
+        <div id="right-temp-delta" class="right-temp-delta" aria-hidden="true" hidden></div>
         <h3 id="left-city-2"></h3>
         <div class="meta-block">
             <div class="meta-column">
@@ -228,6 +246,21 @@
 
 <div class="game-over">
     <div class="top-right-controls gameover-top-right-controls">
+        <button type="button" id="gameover-controls-button" class="top-icon-button controls-button" aria-label="Controls" title="Controls">
+            <svg class="top-icon-button-img controls-kb-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-miterlimit="10" stroke-width="1.91" aria-hidden="true">
+                <rect x="1.5" y="9.11" width="21" height="13.36" rx="1.91"/>
+                <line class="kbd-key kbd-space" x1="8.18" y1="18.66" x2="15.82" y2="18.66"/>
+                <line class="kbd-key" x1="5.32" y1="15.8" x2="7.23" y2="15.8"/>
+                <line class="kbd-key" x1="9.14" y1="15.8" x2="11.05" y2="15.8"/>
+                <line class="kbd-key" x1="12.95" y1="15.8" x2="14.86" y2="15.8"/>
+                <line class="kbd-key" x1="16.77" y1="15.8" x2="18.68" y2="15.8"/>
+                <line class="kbd-key" x1="5.32" y1="12.93" x2="7.23" y2="12.93"/>
+                <line class="kbd-key" x1="9.14" y1="12.93" x2="11.05" y2="12.93"/>
+                <line class="kbd-key" x1="12.95" y1="12.93" x2="14.86" y2="12.93"/>
+                <line class="kbd-key" x1="16.77" y1="12.93" x2="18.68" y2="12.93"/>
+                <path d="M8.18,9.11V3.39a1.91,1.91,0,0,1,1.91-1.91h0A1.9,1.9,0,0,1,12,3.39h0A1.91,1.91,0,0,0,13.91,5.3h0a1.92,1.92,0,0,0,1.91-1.91V.52"/>
+            </svg>
+        </button>
         <button type="button" id="gameover-stats-button" class="top-icon-button other-stats-button" aria-label="Other stats" title="Other stats">
             <svg class="top-icon-button-img stats-bars-svg" viewBox="0 0 24 24" fill="none" stroke="#d3fbee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path class="stats-bar stats-bar-1" d="M5 20v-7"/>
@@ -269,6 +302,9 @@
     <span id="badge-unlock-toast-name" class="badge-unlock-toast-name"></span>
 </div>
 
+<div id="win-temp-flyer" class="win-temp-flyer" aria-hidden="true" hidden></div>
+<div id="mute-toast" class="mute-toast" aria-hidden="true"></div>
+
 <dialog id="badge-drawer-dialog" class="badge-drawer-dialog" closedby="any" aria-labelledby="badge-drawer-title">
     <div class="badge-drawer-shell">
         <div class="badge-drawer-header">
@@ -293,6 +329,27 @@
         </div>
     </div>
     <div id="badge-missing-popover" class="badge-missing-popover" role="tooltip" hidden></div>
+</dialog>
+
+<dialog id="controls-dialog" class="controls-dialog" closedby="any" aria-labelledby="controls-dialog-title">
+    <div class="controls-dialog-shell">
+        <div class="controls-dialog-header">
+            <h1 id="controls-dialog-title" class="controls-dialog-title">Controls</h1>
+            <button type="button" id="controls-dialog-close" class="modal-close-button" aria-label="Close controls">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" />
+                </svg>
+            </button>
+        </div>
+        <div class="controls-dialog-body">
+            <div id="controls-dialog-list" class="controls-list"></div>
+            <p class="controls-disclaimer">Some custom keybinds may interfere with browser shortcuts depending on your browser.</p>
+            <div class="controls-footer">
+                <span id="controls-dialog-status" class="controls-status" role="status" aria-live="polite"></span>
+                <button type="button" id="controls-reset-btn" class="settings-tiny-btn">Reset Defaults</button>
+            </div>
+        </div>
+    </div>
 </dialog>
 
 <dialog id="settings-dialog" class="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
@@ -330,14 +387,45 @@
             </div>
             <div class="settings-row">
                 <div class="settings-row-text">
-                    <span class="settings-row-label">Hard Mode</span>
-                    <span class="settings-row-sub">Hide elevation &amp; local time displays</span>
+                    <span class="settings-row-label">Screen Shake</span>
+                    <span class="settings-row-sub">Shake &amp; digit tremble on close wins</span>
                 </div>
-                <button type="button" id="setting-hard-mode-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle hard mode">
+                <button type="button" id="setting-screen-shake-toggle" class="settings-toggle-pill" data-state="on" aria-pressed="true" aria-label="Toggle screen shake">
                     <span class="settings-toggle-thumb" aria-hidden="true"></span>
                     <span class="settings-toggle-opt">Off</span>
                     <span class="settings-toggle-opt">On</span>
                 </button>
+            </div>
+            <div class="settings-row">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Always Show Country Names</span>
+                    <span class="settings-row-sub">Keep country tooltips visible on flags</span>
+                </div>
+                <button type="button" id="setting-country-names-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle always show country names">
+                    <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                    <span class="settings-toggle-opt">Off</span>
+                    <span class="settings-toggle-opt">On</span>
+                </button>
+            </div>
+            <div class="settings-row settings-row-hardmode">
+                <div class="settings-row-main">
+                    <div class="settings-row-text">
+                        <span class="settings-row-label">Hard Mode</span>
+                        <span class="settings-row-sub">Hide elevation, country names &amp; time displays</span>
+                    </div>
+                    <button type="button" id="setting-hard-mode-toggle" class="settings-toggle-pill" data-state="off" aria-pressed="false" aria-label="Toggle hard mode">
+                        <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                        <span class="settings-toggle-opt">Off</span>
+                        <span class="settings-toggle-opt">On</span>
+                    </button>
+                </div>
+                <div id="setting-hard-mode-confirm-bar" class="settings-inline-confirm" hidden>
+                    <span class="settings-inline-confirm-text">Changing this setting will end your current run, are you sure?</span>
+                    <div class="settings-delete-confirm">
+                        <button type="button" id="setting-hard-mode-cancel" class="settings-confirm-btn">Cancel</button>
+                        <button type="button" id="setting-hard-mode-confirm" class="settings-confirm-btn is-danger">Confirm</button>
+                    </div>
+                </div>
             </div>
             <div class="settings-row settings-row-danger">
                 <div class="settings-row-text">
@@ -355,6 +443,17 @@
                 <div id="setting-delete-confirm" class="settings-delete-confirm" hidden>
                     <button type="button" id="setting-delete-cancel" class="settings-confirm-btn">Cancel</button>
                     <button type="button" id="setting-delete-yes" class="settings-confirm-btn is-danger">Delete</button>
+                </div>
+            </div>
+            <div class="settings-row settings-row-backup">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Save Backup</span>
+                    <span id="settings-backup-status" class="settings-row-sub settings-backup-status" role="status" aria-live="polite">Export or restore your progress as JSON</span>
+                </div>
+                <div class="settings-backup-actions">
+                    <button type="button" id="setting-export-save-btn" class="settings-confirm-btn settings-backup-btn">Export Save</button>
+                    <button type="button" id="setting-import-save-btn" class="settings-confirm-btn settings-backup-btn">Import Save</button>
+                    <input type="file" id="setting-import-save-file" accept=".json,application/json" hidden>
                 </div>
             </div>
         </div>

@@ -67,7 +67,7 @@ function getFallbackCandidates(manifest, code) {
     return fallbackIndexByCode.get(code) || [];
 }
 
-async function loadFallbackManifest() {
+export async function loadFallbackManifest() {
     if (fallbackManifest) return fallbackManifest;
     if (fallbackManifestPromise) return fallbackManifestPromise;
     if (typeof fetch !== "function") return null;
