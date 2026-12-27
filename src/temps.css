@@ -1671,6 +1671,67 @@ dialog.settings-dialog::backdrop {
     word-break: break-word;
 }
 
+.stats-clock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 12px 10px;
+    border-bottom: 1px solid rgba(28, 50, 42, 0.10);
+}
+
+.stats-clock-svg {
+    width: min(100%, 248px);
+    height: auto;
+    overflow: visible;
+    user-select: none;
+}
+
+.stats-clock-seg {
+    cursor: pointer;
+    transition: opacity 120ms ease, transform 120ms ease, stroke 120ms ease;
+    transform-box: view-box;
+    transform-origin: 130px 130px;
+    outline: none;
+}
+
+.stats-clock-seg.is-empty {
+    fill: rgba(28, 50, 42, 0.06);
+    stroke: rgba(28, 50, 42, 0.22);
+    stroke-width: 1;
+}
+
+.stats-clock-seg:hover,
+.stats-clock-seg:focus-visible {
+    opacity: 0.88;
+    stroke: #1c322a;
+    stroke-width: 1.4;
+    transform: scale(1.03);
+}
+
+.stats-clock-center-main {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    fill: #1c322a;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-clock-center-sub {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    fill: color-mix(in srgb, #1c322a 60%, #7d968d);
+}
+
+.stats-clock-label {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    fill: color-mix(in srgb, #1c322a 54%, #829e94);
+}
+
 .badge-drawer-svg {
     display: block;
     width: 100%;

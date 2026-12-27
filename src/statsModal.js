@@ -1,5 +1,149 @@
-import { getStatsSnapshot, onStatsChanged } from "./stats.js";
+import { formatHourRange, getStatsSnapshot, onStatsChanged } from "./stats.js";
+import { prefers12HourClock } from "./badges.js";
 import { getFlagSvgPath } from "./flags.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+    }
+    return node;
+}
+
+function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function ringSegmentPath(cx, cy, rInner, rOuter, startDeg, endDeg) {
+    const [x1, y1] = polarToCartesian(cx, cy, rOuter, startDeg);
+    const [x2, y2] = polarToCartesian(cx, cy, rOuter, endDeg);
+    const [x3, y3] = polarToCartesian(cx, cy, rInner, endDeg);
+    const [x4, y4] = polarToCartesian(cx, cy, rInner, startDeg);
+    return [
+        `M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `A ${rOuter.toFixed(2)} ${rOuter.toFixed(2)} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+        `L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+        `A ${rInner.toFixed(2)} ${rInner.toFixed(2)} 0 0 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+        "Z"
+    ].join(" ");
+}
+
+function colorForAccuracy(acc, hasWins) {
+    if (!hasWins) return "rgba(248, 62, 49, 0.58)";
+    // Smooth blend from temps red (#f83e31) -> teal-mint (#1b8f82) -> temps blue (#07c1ce)
+    if (acc >= 0.75) {
+        const t = (acc - 0.75) / 0.25;
+        const r = Math.round(27 + (7 - 27) * t);
+        const g = Math.round(143 + (193 - 143) * t);
+        const b = Math.round(130 + (206 - 130) * t);
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+    const t = Math.max(0, acc / 0.75);
+    const r = Math.round(248 + (27 - 248) * t);
+    const g = Math.round(62 + (143 - 62) * t);
+    const b = Math.round(49 + (130 - 49) * t);
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function createHourlyClockCard(hourly) {
+    const wrap = document.createElement("div");
+    wrap.className = "stats-clock-card";
+
+    const totals = hourly.map((h) => (h?.correct || 0) + (h?.wrong || 0));
+    const maxTotal = Math.max(1, ...totals);
+    const wonHours = hourly.filter((h) => (h?.correct || 0) > 0).length;
+
+    const svg = svgEl("svg", {
+        class: "stats-clock-svg",
+        viewBox: "0 0 260 260",
+        role: "img",
+        "aria-label": `24-hour activity clock: ${wonHours} of 24 hours with a correct guess`
+    });
+
+    const cx = 130;
+    const cy = 130;
+    const innerR = 64;
+    const baseOuterR = 82;
+    const maxExtraR = 26;
+    const slotDeg = 360 / 24; // 15°
+    const gapDeg = 3.2;       // clean breathing room between every segment
+
+    // Center readout updated on hover/focus
+    const centerTitle = svgEl("text", { x: cx, y: cy - 6, class: "stats-clock-center-main", "text-anchor": "middle" });
+    centerTitle.textContent = `${wonHours} / 24`;
+    const centerSub = svgEl("text", { x: cx, y: cy + 12, class: "stats-clock-center-sub", "text-anchor": "middle" });
+    centerSub.textContent = "HOURS WON";
+
+    const resetCenter = () => {
+        centerTitle.textContent = `${wonHours} / 24`;
+        centerSub.textContent = "HOURS WON";
+    };
+
+    for (let h = 0; h < 24; h++) {
+        const entry = hourly[h] || { correct: 0, wrong: 0 };
+        const correct = entry.correct || 0;
+        const wrong = entry.wrong || 0;
+        const total = correct + wrong;
+        const startDeg = h * slotDeg - slotDeg / 2 + gapDeg / 2;
+        const endDeg = h * slotDeg + slotDeg / 2 - gapDeg / 2;
+        const outerR = total === 0 ? baseOuterR : baseOuterR + (total / maxTotal) * maxExtraR;
+
+        const seg = svgEl("path", {
+            d: ringSegmentPath(cx, cy, innerR, outerR, startDeg, endDeg),
+            class: `stats-clock-seg${total === 0 ? " is-empty" : ""}${total > 0 && correct === 0 ? " is-loss-only" : ""}`,
+            tabindex: "0"
+        });
+
+        if (total > 0) {
+            seg.setAttribute("fill", colorForAccuracy(correct / total, correct > 0));
+        }
+
+        const label = formatHourRange(h);
+        const pct = total > 0 ? `${((correct / total) * 100).toFixed(0)}%` : "";
+        const titleNode = svgEl("title");
+        titleNode.textContent = total === 0
+            ? `${label}: Unplayed (0 guesses)`
+            : `${label}: ${correct} ✓ / ${wrong} ✗ (${pct})`;
+        seg.appendChild(titleNode);
+
+        const showHour = () => {
+            centerTitle.textContent = label.split(" – ")[0];
+            centerSub.textContent = total === 0 ? "UNPLAYED" : `${pct} · ${correct}✓ ${wrong}✗`;
+        };
+        seg.addEventListener("pointerenter", showHour);
+        seg.addEventListener("focus", showHour);
+        seg.addEventListener("pointerleave", resetCenter);
+        seg.addEventListener("blur", resetCenter);
+
+        svg.appendChild(seg);
+    }
+
+    // Subtle cardinal hour labels
+    const is12h = prefers12HourClock();
+    const cardinals = is12h
+        ? [[0, "12a"], [6, "6a"], [12, "12p"], [18, "6p"]]
+        : [[0, "0"], [6, "6"], [12, "12"], [18, "18"]];
+    for (const [hour, text] of cardinals) {
+        const [lx, ly] = polarToCartesian(cx, cy, 121, hour * slotDeg);
+        const lbl = svgEl("text", {
+            x: lx.toFixed(1),
+            y: (ly + 4).toFixed(1),
+            class: "stats-clock-label",
+            "text-anchor": "middle"
+        });
+        lbl.textContent = text;
+        svg.appendChild(lbl);
+    }
+
+    svg.appendChild(centerTitle);
+    svg.appendChild(centerSub);
+    wrap.appendChild(svg);
+
+    return wrap;
+}
 
 function createMatchupSide(city, country, iso2, tempText) {
     const side = document.createElement("span");
@@ -134,6 +278,9 @@ export function initStatsModal({ getTemperatureUnit, getTerritoryCatalog }) {
                 }
 
                 sectionEl.appendChild(grid);
+            }
+            if (Array.isArray(section.hourly) && section.hourly.length === 24) {
+                sectionEl.appendChild(createHourlyClockCard(section.hourly));
             }
             frag.appendChild(sectionEl);
         }
