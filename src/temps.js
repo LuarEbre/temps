@@ -81,6 +81,8 @@ const DOM = {
     higherButton: document.getElementById("higher-button"),
     lowerButton: document.getElementById("lower-button"),
     rightTempReveal: document.getElementById("right-temp-reveal"),
+    rightTempDelta: document.getElementById("right-temp-delta"),
+    winTempFlyer: document.getElementById("win-temp-flyer"),
 
     leftTemperature: document.getElementById("left-temp"),
 
@@ -100,6 +102,7 @@ const DOM = {
 
     leftSide: document.querySelector(".split-left"),
     rightSide: document.querySelector(".split-right"),
+    splitContainer: document.querySelector(".split-container"),
     leftSideImg: document.getElementById("split-img-left"),
     rightSideImg: document.getElementById("split-img-right"),
 
@@ -140,6 +143,9 @@ let pendingNextSeed = null;
 let pendingNextRng = null;
 
 let isRevealingLoss = false;
+let winTransition = null; // { phase: "reveal"|"slide", timer, flyerAnim, leftTempC, rightTempC, isCloseCall, isTie, flashColor, shakeIntensity }
+let activeDeltaGhost = null; // { el, anim, timer, leftTempC, rightTempC, isCloseCall, isTie }
+let activeScreenShakeAnim = null;
 let lastLossMatchup = null;
 let badgeDrawerApi = null;
 let statsModalApi = null;
@@ -527,6 +533,7 @@ function openHomeMenu() {
     if (!DOM.landingPage.classList.contains("fade-out")) {
         return;
     }
+    finishWinTransitionImmediately();
 
     ensureLandingVisibleElements();
     initializeDailyButton();
@@ -547,7 +554,7 @@ function clearGameOverVisuals() {
     DOM.gameOverLossBlock.hidden = true;
     DOM.gameOverMatchup.textContent = "";
     DOM.rightTempReveal.hidden = true;
-    DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
+    DOM.rightTempReveal.classList.remove("is-win-reveal", "reveal-lower", "reveal-higher", "reveal-tie");
     DOM.rightTempReveal.textContent = "";
     DOM.guessControls.hidden = false;
 }
@@ -864,14 +871,26 @@ function initializeKeyboardShortcuts() {
             return;
         }
 
+        // During the 220ms win reveal flash, pressing the next guess key skips straight to the next round
+        // without accidentally blind-guessing before the player sees the new matchup.
+        if (winTransition?.phase === "reveal") {
+            if (matchesControl("higher", e.key, controls) || matchesControl("lower", e.key, controls) || matchesControl("playAgain", e.key, controls)) {
+                e.preventDefault();
+                finishWinTransitionImmediately();
+            }
+            return;
+        }
+
         if (isRevealingLoss || DOM.higherButton.disabled) return;
 
         if (matchesControl("higher", e.key, controls)) {
             e.preventDefault();
+            if (winTransition?.phase === "slide") finishWinTransitionImmediately();
             pulseButtonPress(DOM.higherButton);
             handleClick("higher");
         } else if (matchesControl("lower", e.key, controls)) {
             e.preventDefault();
+            if (winTransition?.phase === "slide") finishWinTransitionImmediately();
             pulseButtonPress(DOM.lowerButton);
             handleClick("lower");
         }
@@ -881,6 +900,9 @@ function initializeKeyboardShortcuts() {
 function initializeEventListeners() {
     DOM.higherButton.addEventListener("click", () => handleClick("higher"));
     DOM.lowerButton.addEventListener("click", () => handleClick("lower"));
+    DOM.rightTempReveal?.addEventListener("click", () => {
+        if (winTransition?.phase === "reveal") finishWinTransitionImmediately();
+    });
     document.getElementById("temperature-button").addEventListener("click", () => toggleTemperatureUnits());
     document.getElementById("height-button").addEventListener("click", () => toggleHeightUnits());
     DOM.homeButton?.addEventListener("click", () => openHomeMenu());
@@ -1264,6 +1286,7 @@ function init() {
         },
         hasActiveRun: () => hasActiveSession && !restoringLostSession,
         onConfirmHardModeChange: () => {
+            finishWinTransitionImmediately();
             clearGameSession();
             hasActiveSession = false;
             restoringLostSession = false;
@@ -1288,6 +1311,7 @@ function init() {
             DOM.landingPage.classList.remove("fade-out");
         },
         onDeleteStats: () => {
+            finishWinTransitionImmediately();
             try {
                 const toRemove = [];
                 for (let i = 0; i < localStorage.length; i++) {
@@ -1458,7 +1482,303 @@ function updateGuessButtonsState() {
     DOM.lowerButton.disabled = isGameOver || isRevealingLoss || !weatherReady;
 }
 
+const WIN_REVEAL_MS = 220;
+const WIN_SLIDE_MS = 380;
+const DELTA_HOLD_MS = 420;
+const DELTA_FADE_MS = 220;
+const SHAKE_START_DELTA_C = 5.0;
+
+function computeWinShakeIntensity(leftTempC, rightTempC, isTie) {
+    if (isTie || !Number.isFinite(leftTempC) || !Number.isFinite(rightTempC)) return 0;
+    const absDiff = Math.abs(rightTempC - leftTempC);
+    if (absDiff >= SHAKE_START_DELTA_C) return 0;
+    const linear = Math.max(0, Math.min(1, (SHAKE_START_DELTA_C - absDiff) / (SHAKE_START_DELTA_C - 0.01)));
+    return Math.pow(linear, 1.85);
+}
+
+function setShakingTempContent(el, text, intensity) {
+    el.textContent = "";
+    if (intensity <= 0.01 || !loadSettings().screenShakeEnabled) {
+        el.textContent = text;
+        return;
+    }
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) {
+        el.textContent = text;
+        return;
+    }
+    const ampX = (0.4 + intensity * 3.1).toFixed(2);
+    const ampY = (0.5 + intensity * 3.6).toFixed(2);
+    const ampRot = (0.6 + intensity * 5.2).toFixed(2);
+    const durMs = Math.round(92 - intensity * 36);
+    for (let i = 0; i < text.length; i++) {
+        const span = document.createElement("span");
+        span.className = "win-shake-char";
+        span.textContent = text[i];
+        span.style.setProperty("--char-x", `${ampX}px`);
+        span.style.setProperty("--char-y", `${ampY}px`);
+        span.style.setProperty("--char-rot", `${ampRot}deg`);
+        span.style.setProperty("--char-dur", `${durMs}ms`);
+        span.style.setProperty("--char-delay", `${-((i * 37) % durMs)}ms`);
+        el.appendChild(span);
+    }
+}
+
+function triggerScreenShake(intensity, scale = 1) {
+    if (!DOM.splitContainer || typeof DOM.splitContainer.animate !== "function") return;
+    if (intensity <= 0.01 || !loadSettings().screenShakeEnabled) return;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) return;
+
+    if (activeScreenShakeAnim) {
+        try { activeScreenShakeAnim.cancel(); } catch {}
+        activeScreenShakeAnim = null;
+    }
+
+    const p = intensity * scale;
+    const maxX = 11 * p;
+    const maxY = 7.5 * p;
+    const maxRot = 0.6 * p;
+    const peakScale = 1 + 0.045 * p;
+    const duration = Math.round((220 + intensity * 240) * Math.max(0.65, scale));
+    const steps = 10;
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const decay = (1 - t) * (1 - t);
+        if (i === steps) {
+            frames.push({ transform: "translate3d(0px, 0px, 0) rotate(0deg) scale(1)", offset: 1 });
+        } else {
+            const x = ((i % 2 === 0 ? 1 : -1) * (0.65 + (Math.sin(i * 2.3) * 0.35)) * maxX * decay).toFixed(2);
+            const y = (Math.cos(i * 3.1) * maxY * decay).toFixed(2);
+            const r = ((i % 2 === 0 ? -1 : 1) * maxRot * decay).toFixed(3);
+            const s = (1 + (peakScale - 1) * Math.max(decay, 0.35 * (1 - t))).toFixed(4);
+            frames.push({ transform: `translate3d(${x}px, ${y}px, 0) rotate(${r}deg) scale(${s})`, offset: t });
+        }
+    }
+    const anim = DOM.splitContainer.animate(frames, { duration, easing: "linear" });
+    activeScreenShakeAnim = anim;
+    anim.onfinish = () => {
+        if (activeScreenShakeAnim === anim) activeScreenShakeAnim = null;
+    };
+}
+
+function clearActiveDeltaGhost() {
+    if (!activeDeltaGhost) return;
+    const g = activeDeltaGhost;
+    activeDeltaGhost = null;
+    if (g.timer) clearTimeout(g.timer);
+    if (g.anim) {
+        try { g.anim.cancel(); } catch {}
+    }
+    g.el?.remove();
+}
+
+function formatSignedDelta(leftTempC, rightTempC, isCloseCall, isTie) {
+    const unit = gameStates.temperatureUnit;
+    if (isTie) return `= 0.00°${unit}`;
+    const diffC = rightTempC - leftTempC;
+    const diffVal = unit === "F" ? diffC * (9 / 5) : diffC;
+    const sign = diffVal >= 0 ? "+" : "-";
+    const decimals = isCloseCall ? 2 : 1;
+    return `${sign}${Math.abs(diffVal).toFixed(decimals)}°${unit}`;
+}
+
+function clearWinRevealClasses() {
+    DOM.rightTempReveal.classList.remove("is-win-reveal", "reveal-higher", "reveal-lower", "reveal-tie");
+    if (DOM.rightTempDelta) {
+        DOM.rightTempDelta.classList.remove("is-higher", "is-lower", "is-tie", "is-close-call");
+        DOM.rightTempDelta.hidden = true;
+        DOM.rightTempDelta.textContent = "";
+    }
+}
+
+function finishWinTransitionImmediately({ clearDelta = true } = {}) {
+    if (clearDelta) clearActiveDeltaGhost();
+    if (!winTransition) return;
+    const state = winTransition;
+    winTransition = null;
+
+    if (state.timer) clearTimeout(state.timer);
+    if (state.flyerAnim) {
+        try { state.flyerAnim.cancel(); } catch {}
+    }
+    if (DOM.winTempFlyer) {
+        DOM.winTempFlyer.hidden = true;
+        DOM.winTempFlyer.classList.remove("is-close-call", "is-tie");
+        DOM.winTempFlyer.style.transform = "";
+        DOM.winTempFlyer.textContent = "";
+    }
+    DOM.leftTemperature.style.visibility = "";
+
+    if (state.phase === "reveal") {
+        clearWinRevealClasses();
+        DOM.rightTempReveal.hidden = true;
+        DOM.rightTempReveal.textContent = "";
+        DOM.guessControls.hidden = false;
+        cycleCities({ skipViewTransition: true });
+        triggerTempPopAnimation(DOM.leftTemperature);
+    }
+}
+
+function startWinSlidePhase() {
+    const state = winTransition;
+    if (!state || state.phase !== "reveal") return;
+
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion || !DOM.winTempFlyer || typeof DOM.winTempFlyer.animate !== "function") {
+        finishWinTransitionImmediately();
+        return;
+    }
+
+    // Measure exact visual start centers on the right panel before advancing the round
+    const fromRect = DOM.rightTempReveal.getBoundingClientRect();
+    const fromCx = fromRect.left + fromRect.width / 2;
+    const fromCy = fromRect.top + fromRect.height / 2;
+    const tempText = `${formatTemperature(state.rightTempC)}°${gameStates.temperatureUnit}`;
+
+    // Clone the delta pill before clearing the right-side reveal so it can ride all the way to the left
+    let deltaSnapshot = null;
+    if (DOM.rightTempDelta && !DOM.rightTempDelta.hidden) {
+        const dRect = DOM.rightTempDelta.getBoundingClientRect();
+        const deltaEl = DOM.rightTempDelta.cloneNode(true);
+        deltaEl.removeAttribute("id");
+        deltaSnapshot = {
+            el: deltaEl,
+            cx: dRect.left + dRect.width / 2,
+            cy: dRect.top + dRect.height / 2
+        };
+    }
+
+    // Clear right-side reveal & immediately advance to the next matchup underneath
+    clearWinRevealClasses();
+    DOM.rightTempReveal.hidden = true;
+    DOM.rightTempReveal.textContent = "";
+    DOM.guessControls.hidden = false;
+
+    DOM.leftTemperature.style.visibility = "hidden";
+    cycleCities({ skipViewTransition: true });
+
+    // Measure exact landing slot on the left panel now that the new left text is laid out
+    const toRect = DOM.leftTemperature.getBoundingClientRect();
+    const toCx = toRect.left + toRect.width / 2;
+    const toCy = toRect.top + toRect.height / 2;
+    const dx = toCx - fromCx;
+    const dy = toCy - fromCy;
+
+    const flyer = DOM.winTempFlyer;
+    setShakingTempContent(flyer, tempText, state.shakeIntensity);
+    flyer.classList.toggle("is-close-call", state.isCloseCall);
+    flyer.classList.toggle("is-tie", state.isTie);
+    flyer.hidden = false;
+
+    // Position flyer at its exact launch center using translate(-50%, -50%) base
+    flyer.style.left = `${fromCx}px`;
+    flyer.style.top = `${fromCy}px`;
+
+    state.phase = "slide";
+    state.timer = null;
+
+    // Physical slide keyframes shared by both temperature flyer and delta pill
+    const slideKeyframes = [
+        {
+            transform: "translate(-50%, -50%) translate3d(0px, 0px, 0) scale(1.03, 1.03) skewX(0deg)",
+            offset: 0
+        },
+        {
+            transform: "translate(-50%, -50%) translate3d(10px, -2px, 0) scale(1.04, 0.97) skewX(4deg)",
+            offset: 0.09
+        },
+        {
+            transform: `translate(-50%, -50%) translate3d(${(dx - 28).toFixed(1)}px, ${(dy - 3).toFixed(1)}px, 0) scale(1.06, 0.96) skewX(-9deg)`,
+            offset: 0.62
+        },
+        {
+            transform: `translate(-50%, -50%) translate3d(${(dx + 10).toFixed(1)}px, ${(dy + 1).toFixed(1)}px, 0) scale(0.985, 1.02) skewX(3.5deg)`,
+            offset: 0.81
+        },
+        {
+            transform: `translate(-50%, -50%) translate3d(${(dx - 3).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.01, 0.995) skewX(-1deg)`,
+            offset: 0.92
+        },
+        {
+            transform: `translate(-50%, -50%) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1, 1) skewX(0deg)`,
+            offset: 1
+        }
+    ];
+
+    const anim = flyer.animate(slideKeyframes, {
+        duration: WIN_SLIDE_MS,
+        easing: "linear",
+        fill: "forwards"
+    });
+    state.flyerAnim = anim;
+
+    // Launch delta pill all the way to the left with matching overshoot & bounce, then hold and fade out
+    clearActiveDeltaGhost();
+    if (deltaSnapshot) {
+        const deltaEl = deltaSnapshot.el;
+        deltaEl.style.position = "fixed";
+        deltaEl.style.left = `${deltaSnapshot.cx}px`;
+        deltaEl.style.top = `${deltaSnapshot.cy}px`;
+        deltaEl.style.margin = "0";
+        deltaEl.style.zIndex = "44";
+        deltaEl.style.animation = "none";
+        deltaEl.style.transform = "translate(-50%, -50%)";
+        document.body.appendChild(deltaEl);
+
+        const ghost = {
+            el: deltaEl,
+            anim: null,
+            timer: null,
+            leftTempC: state.leftTempC,
+            rightTempC: state.rightTempC,
+            isCloseCall: state.isCloseCall,
+            isTie: state.isTie
+        };
+        activeDeltaGhost = ghost;
+        const deltaAnim = deltaEl.animate(slideKeyframes, {
+            duration: WIN_SLIDE_MS,
+            easing: "linear",
+            fill: "forwards"
+        });
+        ghost.anim = deltaAnim;
+        deltaAnim.onfinish = () => {
+            if (activeDeltaGhost !== ghost) return;
+            ghost.timer = setTimeout(() => {
+                if (activeDeltaGhost !== ghost) return;
+                const fadeAnim = deltaEl.animate(
+                    [
+                        { transform: `translate(-50%, -50%) translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1)`, opacity: 1 },
+                        { transform: `translate(-50%, -50%) translate3d(${dx.toFixed(1)}px, ${(dy - 6).toFixed(1)}px, 0) scale(0.95)`, opacity: 0 }
+                    ],
+                    { duration: DELTA_FADE_MS, easing: "ease-out", fill: "forwards" }
+                );
+                ghost.anim = fadeAnim;
+                fadeAnim.onfinish = () => {
+                    if (activeDeltaGhost === ghost) clearActiveDeltaGhost();
+                };
+            }, DELTA_HOLD_MS);
+        };
+    }
+
+    anim.onfinish = () => {
+        if (winTransition !== state) return;
+        winTransition = null;
+        flyer.hidden = true;
+        flyer.classList.remove("is-close-call", "is-tie");
+        flyer.style.transform = "";
+        flyer.textContent = "";
+        DOM.leftTemperature.style.visibility = "";
+        DOM.leftTemperature.classList.remove("temp-land-pop");
+        void DOM.leftTemperature.offsetWidth;
+        DOM.leftTemperature.classList.add("temp-land-pop");
+        triggerScreenShake(state.shakeIntensity, 1);
+    };
+}
+
 function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = false) {
+    finishWinTransitionImmediately();
     flashFilter(flashColor);
     gameStates.score++;
     const isHardMode = Boolean(loadSettings().hardModeEnabled);
@@ -1476,11 +1796,14 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
         gameStates.highscore = syncOverallHighscore(gameStates.score);
     }
 
+    const leftTempC = leftSlot.weather.temperature;
+    const rightTempC = rightSlot.weather.temperature;
+
     const dirState = recordResolvedRound({
         cityA: leftSlot.city,
         cityB: rightSlot.city,
-        tempAC: leftSlot.weather.temperature,
-        tempBC: rightSlot.weather.temperature,
+        tempAC: leftTempC,
+        tempBC: rightTempC,
         choice,
         isWin: true,
         isTie,
@@ -1489,8 +1812,8 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
         currentDirStreak: runStats.currentDirStreak,
         mode: gameStates.isDaily ? "daily" : (runStats.isCustomSeed ? "custom" : "freeplay")
     });
-    const isCloseCall = !isTie && !isExactTie(leftSlot.weather.temperature, rightSlot.weather.temperature) &&
-        Math.abs(leftSlot.weather.temperature - rightSlot.weather.temperature) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
+    const isCloseCall = !isTie && !isExactTie(leftTempC, rightTempC) &&
+        Math.abs(leftTempC - rightTempC) <= CLOSE_CALL_THRESHOLD_C + 1e-9;
     if (isCloseCall) {
         runStats.currentRunCloseCalls += 1;
     }
@@ -1504,8 +1827,8 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
     const newlyUnlocked = recordCorrectGuess({
         leftCity: leftSlot.city,
         rightCity: rightSlot.city,
-        leftTempC: leftSlot.weather.temperature,
-        rightTempC: rightSlot.weather.temperature,
+        leftTempC,
+        rightTempC,
         score: gameStates.score
     });
     const unlockedTracked = prevTrackedId
@@ -1516,11 +1839,61 @@ function handleWinningRound(flashColor, leftSlot, rightSlot, choice, isTie = fal
     }
     enqueueBadgeUnlockToasts(newlyUnlocked);
 
-    cycleCities();
-    triggerTempPopAnimation(DOM.leftTemperature);
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) {
+        cycleCities();
+        triggerTempPopAnimation(DOM.leftTemperature);
+        return;
+    }
+
+    // Flash revealed right-side temperature + signed delta pill for ~220ms before sliding it physically left
+    const isHigher = rightTempC > leftTempC;
+    const moodClass = isTie ? "reveal-tie" : (isHigher ? "reveal-higher" : "reveal-lower");
+    const deltaClass = isTie ? "is-tie" : (isHigher ? "is-higher" : "is-lower");
+    const shakeIntensity = computeWinShakeIntensity(leftTempC, rightTempC, isTie);
+
+    DOM.guessControls.hidden = true;
+    clearWinRevealClasses();
+    setShakingTempContent(
+        DOM.rightTempReveal,
+        `${formatTemperature(rightTempC)}°${gameStates.temperatureUnit}`,
+        shakeIntensity
+    );
+    DOM.rightTempReveal.classList.add("is-win-reveal", moodClass);
+    DOM.rightTempReveal.hidden = false;
+
+    if (shakeIntensity > 0.35) {
+        triggerScreenShake(shakeIntensity, 0.45);
+    }
+
+    if (DOM.rightTempDelta) {
+        DOM.rightTempDelta.textContent = formatSignedDelta(leftTempC, rightTempC, isCloseCall, isTie);
+        DOM.rightTempDelta.classList.add(deltaClass);
+        if (isCloseCall) DOM.rightTempDelta.classList.add("is-close-call");
+        DOM.rightTempDelta.hidden = false;
+    }
+
+    winTransition = {
+        phase: "reveal",
+        timer: setTimeout(startWinSlidePhase, WIN_REVEAL_MS),
+        flyerAnim: null,
+        leftTempC,
+        rightTempC,
+        isCloseCall,
+        isTie,
+        flashColor,
+        shakeIntensity
+    };
 }
 
 function handleClick(choice) {
+    if (winTransition?.phase === "reveal") {
+        finishWinTransitionImmediately();
+        return;
+    }
+    if (winTransition?.phase === "slide") {
+        finishWinTransitionImmediately();
+    }
     if (isRevealingLoss || !activeSlots[0]?.weather || !activeSlots[1]?.weather) {
         return;
     }
@@ -1607,6 +1980,7 @@ function handleClick(choice) {
         const LOSS_REVEAL_MS = 650;
 
         DOM.guessControls.hidden = true;
+        clearWinRevealClasses();
         DOM.rightTempReveal.classList.remove("reveal-lower", "reveal-higher");
         DOM.rightTempReveal.classList.add(isHigher ? "reveal-higher" : "reveal-lower");
         DOM.rightTempReveal.textContent = `${formatTemperature(rightTemp)}°${gameStates.temperatureUnit}`;
@@ -1654,6 +2028,30 @@ function toggleTemperatureUnits() {
     else if (gameStates.temperatureUnit === "F") gameStates.temperatureUnit = "C";
 
     applyTemperature();
+    if (winTransition) {
+        const formatted = `${formatTemperature(winTransition.rightTempC)}°${gameStates.temperatureUnit}`;
+        if (winTransition.phase === "reveal") {
+            setShakingTempContent(DOM.rightTempReveal, formatted, winTransition.shakeIntensity || 0);
+            if (DOM.rightTempDelta) {
+                DOM.rightTempDelta.textContent = formatSignedDelta(
+                    winTransition.leftTempC,
+                    winTransition.rightTempC,
+                    winTransition.isCloseCall,
+                    winTransition.isTie
+                );
+            }
+        } else if (DOM.winTempFlyer && !DOM.winTempFlyer.hidden) {
+            setShakingTempContent(DOM.winTempFlyer, formatted, winTransition.shakeIntensity || 0);
+        }
+    }
+    if (activeDeltaGhost?.el) {
+        activeDeltaGhost.el.textContent = formatSignedDelta(
+            activeDeltaGhost.leftTempC,
+            activeDeltaGhost.rightTempC,
+            activeDeltaGhost.isCloseCall,
+            activeDeltaGhost.isTie
+        );
+    }
     if (lastLossMatchup) {
         if (!DOM.rightTempReveal.hidden) {
             DOM.rightTempReveal.textContent =
@@ -1982,13 +2380,14 @@ function drawInitialCities(startStep = 0) {
     updateGuessButtonsState();
 }
 
-function cycleCities() {
+function cycleCities({ skipViewTransition = false } = {}) {
     activeSlots = prefetchQueue.shift();
 
     const now = performance.now();
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     if (
+        !skipViewTransition &&
         document.startViewTransition &&
         (now - lastTransitionTime) > 180 &&
         !currentViewTransition &&

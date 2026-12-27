@@ -190,7 +190,8 @@ function createDefaultSettings() {
         weatherOverlaysEnabled: true,
         hardModeEnabled: false,
         alwaysShowCountryNames: false,
-        previousAlwaysShowCountryNames: false
+        previousAlwaysShowCountryNames: false,
+        screenShakeEnabled: true
     };
 }
 
@@ -211,6 +212,9 @@ function sanitizeSettings(raw) {
     }
     if (typeof raw.previousAlwaysShowCountryNames === "boolean") {
         out.previousAlwaysShowCountryNames = raw.previousAlwaysShowCountryNames;
+    }
+    if (typeof raw.screenShakeEnabled === "boolean") {
+        out.screenShakeEnabled = raw.screenShakeEnabled;
     }
     if (out.hardModeEnabled) {
         if (out.alwaysShowCountryNames) {
@@ -253,7 +257,8 @@ export function updateSetting(key, value, storage = getDefaultStorage()) {
         key !== "soundEnabled" &&
         key !== "weatherOverlaysEnabled" &&
         key !== "hardModeEnabled" &&
-        key !== "alwaysShowCountryNames"
+        key !== "alwaysShowCountryNames" &&
+        key !== "screenShakeEnabled"
     ) {
         return current;
     }
@@ -321,6 +326,7 @@ export function initSettingsModal({
     const hardModeCancelBtn = document.getElementById("setting-hard-mode-cancel");
     const hardModeConfirmBtn = document.getElementById("setting-hard-mode-confirm");
     const countryNamesBtn = document.getElementById("setting-country-names-toggle");
+    const screenShakeBtn = document.getElementById("setting-screen-shake-toggle");
     const storageSummary = document.getElementById("settings-storage-summary");
     const deleteBtn = document.getElementById("setting-delete-stats-btn");
     const confirmBar = document.getElementById("setting-delete-confirm");
@@ -389,6 +395,11 @@ export function initSettingsModal({
             countryNamesBtn.setAttribute("aria-pressed", String(on));
             countryNamesBtn.disabled = lockedByHardMode;
             countryNamesBtn.setAttribute("aria-disabled", String(lockedByHardMode));
+        }
+        if (screenShakeBtn) {
+            const on = Boolean(settings.screenShakeEnabled);
+            screenShakeBtn.setAttribute("data-state", on ? "on" : "off");
+            screenShakeBtn.setAttribute("aria-pressed", String(on));
         }
     }
 
@@ -462,6 +473,12 @@ export function initSettingsModal({
         if (current.hardModeEnabled) return;
         const next = !current.alwaysShowCountryNames;
         updateSetting("alwaysShowCountryNames", next);
+        onToggle?.(next);
+    });
+
+    screenShakeBtn?.addEventListener("click", () => {
+        const next = !loadSettings().screenShakeEnabled;
+        updateSetting("screenShakeEnabled", next);
         onToggle?.(next);
     });
 

@@ -228,6 +228,7 @@
             </button>
         </div>
         <h1 id="right-temp-reveal" class="right-temp-reveal" hidden></h1>
+        <div id="right-temp-delta" class="right-temp-delta" aria-hidden="true" hidden></div>
         <h3 id="left-city-2"></h3>
         <div class="meta-block">
             <div class="meta-column">
@@ -301,6 +302,7 @@
     <span id="badge-unlock-toast-name" class="badge-unlock-toast-name"></span>
 </div>
 
+<div id="win-temp-flyer" class="win-temp-flyer" aria-hidden="true" hidden></div>
 <div id="mute-toast" class="mute-toast" aria-hidden="true"></div>
 
 <dialog id="badge-drawer-dialog" class="badge-drawer-dialog" closedby="any" aria-labelledby="badge-drawer-title">
@@ -378,6 +380,17 @@
                     <span class="settings-row-sub">Animated sun, clouds, wind, rain &amp; snow</span>
                 </div>
                 <button type="button" id="setting-overlays-toggle" class="settings-toggle-pill" data-state="on" aria-pressed="true" aria-label="Toggle weather overlays">
+                    <span class="settings-toggle-thumb" aria-hidden="true"></span>
+                    <span class="settings-toggle-opt">Off</span>
+                    <span class="settings-toggle-opt">On</span>
+                </button>
+            </div>
+            <div class="settings-row">
+                <div class="settings-row-text">
+                    <span class="settings-row-label">Screen Shake</span>
+                    <span class="settings-row-sub">Shake &amp; digit tremble on close wins</span>
+                </div>
+                <button type="button" id="setting-screen-shake-toggle" class="settings-toggle-pill" data-state="on" aria-pressed="true" aria-label="Toggle screen shake">
                     <span class="settings-toggle-thumb" aria-hidden="true"></span>
                     <span class="settings-toggle-opt">Off</span>
                     <span class="settings-toggle-opt">On</span>
