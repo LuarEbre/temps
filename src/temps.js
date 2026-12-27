@@ -1,5 +1,5 @@
 import { sanitizeSeed, safeHttpsUrl, escapeCssUrl } from "./security.js";
-import { fetchCityImage, getWeatherInCity, _clearClientCachesForTests } from "./api.js";
+import { fetchCityImage, getWeatherInCity, loadFallbackManifest, _clearClientCachesForTests } from "./api.js";
 import { createPrefetchQueue } from "./prefetch.js";
 import { initLegalDialog } from "./legal.js";
 import { preloadFlagSvg, renderFlagToCanvas } from "./flags.js";
@@ -96,6 +96,8 @@ const DOM = {
 
     leftSide: document.querySelector(".split-left"),
     rightSide: document.querySelector(".split-right"),
+    leftSideImg: document.getElementById("split-img-left"),
+    rightSideImg: document.getElementById("split-img-right"),
 
     leftCopyright: document.querySelector("#copyright-left a"),
     rightCopyright: document.querySelector("#copyright-right a"),
@@ -1163,6 +1165,9 @@ function init() {
     }
 
     cityDataPromise = loadCityData();
+    scheduleAfterFirstPaint(() => {
+        loadFallbackManifest();
+    });
     initializeEventListeners();
     initializeHoverEffects();
     initializeHoverSoundEffects();
@@ -1820,12 +1825,43 @@ function applyElevation() {
     }
 }
 
-function applySideMedia(sideEl, copyrightAnchor, creditEl, images) {
+let initialImagesBoosted = { left: false, right: false };
+
+function scheduleAfterFirstPaint(fn) {
+    const run = () => {
+        if (typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(fn, { timeout: 1500 });
+        } else {
+            setTimeout(fn, 180);
+        }
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(run));
+    } else {
+        run();
+    }
+}
+
+function applySideMedia(sideEl, imgEl, sideKey, copyrightAnchor, creditEl, images) {
     const photo = images && images.length > 0 ? images[0] : null;
     const safeBgUrl = photo ? escapeCssUrl(photo.url) : "";
+    const targetSrc = (photo && safeBgUrl) ? photo.url : `/${PLACEHOLDER_IMAGE}`;
+
+    if (imgEl) {
+        if (photo && safeBgUrl && !initialImagesBoosted[sideKey]) {
+            imgEl.setAttribute("fetchpriority", "high");
+            initialImagesBoosted[sideKey] = true;
+        } else if (photo && safeBgUrl && initialImagesBoosted[sideKey] && imgEl.getAttribute("src") !== targetSrc) {
+            imgEl.removeAttribute("fetchpriority");
+        }
+        if (imgEl.getAttribute("src") !== targetSrc) {
+            imgEl.src = targetSrc;
+        }
+    } else {
+        sideEl.style.backgroundImage = `url('${safeBgUrl || PLACEHOLDER_IMAGE}')`;
+    }
 
     if (photo && safeBgUrl) {
-        sideEl.style.backgroundImage = `url('${safeBgUrl}')`;
         const provider = photo.provider || (safeBgUrl.includes("wikimedia.org") ? "Wikimedia Commons" : "Pexels");
         const safeLink = safeHttpsUrl(
             photo.photographerLink,
@@ -1841,7 +1877,6 @@ function applySideMedia(sideEl, copyrightAnchor, creditEl, images) {
         copyrightAnchor.title = fullCredit;
         setPhotoProviderAttribution(creditEl, provider);
     } else {
-        sideEl.style.backgroundImage = `url('${PLACEHOLDER_IMAGE}')`;
         copyrightAnchor.removeAttribute("href");
         copyrightAnchor.removeAttribute("title");
         copyrightAnchor.textContent = "";
@@ -1875,8 +1910,8 @@ function applyStyles() {
     setCityHeading(DOM.rightCityString, rightCity.city_ascii);
     DOM.leftCityStringRight.textContent = `than ${leftCity.city_ascii}'s current temperature`;
 
-    applySideMedia(DOM.leftSide, DOM.leftCopyright, DOM.photoCreditLeft, activeSlots[0].images);
-    applySideMedia(DOM.rightSide, DOM.rightCopyright, DOM.photoCreditRight, activeSlots[1].images);
+    applySideMedia(DOM.leftSide, DOM.leftSideImg, "left", DOM.leftCopyright, DOM.photoCreditLeft, activeSlots[0].images);
+    applySideMedia(DOM.rightSide, DOM.rightSideImg, "right", DOM.rightCopyright, DOM.photoCreditRight, activeSlots[1].images);
 
     applyTemperature();
     applyElevation();

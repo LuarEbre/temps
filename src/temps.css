@@ -1760,6 +1760,26 @@ dialog.settings-dialog::backdrop {
     background-repeat: no-repeat;
 }
 
+.split-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    z-index: 0;
+}
+
+.split-bg-img-left {
+    object-position: left center;
+}
+
+.split-bg-img-right {
+    object-position: right center;
+}
+
 .split-right {
     background-image: url('/Images/SVGs/placeholder.svg');
     background-position: right center;

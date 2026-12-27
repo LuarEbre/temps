@@ -978,11 +978,32 @@ export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit, on
         }
     });
 
-    loadBadgesManifest().then(() => {
-        syncBadgesOnStartup();
-        syncUnseenBadgesIndicator();
-        modalCtrl?.renderBadgeSegments();
-    });
+    let manifestLoadStarted = false;
+    const ensureManifestLoaded = () => {
+        if (manifestLoadStarted) return;
+        manifestLoadStarted = true;
+        loadBadgesManifest().then(() => {
+            syncBadgesOnStartup();
+            syncUnseenBadgesIndicator();
+            modalCtrl?.renderBadgeSegments();
+        });
+    };
+
+    const scheduleAfterFirstPaint = (fn) => {
+        const run = () => {
+            if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+                window.requestIdleCallback(fn, { timeout: 1500 });
+            } else {
+                setTimeout(fn, 180);
+            }
+        };
+        if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+            window.requestAnimationFrame(() => window.requestAnimationFrame(run));
+        } else {
+            run();
+        }
+    };
+    scheduleAfterFirstPaint(ensureManifestLoaded);
 
     const instances = buttons.map((btn, idx) => {
         const screenType = btn.closest(".game-over") ? "gameover" : "landing";
@@ -1192,6 +1213,7 @@ export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit, on
     for (const inst of instances) {
         inst.btn.addEventListener("pointerenter", (e) => {
             if (e.pointerType === "touch") return;
+            ensureManifestLoaded();
             inst.isHovered = true;
             inst.btn.setAttribute("aria-expanded", "true");
             onDrawerHover?.();
@@ -1228,6 +1250,7 @@ export function initBadgeDrawers({ landingEl, gameOverEl, getTemperatureUnit, on
         });
 
         inst.btn.addEventListener("click", (e) => {
+            ensureManifestLoaded();
             onDrawerClick?.();
             const pType = e.pointerType || inst.lastPointerType;
             inst.lastPointerType = "";
